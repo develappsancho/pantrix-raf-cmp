@@ -18,6 +18,9 @@ import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract
 import com.pantrixapp.raf.feature.cart.pages.cart.CartPage
 import com.pantrixapp.raf.feature.cart.pages.cart.views.CartArrangement
+import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract
+import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogPage
+import com.pantrixapp.raf.feature.catalog.pages.catalog.views.CatalogArrangement
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutContract
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutEffects
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutPage
@@ -28,6 +31,8 @@ import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverPage
 import com.pantrixapp.raf.feature.product.pages.product.ProductContract
 import com.pantrixapp.raf.feature.product.pages.product.ProductPage
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsPage
+import com.pantrixapp.raf.feature.search.pages.search.SearchContract
+import com.pantrixapp.raf.feature.search.pages.search.SearchPage
 import com.pantrixui.foundation.diagnostics.PantrixDiagnostics
 import com.pantrixui.foundation.l10n.PantrixLocale
 import com.pantrixui.foundation.theme.PantrixTheme
@@ -71,7 +76,7 @@ internal fun AppPages(
     models: PageModels = KoinModels
 ) {
     CheckoutEffects(checkout, router::follow)
-    MoveCheckout(router, checkout)
+    MovePanes(router, checkout)
     AppFrame(router, cartCount) { route -> Page(route, router, checkout, models) }
 }
 
@@ -85,7 +90,7 @@ private fun Page(route: Route, router: Router, checkout: CheckoutViewModel, mode
 
         is Route.Reviews -> ReviewsPage(models.reviews(route.id), onBack = router::back)
 
-        is Route.Catalog -> UnwrittenPage(route.category?.title() ?: appWords.current.allShelves, router::back)
+        is Route.Catalog -> ListPage(route, router, models)
 
         Route.Checkout -> CheckoutPage(checkout)
 
@@ -111,24 +116,63 @@ private fun RootPage(place: Place, router: Router, checkout: CheckoutViewModel, 
             CheckoutPage(checkout, isBesideCart = true)
         }
 
-        Place.Search, Place.Orders, Place.Account ->
+        Place.Search -> SearchPage(
+            models.search(),
+            isAskedToType = router.isAskedToType,
+            onAnswered = { router.isAskedToType = false },
+            onOpen = router::follow
+        )
+
+        Place.Orders, Place.Account ->
             UnwrittenPage(place.title(), onBack = { router.select(Place.Discover) })
     }
 }
 
+/** A list, with the product that was looked at last beside it where there is room for both. */
+@Composable
+private fun ListPage(route: Route.Catalog, router: Router, models: PageModels) {
+    val isBeside = CatalogArrangement.of(PantrixTheme.window).showsProduct
+    CatalogPage(
+        models.catalog(route.category),
+        chosen = router.lookedAt[route],
+        onOpen = { effect ->
+            when (effect) {
+                CatalogContract.Effect.Back -> router.back()
+                is CatalogContract.Effect.Product -> router.lookAt(effect.id, route, isBeside)
+                CatalogContract.Effect.Search -> router.search()
+                CatalogContract.Effect.Stockroom -> router.open(Route.Stockroom)
+            }
+        }
+    ) { id ->
+        ProductPage(models.product(id), isBesideList = true) { effect ->
+            // Whoever goes on shopping is at the list already.
+            if (effect != ProductContract.Effect.Shop) router.follow(effect)
+        }
+    }
+}
+
 /**
- * Takes the checkout from its page to its place beside the cart as the window gets room for both, and back to a page of
- * its own where the person was in the middle of it.
+ * Takes the checkout and the product of a list from their pages to their places beside the cart and the list, as the
+ * window gets room for both, and back to pages of their own where the person was looking at them.
+ */
+@Composable
+private fun MovePanes(router: Router, checkout: CheckoutViewModel) {
+    val window = PantrixTheme.window
+    AsItChanges(CartArrangement.of(window).showsCheckout) { router.moveCheckout(it, checkout) }
+    AsItChanges(CatalogArrangement.of(window).showsProduct, router::moveProducts)
+}
+
+/**
+ * Does something as the window gets room for two things, and as it has it no more.
  *
- * It does so before the pages are drawn, and not in an effect after them: a folding phone that was opened would show
+ * It is done before the pages are drawn, and not in an effect after them: a folding phone that was opened would show
  * the page first, in a window it has no place in.
  */
 @Composable
-private fun MoveCheckout(router: Router, checkout: CheckoutViewModel) {
-    val isBeside = CartArrangement.of(PantrixTheme.window).showsCheckout
+private fun AsItChanges(isBeside: Boolean, move: (Boolean) -> Unit) {
     var wasBeside by rememberSaveable { mutableStateOf(false) }
     if (isBeside == wasBeside) return
-    router.moveCheckout(isBeside, checkout)
+    move(isBeside)
     wasBeside = isBeside
 }
 
@@ -145,9 +189,16 @@ private fun Router.moveCheckout(isBeside: Boolean, checkout: CheckoutViewModel) 
 internal fun Router.follow(effect: DiscoverContract.Effect) = when (effect) {
     is DiscoverContract.Effect.Product -> open(Route.Product(effect.id.number))
     is DiscoverContract.Effect.Catalog -> open(Route.Catalog(effect.category))
-    DiscoverContract.Effect.Search -> select(Place.Search)
+    DiscoverContract.Effect.Search -> search()
     DiscoverContract.Effect.SignIn -> open(Route.SignIn)
     DiscoverContract.Effect.Stockroom -> open(Route.Stockroom)
+}
+
+/** Goes where the search asks to go. */
+internal fun Router.follow(effect: SearchContract.Effect) = when (effect) {
+    SearchContract.Effect.Back -> back()
+    is SearchContract.Effect.Product -> open(Route.Product(effect.id.number))
+    is SearchContract.Effect.Catalog -> open(Route.Catalog(effect.category))
 }
 
 /** Goes where a product's page asks to go. */
@@ -155,7 +206,7 @@ internal fun Router.follow(effect: ProductContract.Effect) = when (effect) {
     ProductContract.Effect.Back -> back()
     ProductContract.Effect.Shop -> leave(Place.Discover)
     ProductContract.Effect.Cart -> select(Place.Cart)
-    ProductContract.Effect.Search -> select(Place.Search)
+    ProductContract.Effect.Search -> search()
     is ProductContract.Effect.Reviews -> open(Route.Reviews(effect.id.number))
     ProductContract.Effect.Catalog -> open(Route.Catalog(ProductCategory.Kitchen))
 }

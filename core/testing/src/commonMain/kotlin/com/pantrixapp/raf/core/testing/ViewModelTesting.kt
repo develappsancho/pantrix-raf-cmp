@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -27,6 +28,8 @@ fun runViewModelTest(block: suspend TestScope.() -> Unit): TestResult {
         try {
             block()
         } finally {
+            // What still waits, such as a word that goes by itself, comes to its end while there is a main dispatcher.
+            advanceUntilIdle()
             Dispatchers.resetMain()
         }
     }

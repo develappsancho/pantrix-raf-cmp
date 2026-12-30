@@ -9,6 +9,7 @@ import com.pantrixapp.raf.domain.CartRepository
 import com.pantrixapp.raf.domain.OrderRepository
 import com.pantrixapp.raf.domain.PaymentRepository
 import com.pantrixapp.raf.domain.ProductRepository
+import com.pantrixapp.raf.domain.RecentSearchRepository
 import com.pantrixapp.raf.domain.SessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.Clock
@@ -38,6 +39,7 @@ class ShopData(
     private val samples = Once { ShopSamples.of(shared("shop.json")) }
 
     val products: ProductRepository = LiveProductRepository(server, copies, texts, language)
+    val searches: RecentSearchRepository = LiveRecentSearchRepository(store)
     val cart: CartRepository = LiveCartRepository(server, store, scope)
     val session: SessionRepository = LiveSessionRepository(store)
     val addresses: AddressRepository = LiveAddressRepository(samples, store, language)

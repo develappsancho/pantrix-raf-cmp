@@ -42,11 +42,21 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] On a table the button stands beside "This page is not measured". The drawing says "This page is not measured, your card
   is masked" there, words none of the three has.
 - [ ] The rows of what is paid, in the checkout and on the page of a placed order, are 56 high, as drawn. Raf Android has 50.
+- [ ] A phone on its side and a fold held as a book keep the orders' chips and the way to the filter, which YatayListe,
+  DuoKitap and FoldKitap leave out, and the outer screen of a folding phone has the way to the filter, which DuoKapaliListe
+  does not. Nothing else would lead there. So it is in the three projects.
+- [ ] With a mouse on a product of a list it can be put in the cart from there, as MasaListe draws it. Neither sibling has
+  it. What it says afterwards, "In your cart" for two seconds, is no board's.
 - [ ] Raf iOS has two sentences of a card's faults with their number in them, "it has 16 digits" and the test card's, and
   both siblings have the system write a day. They read the same, and are in the comparison's list of what is known.
 
 ## Seen, and left for later
 
+- [ ] As Android ends the app behind another one, and as a browser's page is loaded anew, the place and the open pages
+  come back, and what was searched for, the list's order and its filter do not. The last searches have the first. Raf
+  Android is the same.
+- [ ] A photo that did not come while the device was offline stays empty as the connection is back, until its page is
+  opened again. So it is in the three projects.
 - [ ] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
   on, and so do a cart and orders for each customer.
 - [ ] "Follow the order" and "Look at your orders" lead to the place of the orders, which is not written yet.

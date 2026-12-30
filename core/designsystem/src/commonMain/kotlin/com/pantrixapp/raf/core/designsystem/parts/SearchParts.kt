@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.core.designsystem.parts
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,8 +17,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,9 +43,13 @@ import com.pantrixui.components.container.card.CardVariant
 import com.pantrixui.components.container.card.PantrixCard
 import com.pantrixui.components.elements.icon.PantrixIcon
 import com.pantrixui.components.elements.text.PantrixText
+import com.pantrixui.components.inputs.textfield.PantrixTextField
+import com.pantrixui.components.inputs.textfield.TextFieldColors
+import com.pantrixui.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.foundation.token.shape.ShapeRole
+import com.pantrixui.foundation.token.typography.TypeRole
 
 /** What looks like the search field, and opens the page that has it. */
 @Composable
@@ -75,15 +81,55 @@ fun SearchButton(height: Dp, onClick: () -> Unit, modifier: Modifier = Modifier)
 }
 
 /**
+ * The field a product is looked for in.
+ *
+ * @param query What stands in it.
+ * @param onSearch Called as the keyboard's button asks for it.
+ */
+@Composable
+fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch: () -> Unit, modifier: Modifier = Modifier) {
+    PantrixTextField(
+        state = rememberFieldText(query, onQueryChange),
+        modifier = modifier.fillMaxWidth(),
+        placeholder = shopWords.current.searchAsk,
+        leadingIcon = { PantrixIcon(RafIcons.Search, contentDescription = null, size = 18.dp) },
+        showClearButton = true,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        onKeyboardAction = { onSearch() },
+        style = SearchFieldStyle,
+        colors = TextFieldColors(
+            container = PantrixTheme.colors.surface,
+            border = PantrixTheme.colors.border,
+            focusedBorder = PantrixTheme.colors.primary.color,
+            icon = PantrixTheme.colors.textPrimary
+        ),
+        contentDescription = shopWords.current.search,
+        tagKey = "query"
+    )
+}
+
+private val SearchFieldStyle = TextFieldStyle(
+    shape = ShapeRole.Medium,
+    height = 44.dp,
+    horizontalPadding = 12.dp,
+    iconPadding = 8.dp,
+    iconSize = IconSizeSpec.Fixed(18.dp),
+    borderWidth = 2.dp,
+    focusedBorderWidth = 2.dp,
+    textRole = TypeRole.Body,
+    textWeight = FontWeight.SemiBold
+)
+
+/**
  * One of the shop's shelves, with a product that stands for it.
  *
- * @param count How many products it has.
+ * @param count How many products it has, or null while they are on their way.
  * @param product What stands for it: [ProductCategory.face].
  */
 @Composable
 fun CategoryTile(
     category: ProductCategory,
-    count: Int,
+    count: Int?,
     product: Product?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -101,18 +147,38 @@ fun CategoryTile(
         tagKey = "category_${category.name.lowercase()}"
     ) {
         StandingBay(photo = null, tone = tone, size = StandingSize.Height(0f), Modifier.fillMaxSize()) {
-            if (product != null) {
-                StandingProduct(product.photo, Modifier.fillMaxSize(), middle = BESIDE_THE_WORDS) { room ->
-                    faceSize(product.photo, room)
-                }
-            }
+            if (product != null) Face(product.photo)
             Column(Modifier.padding(horizontal = 14.dp, vertical = PantrixTheme.spacing.md)) {
                 PantrixText(category.title(), style = type.strongBody)
-                PantrixText(
-                    shopWords.current.products(count, PantrixTheme.strings.number(count)),
-                    style = type.footnote
-                )
+                if (count != null) {
+                    PantrixText(
+                        shopWords.current.products(count, PantrixTheme.strings.number(count)),
+                        style = type.footnote
+                    )
+                }
             }
+        }
+    }
+}
+
+/**
+ * The product that stands for a shelf. A low tile is a wide one, and its product stands at the end, beside the words.
+ * In a higher one it stands under them, or beside them where it is as high as they are.
+ */
+@Composable
+private fun Face(photo: ProductPhoto) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val isLow = maxHeight < 120.dp
+        val middle = when {
+            isLow -> 0.74f
+            photo.aspect > 1 -> 0.5f
+            else -> 0.68f
+        }
+        StandingProduct(photo, Modifier.fillMaxSize(), middle) { room ->
+            val high = if (isLow) 88.dp.toPx() else room.height * 0.87f
+            val wide = if (isLow) 104.dp.toPx() else 112.dp.toPx()
+            val height = minOf(high, wide / photo.aspect, room.height)
+            Size(height * photo.aspect, height)
         }
     }
 }
@@ -123,15 +189,6 @@ fun ProductCategory.title(): String = when (this) {
     ProductCategory.Kitchen -> shopWords.current.kitchen
     ProductCategory.Home -> shopWords.current.home
 }
-
-private fun Density.faceSize(photo: ProductPhoto, room: Size): Size {
-    val height = minOf(FaceHeight.toPx(), FaceWidth.toPx() / photo.aspect, room.height)
-    return Size(height * photo.aspect, height)
-}
-
-private const val BESIDE_THE_WORDS = 0.74f
-private val FaceHeight = 88.dp
-private val FaceWidth = 104.dp
 
 /**
  * Says that what is shown is what the device kept.

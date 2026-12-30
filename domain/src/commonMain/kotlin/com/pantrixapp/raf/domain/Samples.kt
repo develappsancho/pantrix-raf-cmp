@@ -16,6 +16,7 @@ fun sampleProduct(
     stock: Int = 9,
     aspect: Float = 0.417f,
     tone: BayTone = BayTone.Butter,
+    rank: Int = 0,
     reviews: List<Review> = emptyList(),
     facts: ProductFacts = ProductFacts()
 ): Product = Product(
@@ -29,6 +30,7 @@ fun sampleProduct(
     stock = stock,
     photo = ProductPhoto(large = "https://cdn.example.test/$id.webp", aspect = aspect),
     tone = tone,
+    rank = rank,
     reviews = reviews,
     facts = facts
 )
@@ -113,3 +115,36 @@ private fun sampleKitchen(
     tone: BayTone = BayTone.Butter
 ): Product =
     sampleProduct(id, name, shortName, ProductCategory.Kitchen, cents, stock = stock, aspect = aspect, tone = tone)
+
+/** What the shop's list begins with: the lamp, and fifteen things for the kitchen. */
+val sampleCatalog: List<Product> = listOf(sampleProduct(47)) + listOf(
+    sampleProduct(71, "Pot", cents = 3999, rating = 3.22, stock = 40, aspect = 1.625f, tone = BayTone.Sage),
+    sampleProduct(54, "Citrus squeezer", cents = 899, rating = 4.63, stock = 22, aspect = 1.241f, tone = BayTone.Coral),
+    sampleProduct(73, "Spice rack", cents = 1999, rating = 4.87, stock = 79, aspect = 0.671f, tone = BayTone.Sky),
+    sampleProduct(
+        52,
+        "Carbon steel wok",
+        cents = 2999,
+        rating = 4.05,
+        stock = 40,
+        aspect = 2.951f,
+        tone = BayTone.Butter
+    ),
+    sampleProduct(65, "Lunch box", cents = 1299, rating = 4.93, stock = 94, aspect = 0.485f, tone = BayTone.Lilac),
+    sampleProduct(62, "Ice cube tray", cents = 599, rating = 4.71, stock = 13, aspect = 1.672f, tone = BayTone.Sage),
+    sampleProduct(61, "Hand blender", cents = 3499, rating = 3.86, stock = 84, aspect = 1.52f, tone = BayTone.Butter),
+    sampleProduct(77, "Peeler", cents = 599, rating = 4.24, stock = 35, aspect = 0.617f, tone = BayTone.Sky),
+    sampleProduct(60, "Grater", cents = 1099, rating = 3.21, stock = 84, aspect = 0.539f, tone = BayTone.Lilac),
+    sampleProduct(49, "Black mug", cents = 599, rating = 4.46, stock = 75, aspect = 1.13f, tone = BayTone.Coral),
+    sampleProduct(53, "Chopping board", cents = 1299, rating = 3.7, stock = 14, aspect = 1.648f, tone = BayTone.Sky),
+    sampleProduct(70, "Red tongs", cents = 699, rating = 4.42, stock = 82, aspect = 2.041f, tone = BayTone.Sage),
+    sampleProduct(64, "Knife", cents = 1499, rating = 3.26, stock = 7, aspect = 1.072f, tone = BayTone.Coral),
+    sampleProduct(68, "Pan", cents = 2499, rating = 2.79, stock = 90, aspect = 2.392f, tone = BayTone.Sky),
+    sampleProduct(75, "Tray", cents = 1699, rating = 4.62, stock = 71, aspect = 2.2f, tone = BayTone.Butter)
+).mapIndexed { place, product ->
+    product.copy(
+        shortName = product.name.replace("Citrus squeezer", "Squeezer"),
+        category = ProductCategory.Kitchen,
+        rank = place + 1
+    )
+}

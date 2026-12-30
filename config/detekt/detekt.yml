@@ -18,6 +18,8 @@ complexity:
     ignoreAnnotatedFunctions: [ 'Composable', 'Preview', 'PhonePreviews', 'WindowPreviews' ]
     # A module's words are one interface: a sentence with a number in it is a function.
     thresholdInInterfaces: 40
+    # The router has one for each way through the app.
+    thresholdInClasses: 15
     excludes: *tests
 
 naming:

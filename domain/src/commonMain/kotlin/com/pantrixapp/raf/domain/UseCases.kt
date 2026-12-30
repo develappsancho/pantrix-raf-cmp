@@ -29,9 +29,11 @@ class LoadWeeklyShelf(private val products: ProductRepository) {
 }
 
 /** Every product of the shop, one shelf after the other. One out of the device's copy makes the whole an older one. */
-suspend fun ProductRepository.everything(): Outcome<Fetched<List<Product>>, ShopFailure> {
+suspend fun ProductRepository.everything(
+    order: ProductOrder = ProductOrder.Popular
+): Outcome<Fetched<List<Product>>, ShopFailure> {
     val answers = coroutineScope {
-        listOf(ProductCategory.Home, ProductCategory.Kitchen).map { async { products(it) } }.awaitAll()
+        listOf(ProductCategory.Home, ProductCategory.Kitchen).map { async { products(it, order) } }.awaitAll()
     }
     val shelves = answers.map { answer ->
         when (answer) {
@@ -45,6 +47,37 @@ suspend fun ProductRepository.everything(): Outcome<Fetched<List<Product>>, Shop
             source = shelves.map { it.source }.firstOrNull { it != Origin.Server } ?: Origin.Server
         )
     )
+}
+
+/** One of the shop's shelves, or all of them, in an order. */
+class LoadCatalog(private val products: ProductRepository) {
+    /** @param category The shelf, or null for all of them. */
+    suspend operator fun invoke(
+        category: ProductCategory?,
+        order: ProductOrder = ProductOrder.Popular
+    ): Outcome<Fetched<List<Product>>, ShopFailure> {
+        val answer = if (category == null) products.everything(order) else products.products(category, order)
+        // Again here: the server orders each shelf by itself and by English names, and a kept copy is in no order.
+        return answer.map { Fetched(it.value.orderedBy(order), it.source) }
+    }
+}
+
+/** The products that are called by some words, those whose name has them first. */
+class SearchProducts(private val products: ProductRepository) {
+    suspend operator fun invoke(words: SearchWords): Outcome<Fetched<List<Product>>, ShopFailure> =
+        products.search(words).map { found ->
+            val (named, others) = found.value.orderedBy(ProductOrder.Popular).partition(words::name)
+            Fetched(named + others, found.source)
+        }
+}
+
+/** What was looked for on this device, as it is and as it changes, and what is done with it. */
+class RecentSearches(private val searches: RecentSearchRepository) {
+    fun watch(): Flow<List<String>> = searches.searches
+
+    suspend fun add(words: SearchWords) = searches.add(words)
+
+    suspend fun clear() = searches.clear()
 }
 
 /** One product, with what was written about it. */

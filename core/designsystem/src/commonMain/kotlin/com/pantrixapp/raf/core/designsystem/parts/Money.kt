@@ -11,3 +11,8 @@ import com.pantrixui.foundation.theme.PantrixTheme
 @ReadOnlyComposable
 fun Money.text(): String =
     shopWords.current.price(PantrixTheme.strings.decimal(dollars, minFractionDigits = 2))
+
+/** The amount without its cents, for a step of a scale: `$50`, `50 $`. */
+@Composable
+@ReadOnlyComposable
+fun Money.roundText(): String = shopWords.current.price(PantrixTheme.strings.number(wholeDollars))

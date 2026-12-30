@@ -10,15 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pantrixapp.raf.core.designsystem.parts.RafSheet
 import com.pantrixapp.raf.core.designsystem.parts.quietButtonColors
+import com.pantrixapp.raf.core.designsystem.parts.rememberLast
 import com.pantrixapp.raf.core.designsystem.parts.text
 import com.pantrixapp.raf.core.designsystem.shelf.StandingBay
 import com.pantrixapp.raf.core.designsystem.shelf.StandingSize
@@ -45,10 +42,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
  */
 @Composable
 internal fun AddedSheet(added: Added?, onAction: (Action) -> Unit) {
-    // What it said stays on it while it leaves.
-    var last by remember { mutableStateOf(added) }
-    if (added != null) last = added
-    val shown = last ?: return
+    val shown = rememberLast(added) ?: return
     RafSheet(
         visible = added != null,
         onDismiss = { onAction(Action.CloseAdded) },

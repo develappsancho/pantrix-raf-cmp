@@ -153,7 +153,7 @@ class ProductScreenTest {
 
     @Test
     fun pantrix_ui_finds_nothing_wrong_in_any_state() = assertNothingFound(
-        ProductSample.entries.map { sample -> Drawn(sample.label) { ProductScreen(sample.state) {} } } +
+        ProductSample.entries.map { sample -> Drawn(sample.label) { ProductScreen(sample.state, onAction = {}) } } +
             ReviewsSample.entries.map { sample ->
                 Drawn("Reviews: ${sample.label}") { ReviewsScreen(sample.state, {}, {}) }
             } +
@@ -162,6 +162,6 @@ class ProductScreenTest {
 
     @Test
     fun pantrix_ui_finds_nothing_wrong_in_any_window() = assertNothingFound(
-        BoardWindow.entries.map { window -> Drawn("Loaded", window) { ProductScreen(loaded) {} } }
+        BoardWindow.entries.map { window -> Drawn("Loaded", window) { ProductScreen(loaded, onAction = {}) } }
     )
 }

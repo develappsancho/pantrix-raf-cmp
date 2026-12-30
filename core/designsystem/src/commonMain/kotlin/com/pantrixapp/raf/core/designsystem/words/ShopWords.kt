@@ -71,6 +71,17 @@ interface ShopWords {
 
     /** A day with its name: [weekday] and [month] are their names. */
     fun day(weekday: String, day: String, month: String): String
+
+    /** What stands in an empty search field. */
+    val searchAsk: String
+
+    /** A place where products are on their way, for a screen reader. */
+    val loading: String
+
+    val soldOut: String
+
+    /** A product in a list, for a screen reader: [rating] is `3.6`. */
+    fun productSpoken(name: String, price: String, rating: String): String
 }
 
 val shopWords = Localized<ShopWords>(EnShopWords, TrShopWords, ArShopWords)
@@ -111,6 +122,13 @@ private object EnShopWords : ShopWords {
     override val cardCodeShort = "It has three digits"
 
     override fun day(weekday: String, day: String, month: String): String = "$weekday, $month $day"
+
+    override val searchAsk = "What are you looking for?"
+    override val loading = "The products are loading"
+    override val soldOut = "Sold out"
+
+    override fun productSpoken(name: String, price: String, rating: String): String =
+        "$name, $price, rated $rating out of 5"
 }
 
 private object TrShopWords : ShopWords {
@@ -148,6 +166,13 @@ private object TrShopWords : ShopWords {
     override val cardCodeShort = "Üç rakam olmalı"
 
     override fun day(weekday: String, day: String, month: String): String = "$day $month $weekday"
+
+    override val searchAsk = "Ne arıyorsun?"
+    override val loading = "Ürünler yükleniyor"
+    override val soldOut = "Tükendi"
+
+    override fun productSpoken(name: String, price: String, rating: String): String =
+        "$name, $price, 5 üzerinden $rating puan"
 }
 
 private object ArShopWords : ShopWords {
@@ -193,4 +218,11 @@ private object ArShopWords : ShopWords {
     override val cardCodeShort = "يتكون من ثلاثة أرقام"
 
     override fun day(weekday: String, day: String, month: String): String = "$weekday، $day $month"
+
+    override val searchAsk = "عمّ تبحث؟"
+    override val loading = "جارٍ تحميل المنتجات"
+    override val soldOut = "نفدت الكمية"
+
+    override fun productSpoken(name: String, price: String, rating: String): String =
+        "$name، $price، التقييم $rating من 5"
 }

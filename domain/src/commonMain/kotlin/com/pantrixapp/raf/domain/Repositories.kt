@@ -4,8 +4,18 @@ import kotlinx.coroutines.flow.Flow
 
 /** The shop's products. What the server gave last is kept on the device, and stands in for it when it is away. */
 interface ProductRepository {
-    /** Every product of a category. */
-    suspend fun products(category: ProductCategory): Outcome<Fetched<List<Product>>, ShopFailure>
+    /**
+     * Every product of a category.
+     *
+     * @param order What the server is asked to order them by. What comes may be in another: see [orderedBy].
+     */
+    suspend fun products(
+        category: ProductCategory,
+        order: ProductOrder = ProductOrder.Popular
+    ): Outcome<Fetched<List<Product>>, ShopFailure>
+
+    /** The products that are called by some words, in no order. */
+    suspend fun search(words: SearchWords): Outcome<Fetched<List<Product>>, ShopFailure>
 
     suspend fun product(id: ProductId): Outcome<Fetched<Product>, ShopFailure>
 
@@ -14,6 +24,17 @@ interface ProductRepository {
 
     /** A product as a shelf last had it since the app was opened: without what its own page says of it. */
     fun listed(id: ProductId): Product?
+}
+
+/** What was looked for last. It never leaves the device. */
+interface RecentSearchRepository {
+    /** What was looked for, the last first, and again each time it changes. */
+    val searches: Flow<List<String>>
+
+    /** Keeps a search, in the place of the same one before. */
+    suspend fun add(words: SearchWords)
+
+    suspend fun clear()
 }
 
 /** The cart of whoever is in the shop. The server is told of it and is not asked. */

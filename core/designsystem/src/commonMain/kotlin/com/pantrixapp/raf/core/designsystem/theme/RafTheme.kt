@@ -14,8 +14,10 @@ import com.pantrixui.components.data.listitem.ListItemStyle
 import com.pantrixui.components.elements.badge.BadgeStyle
 import com.pantrixui.components.elements.button.ButtonSizeStyle
 import com.pantrixui.components.elements.button.ButtonStyle
+import com.pantrixui.components.elements.chip.ChipStyle
 import com.pantrixui.components.elements.iconbutton.IconButtonSizeStyle
 import com.pantrixui.components.elements.iconbutton.IconButtonStyle
+import com.pantrixui.components.elements.switchbutton.SwitchStyle
 import com.pantrixui.components.inputs.filledtextfield.FilledTextFieldStyle
 import com.pantrixui.components.navigation.common.NavigationIndicator
 import com.pantrixui.components.navigation.navigationbar.NavigationBarStyle
@@ -162,6 +164,30 @@ private val Styles: PantrixStyles = pantrixStyles(
             handleHeight = 4.dp,
             horizontalPadding = 20.dp,
             closeButtonShape = ShapeRole.Medium
+        )
+    ),
+    ChipStyle.override(
+        ChipStyle(
+            shape = ShapeRole.Small,
+            height = 38.dp,
+            horizontalPadding = 14.dp,
+            iconPadding = 8.dp,
+            iconSize = IconSizeSpec.Fixed(16.dp),
+            labelRole = TypeRole.Label,
+            labelWeight = FontWeight.SemiBold,
+            // As high in its row as it is drawn: a finger still finds it round its edges.
+            reservesTouchTarget = false
+        )
+    ),
+    SwitchStyle.override(
+        SwitchStyle(
+            trackWidth = 50.dp,
+            trackHeight = 30.dp,
+            thumbSizeOff = 22.dp,
+            thumbSizeOn = 22.dp,
+            thumbSizePressed = 24.dp,
+            strokeWidth = 0.dp,
+            thumbAlwaysLight = false
         )
     ),
     FilledTextFieldStyle.override(

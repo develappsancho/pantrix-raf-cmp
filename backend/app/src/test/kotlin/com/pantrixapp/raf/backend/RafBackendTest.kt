@@ -27,8 +27,13 @@ import kotlin.test.assertEquals
 class RafBackendTest
     @Autowired
     constructor(private val mvc: MockMvc, private val mapper: JsonMapper) {
-        private fun ask(path: String, language: String? = null, status: Int = 200): JsonNode {
-            val answer = mvc.get(path) { if (language != null) header(HttpHeaders.ACCEPT_LANGUAGE, language) }
+        private fun ask(
+            path: String,
+            language: String? = null,
+            vararg words: String,
+            status: Int = 200
+        ): JsonNode {
+            val answer = mvc.get(path, *words) { if (language != null) header(HttpHeaders.ACCEPT_LANGUAGE, language) }
                 .andExpect { status { isEqualTo(status) } }
                 .andReturn()
             return mapper.readTree(answer.response.contentAsByteArray)
@@ -134,6 +139,31 @@ class RafBackendTest
             assertEquals(emptyList<Int>(), home("skip=99"))
             val last = ask("/products/category/home-decoration?skip=4&limit=2")
             assertEquals(listOf(5, 4, 1), listOf("total", "skip", "limit").map { last[it].asInt() })
+        }
+
+        @Test
+        fun `a search is answered as DummyJSON answers it, with the shop's own products alone`() {
+            val ours = ask("/products/search?q=LAMP&limit=0&select=category,price,rating,stock,images")
+            assertEquals(
+                dummyJson("search-lamp")["products"].values().filter { it["id"].asInt() == 47 },
+                ours["products"].values().toList()
+            )
+            assertEquals(listOf(1, 0, 1), listOf("total", "skip", "limit").map { ours[it].asInt() })
+            assertEquals(35, ask("/products/search?q=")["total"].asInt())
+            assertEquals(35, ask("/products/search")["total"].asInt())
+            assertEquals(emptyList<Int>(), ids(ask("/products/search?q=bicycle")))
+            assertEquals(listOf(68), ids(ask("/products/search?q=pan&sortBy=price&limit=1")))
+        }
+
+        @Test
+        fun `a product is looked for by what it is called in the language that is asked for`() {
+            fun found(words: String, language: String) = ids(ask("/products/search?limit=0&q={words}", language, words))
+            assertEquals(listOf(52, 68), found("tava", "tr"))
+            assertEquals(listOf(52, 68), found(" TAVA ", "tr"))
+            assertEquals(emptyList<Int>(), found("tava", "en"))
+            // Turkish has two of the letter, and each has a capital of its own.
+            assertEquals(found("narenciye sıkacağı", "tr"), found("NARENCİYE SIKACAĞI", "tr"))
+            assertEquals(listOf(47), found("أباجورة", "ar"))
         }
 
         @Test

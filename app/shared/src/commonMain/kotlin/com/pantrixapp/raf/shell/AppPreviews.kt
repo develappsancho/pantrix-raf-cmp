@@ -17,6 +17,7 @@ import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.Cart
+import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.sampleCart
 import com.pantrixapp.raf.domain.sampleOrder
@@ -76,8 +77,23 @@ private fun TheCheckoutInTheDark(@PreviewParameter(BoardWindows::class) window: 
 
 @WindowPreviews
 @Composable
-private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+private fun TheSearch(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
     RafPreview(window) { SampleApp(Router(Place.Search)) }
+
+@WindowPreviews
+@Composable
+private fun AList(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(sampleRouter(Route.Catalog(null))) }
+
+@WindowPreviews
+@Composable
+private fun AListInTheDark(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window, dark = true) { SampleApp(sampleRouter(Route.Catalog(null))) }
+
+@WindowPreviews
+@Composable
+private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(Router(Place.Orders)) }
 
 @PhonePreviews
 @Composable
@@ -104,7 +120,13 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
     override fun discover() = viewModel { shop.discover().shown() }
 
     @Composable
-    override fun product(id: ProductId) = viewModel { shop.product(id.number).shown() }
+    override fun search() = viewModel { shop.search().shown() }
+
+    @Composable
+    override fun catalog(category: ProductCategory?) = viewModel { shop.catalog(category).shown() }
+
+    @Composable
+    override fun product(id: ProductId) = viewModel(key = "${id.number}") { shop.product(id.number).shown() }
 
     @Composable
     override fun reviews(id: ProductId) = viewModel { shop.reviews(id.number).shown() }

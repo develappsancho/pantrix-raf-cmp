@@ -55,18 +55,19 @@ import com.pantrixui.foundation.theme.PantrixTheme
 
 /** What the page draws of a state. */
 @Composable
-internal fun ProductScreen(state: State, onAction: (Action) -> Unit) {
+internal fun ProductScreen(state: State, onAction: (Action) -> Unit, isBesideList: Boolean = false) {
     TestScope("product") {
         val product = state.product
         if (product is LoadState.Failed) {
-            Missing(product.failure, onAction)
+            Missing(product.failure, onAction, isBesideList)
         } else {
-            when (ProductArrangement.of(PantrixTheme.window)) {
+            when (ProductArrangement.of(PantrixTheme.window, isBesideList)) {
                 ProductArrangement.Narrow -> NarrowPage(state, onAction)
                 ProductArrangement.Card -> CardPage(state, onAction)
                 ProductArrangement.Beside -> BesidePage(state, onAction)
                 ProductArrangement.Wide -> WidePage(state, onAction)
                 ProductArrangement.Tabletop -> TabletopPage(state, onAction)
+                ProductArrangement.Pane -> PaneBesideList(state, onAction)
             }
         }
         AddedSheet(state.added, onAction)
@@ -259,6 +260,32 @@ private fun TabletopButtons(state: State, onAction: (Action) -> Unit, modifier: 
     }
 }
 
+@Composable
+private fun PaneBesideList(state: State, onAction: (Action) -> Unit) {
+    // The window may be the pane alone here, and a pane keeps the distance of a wide page.
+    val margin = PantrixTheme.spacing.xxl
+    val window = PantrixTheme.window
+    val picture = window.size.height * if (window.isNarrow) 0.44f else 0.42f
+    Column(Modifier.fillMaxSize().padding(insideBars(margin, margin, margin, reachesStart = false))) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(PartGap)
+        ) {
+            // The list has the way back, and the bar beside it the way to the cart.
+            ProductHero(
+                state,
+                HeroCorners.All,
+                share = 0.88f,
+                onAction,
+                Modifier.fillMaxWidth().height(maxOf(240.dp, picture)),
+                showsBack = false
+            )
+            ProductWords(state, onAction)
+        }
+        ProductButtons(state, onAction, Modifier.padding(top = PantrixTheme.spacing.md))
+    }
+}
+
 /** What scrolls, over the buttons that stay. */
 @Composable
 private fun ButtonsBelow(state: State, onAction: (Action) -> Unit, content: @Composable () -> Unit) {
@@ -282,10 +309,12 @@ private fun ButtonsBelow(state: State, onAction: (Action) -> Unit, content: @Com
 
 /** A page that has no product to show. */
 @Composable
-private fun Missing(why: ShopFailure, onAction: (Action) -> Unit) {
+private fun Missing(why: ShopFailure, onAction: (Action) -> Unit, isBesideList: Boolean) {
     val margin = PantrixTheme.layout.margin
-    Column(Modifier.fillMaxSize().padding(insideBars(horizontal = margin))) {
-        PageHead(productWords.current.product, onBack = { onAction(Action.Open(Effect.Back)) })
+    Column(Modifier.fillMaxSize().padding(insideBars(horizontal = margin, reachesStart = !isBesideList))) {
+        if (!isBesideList) {
+            PageHead(productWords.current.product, onBack = { onAction(Action.Open(Effect.Back)) })
+        }
         FillingPage(least = 400.dp, spacing = 0.dp) {
             if (why == ShopFailure.NotFound) {
                 EmptyShelfMessage(

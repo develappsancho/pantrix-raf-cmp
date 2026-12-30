@@ -47,9 +47,25 @@ class AppPicturesTest {
     }
 
     @Test
+    fun `the search and a list with the bar of each window`() {
+        BoardWindow.entries.forEach { window ->
+            keepPicture("app-search-${window.fileName}", window) { SampleApp(Router(Place.Search)) }
+            keepPicture("app-catalog-${window.fileName}", window) { SampleApp(sampleRouter(Route.Catalog(null))) }
+        }
+        listOf(BoardWindow.DuoOpen, BoardWindow.Desktop).forEach { window ->
+            keepPicture("app-catalog-${window.fileName}-dark", window, dark = true) {
+                SampleApp(sampleRouter(Route.Catalog(null)))
+            }
+        }
+        keepPicture("app-catalog-duo-open-ar", BoardWindow.DuoOpen, language = AppLanguage.Arabic) {
+            SampleApp(sampleRouter(Route.Catalog(null)))
+        }
+    }
+
+    @Test
     fun `a page that is not written yet`() {
         listOf(BoardWindow.Phone, BoardWindow.Desktop).forEach { window ->
-            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Search)) }
+            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Orders)) }
         }
     }
 }

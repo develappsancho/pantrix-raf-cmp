@@ -24,8 +24,14 @@ object RafIcons {
         "M13.4 8a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z",
         "M5.4 16a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z"
     )
+
+    /** What a list is ordered by. */
+    val Sort = lines("Sort", "M5 7h14M7.5 12h9M10 17h4")
     val Back = lines("Back", "M19 12H5M11 6l-6 6 6 6", isMirrored = true)
     val Forward = lines("Forward", "M9 6l6 6-6 6", isMirrored = true)
+
+    /** The way to something that is asked for again. */
+    val Arrow = lines("Arrow", "M5 12h14M13 6l6 6-6 6", isMirrored = true)
     val Close = lines("Close", "M6 6l12 12M18 6 6 18")
     val Check = lines("Check", "M5 12.5 10 17l9-10")
     val Plus = lines("Plus", "M12 5v14M5 12h14")

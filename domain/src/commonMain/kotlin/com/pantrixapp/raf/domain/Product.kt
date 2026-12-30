@@ -15,6 +15,7 @@ value class ProductId(val number: Int)
  * @property shortName A shorter name, for a narrow bay.
  * @property rating From 0 to 5.
  * @property tone The colour of the bay it stands in where it stands alone.
+ * @property rank Its place in the shop's own order, by how much it is bought: the first is 0.
  */
 data class Product(
     val id: ProductId,
@@ -27,6 +28,7 @@ data class Product(
     val stock: Int,
     val photo: ProductPhoto,
     val tone: BayTone,
+    val rank: Int,
     val reviews: List<Review> = emptyList(),
     val facts: ProductFacts = ProductFacts()
 ) {

@@ -14,9 +14,11 @@ kotlin {
             implementation(projects.core.network)
             implementation(projects.core.storage)
             implementation(projects.feature.cart)
+            implementation(projects.feature.catalog)
             implementation(projects.feature.checkout)
             implementation(projects.feature.discover)
             implementation(projects.feature.product)
+            implementation(projects.feature.search)
 
             api(libs.koin.core)
             implementation(libs.androidx.lifecycle.runtime.compose)

@@ -10,12 +10,15 @@ import com.pantrixapp.raf.domain.Addresses
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
+import com.pantrixapp.raf.domain.LoadCatalog
 import com.pantrixapp.raf.domain.LoadOrder
 import com.pantrixapp.raf.domain.LoadOrderedProducts
 import com.pantrixapp.raf.domain.LoadProduct
 import com.pantrixapp.raf.domain.LoadSavedCards
 import com.pantrixapp.raf.domain.LoadWeeklyShelf
 import com.pantrixapp.raf.domain.PlaceOrder
+import com.pantrixapp.raf.domain.RecentSearches
+import com.pantrixapp.raf.domain.SearchProducts
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.WatchCustomer
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +34,9 @@ internal val shopModule = module {
     single { ShopData(server = get(), copies = get(Copies), store = get(Own), ::spokenLanguage, scope = get()) }
 
     factory { LoadWeeklyShelf(get<ShopData>().products) }
+    factory { LoadCatalog(get<ShopData>().products) }
+    factory { SearchProducts(get<ShopData>().products) }
+    factory { RecentSearches(get<ShopData>().searches) }
     factory { LoadProduct(get<ShopData>().products) }
     factory { AddToCart(get<ShopData>().cart) }
     factory { WatchCart(get<ShopData>().cart) }

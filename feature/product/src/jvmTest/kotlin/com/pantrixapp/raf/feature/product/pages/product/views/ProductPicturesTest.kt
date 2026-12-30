@@ -17,27 +17,27 @@ class ProductPicturesTest {
     fun `every state, light and dark`() {
         ProductSample.entries.forEach { sample ->
             val name = "product-${sample.name.lowercase()}"
-            keepPicture(name) { ProductScreen(sample.state) {} }
-            keepPicture("$name-dark", dark = true) { ProductScreen(sample.state) {} }
+            keepPicture(name) { ProductScreen(sample.state, onAction = {}) }
+            keepPicture("$name-dark", dark = true) { ProductScreen(sample.state, onAction = {}) }
         }
     }
 
     @Test
     fun `every window of the boards`() {
         BoardWindow.entries.filter { it != BoardWindow.Phone }.forEach { window ->
-            keepPicture("product-${window.fileName}", window) { ProductScreen(loaded) {} }
+            keepPicture("product-${window.fileName}", window) { ProductScreen(loaded, onAction = {}) }
         }
         listOf(BoardWindow.Desktop, BoardWindow.Web).forEach { window ->
-            keepPicture("product-${window.fileName}-dark", window, dark = true) { ProductScreen(loaded) {} }
+            keepPicture("product-${window.fileName}-dark", window, dark = true) { ProductScreen(loaded, onAction = {}) }
         }
     }
 
     @Test
     fun `the other two languages`() {
-        others.forEach { keepPicture("product-${it.tag}", language = it) { ProductScreen(loaded) {} } }
+        others.forEach { keepPicture("product-${it.tag}", language = it) { ProductScreen(loaded, onAction = {}) } }
         listOf(BoardWindow.PhoneOnItsSide, BoardWindow.Desktop).forEach { window ->
             keepPicture("product-${window.fileName}-ar", window, language = AppLanguage.Arabic) {
-                ProductScreen(loaded) {}
+                ProductScreen(loaded, onAction = {})
             }
         }
     }
@@ -45,18 +45,18 @@ class ProductPicturesTest {
     @Test
     fun `what was put in the cart`() {
         val added = loaded.copy(added = sampleAdded)
-        keepPicture("product-added") { ProductScreen(added) {} }
-        keepPicture("product-added-dark", dark = true) { ProductScreen(added) {} }
-        keepPicture("product-added-fold-open", BoardWindow.FoldOpen) { ProductScreen(added) {} }
-        keepPicture("product-added-desktop", BoardWindow.Desktop) { ProductScreen(added) {} }
-        keepPicture("product-added-none") { ProductScreen(loaded.copy(added = sampleNoneAdded)) {} }
+        keepPicture("product-added") { ProductScreen(added, onAction = {}) }
+        keepPicture("product-added-dark", dark = true) { ProductScreen(added, onAction = {}) }
+        keepPicture("product-added-fold-open", BoardWindow.FoldOpen) { ProductScreen(added, onAction = {}) }
+        keepPicture("product-added-desktop", BoardWindow.Desktop) { ProductScreen(added, onAction = {}) }
+        keepPicture("product-added-none") { ProductScreen(loaded.copy(added = sampleNoneAdded), onAction = {}) }
     }
 
     @Test
     fun `the photo over the window`() {
         val open = loaded.copy(showsPhoto = true)
-        keepPicture("photo") { ProductScreen(open) {} }
-        keepPicture("photo-dark", dark = true) { ProductScreen(open) {} }
+        keepPicture("photo") { ProductScreen(open, onAction = {}) }
+        keepPicture("photo-dark", dark = true) { ProductScreen(open, onAction = {}) }
         keepPicture("photo-tablet-side", BoardWindow.TabletOnItsSide) { PhotoOnItsGround(sampleLamp()) }
         keepPicture("photo-phone-side", BoardWindow.PhoneOnItsSide) { PhotoOnItsGround(sampleLamp()) }
     }

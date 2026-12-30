@@ -16,6 +16,9 @@ import java.util.Locale
 class Catalogue(mapper: JsonMapper) {
     private val products: Map<Locale, List<ProductAnswer>>
 
+    /** What each product is called by, small: its name, and the other words someone may look for it by. */
+    private val called: Map<Locale, Map<Int, String>>
+
     init {
         val all = mapper.readValue<List<ProductAnswer>>(open("catalogue.json"))
         val names = mapper.readValue<Names>(open("shared/products.json")).products.associateBy { it.id }
@@ -28,6 +31,13 @@ class Catalogue(mapper: JsonMapper) {
                 )
             }
         }
+        called = Languages.associateWith { language ->
+            names.mapValues { (_, named) ->
+                listOfNotNull(named.name[language.language], named.alsoCalled?.get(language.language))
+                    .joinToString(" ")
+                    .lowercase(language)
+            }
+        }
     }
 
     /** Every product, by its number. */
@@ -35,11 +45,26 @@ class Catalogue(mapper: JsonMapper) {
 
     fun find(id: Int, language: Locale): ProductAnswer? = all(language).firstOrNull { it.id == id }
 
+    /**
+     * The products that are called by some words, wherever in a name they stand. For no words it is every product, as
+     * DummyJSON has it.
+     */
+    fun search(words: String, language: Locale): List<ProductAnswer> {
+        val asked = words.trim().lowercase(language)
+        val names = called[language] ?: called.getValue(Locale.ENGLISH)
+        return all(language).filter { asked in names.getValue(it.id) }
+    }
+
     private fun open(name: String) = ClassPathResource(name).inputStream
 
     private data class Names(val products: List<Named>)
 
-    private data class Named(val id: Int, val name: Map<String, String>, val summary: Map<String, String>)
+    private data class Named(
+        val id: Int,
+        val name: Map<String, String>,
+        val alsoCalled: Map<String, String>?,
+        val summary: Map<String, String>
+    )
 
     companion object {
         /** The languages the shop speaks. Whoever asks for another one is answered in the first. */

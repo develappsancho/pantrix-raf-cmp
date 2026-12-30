@@ -21,12 +21,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import com.pantrixapp.raf.core.designsystem.theme.RafIcons
 import com.pantrixapp.raf.core.designsystem.theme.raf
+import com.pantrixapp.raf.core.designsystem.theme.strongFootnote
+import com.pantrixapp.raf.core.designsystem.theme.type
 import com.pantrixapp.raf.core.designsystem.words.shopWords
 import com.pantrixui.components.elements.badge.PantrixBadge
 import com.pantrixui.components.elements.button.ButtonColors
@@ -95,16 +98,29 @@ fun LinkButton(
     isQuiet: Boolean = false
 ) {
     val ink = if (isQuiet) PantrixTheme.colors.textPrimary else PantrixTheme.colors.primary.color
+    val measurer = rememberTextMeasurer()
+    val style = type.strongFootnote
+    val words = remember(measurer, text, style) { measurer.measure(text, style, maxLines = 1).size.width }
     PantrixButton(
         text,
         onClick,
-        modifier.laidOutAtHeight(24.dp),
+        modifier.asWideAs(words).laidOutAtHeight(24.dp),
         variant = ButtonVariant.Text,
         size = ButtonSize.Small,
         style = LinkStyle,
         colors = ButtonColors(container = Color.Transparent, content = ink),
         tagKey = tagKey
     )
+}
+
+/**
+ * Takes the room of the words alone, [width] pixels, where they are shorter than what a finger needs. What is pressed
+ * reaches past them at both sides, and a short word still ends where its line does.
+ */
+private fun Modifier.asWideAs(width: Int): Modifier = layout { measurable, constraints ->
+    val control = measurable.measure(constraints)
+    val shown = minOf(width, control.width)
+    layout(shown, control.height) { control.placeRelative((shown - control.width) / 2, 0) }
 }
 
 private val LinkStyle = ButtonStyle(

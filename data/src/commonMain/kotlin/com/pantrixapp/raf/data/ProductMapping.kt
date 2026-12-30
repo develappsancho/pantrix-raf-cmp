@@ -30,6 +30,7 @@ internal fun ProductAnswer.toProduct(texts: ProductTexts, language: AppLanguage)
         stock = stock,
         photo = ProductPhoto(large = image, aspect = entry.aspect),
         tone = entry.tone.tone,
+        rank = texts.rankOf(ProductId(id)),
         reviews = reviews.map { Review(it.reviewerName, it.rating, texts.review(it.comment, language), it.date) },
         facts = ProductFacts(
             width = dimensions?.width,

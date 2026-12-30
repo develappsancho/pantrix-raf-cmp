@@ -16,7 +16,8 @@ Nothing is sold, and no real card, name or address is asked for.
 | Discover, a product, its photo, its reviews and measures, putting it in the cart | Written, on the four platforms |
 | The backend, with what these pages ask for | Written |
 | The cart, the checkout with its addresses, test cards and the bank's answers, an order that was placed | Written, on the four platforms |
-| Search and the list, signing in and the account, the orders, the stockroom | Not yet. A guest pays without signing in until then |
+| Search, the list with its orders and its filter, a product beside the list | Written, on the four platforms |
+| Signing in and the account, the orders, the stockroom | Not yet. A guest pays without signing in until then |
 | Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
 
 A page that is not written yet says so, and leads back to the shop.
@@ -122,12 +123,16 @@ that.
   `http/402` no. The card's form takes the numbers payment providers publish for tests and no other, and what is kept of a
   card is its last four digits and its month. `4000 0000 0000 9995` is the one that is turned down. A payment is sent once:
   one that brought no answer is told apart from one that never left the device.
-- **What stays on the device.** The cart, the addresses that were written, the cards the shop knows and the orders. The
-  server is told what is in the cart and in an order, and never where it goes.
+- **Search.** The server is asked in the app's language, and the shop's own names are looked through as well: DummyJSON
+  knows English ones alone, and no server finds `sikacagi` in `Narenciye sıkacağı`. What is shown is always the shop's 35.
+  DummyJSON does not say what sells: "Best selling" is an order of the shop's own, `popular` in `products.json`.
+- **What stays on the device.** The cart, the last searches, the addresses that were written, the cards the shop knows and
+  the orders. The server is told what is looked for and what is in the cart and in an order, and never where it goes.
 - **The window, not the device.** A page is laid out by the window it is in: a phone upright and on its side, a folding
   phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's. Where there is room the
-  checkout stands beside the cart, with what was written in it.
-- **Pointer and keyboard.** What is pressed says so under a pointer, and is reached by Tab.
+  checkout stands beside the cart, with what was written in it, and a product beside its list.
+- **Pointer and keyboard.** What is pressed says so under a pointer, and is reached by Tab. With a mouse on a product of a
+  list it goes into the cart from there, and the highest price is set with the arrow keys too.
 - **On the web every page has an address,** `#product?id=47`: it opens there, keeps its place as it is loaded again, and
   the browser's Back and Forward go through the pages. What stands there before the app has loaded is plain HTML, and a
   browser that cannot open Raf is told so.
@@ -141,6 +146,7 @@ that.
 | Path | What it answers |
 | :--- | :--- |
 | `GET /products/category/{category}` | The shop's products of one: `kitchen-accessories` or `home-decoration`. With `limit`, `skip`, `sortBy`, `order` and `select` |
+| `GET /products/search?q=` | The products that are called so in the language of `Accept-Language`, with the same `limit`, `skip`, `sortBy`, `order` and `select` |
 | `GET /products/{id}` | One product |
 | `PUT /carts/{id}` | The cart as it would be. Nothing is kept, as at DummyJSON |
 | `POST /carts/add` | An order. It is worked out and answered, and not kept |

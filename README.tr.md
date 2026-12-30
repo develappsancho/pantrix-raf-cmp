@@ -16,7 +16,8 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Keşfet, ürün, fotoğrafı, yorumları ve ölçüleri, sepete koyma | Dört platformda yazıldı |
 | Bu sayfaların sorduklarıyla sunucu | Yazıldı |
 | Sepet; adresleri, test kartları ve bankanın yanıtlarıyla ödeme; verilmiş sipariş | Dört platformda yazıldı |
-| Arama ve liste, giriş ve hesap, siparişler, depo | Henüz değil. O zamana kadar misafir giriş yapmadan öder |
+| Arama; sıralaması ve süzgeciyle liste; listenin yanında ürün | Dört platformda yazıldı |
+| Giriş ve hesap, siparişler, depo | Henüz değil. O zamana kadar misafir giriş yapmadan öder |
 | Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
 
 Henüz yazılmamış bir sayfa bunu söyler ve mağazaya geri götürür.
@@ -120,12 +121,16 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
   Kart formu, ödeme kuruluşlarının test için yayımladığı numaralardan başkasını almaz; karttan geriye son dört rakamı ve
   ayı saklanır. Reddedilen kart `4000 0000 0000 9995`. Ödeme bir kez gönderilir; yanıtı gelmeyen ödeme, cihazdan hiç
   çıkmayandan ayrılır.
-- **Cihazda kalanlar.** Sepet, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya sepette ve siparişte ne
-  olduğu söylenir, nereye gideceği söylenmez.
+- **Arama.** Sunucuya uygulamanın dilinde sorulur, mağazanın kendi adlarına da bakılır: DummyJSON yalnız İngilizcelerini
+  bilir, hiçbir sunucu da `Narenciye sıkacağı`'nı `sikacagi` diye bulmaz. Gösterilen her zaman mağazanın 35 ürünüdür. Neyin
+  çok satıldığını DummyJSON söylemez: "Çok satan" mağazanın kendi sırasıdır, `products.json`'daki `popular`.
+- **Cihazda kalanlar.** Sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya ne
+  arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
-  masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi. Yer varsa ödeme, içinde yazılanla birlikte sepetin
-  yanında durur.
-- **Fare ve klavye.** Basılabilen şey imleç üstündeyken belli olur ve ona Tab ile ulaşılır.
+  masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi. Yer varsa ödeme, içinde yazılanla birlikte sepetin,
+  ürün de listesinin yanında durur.
+- **Fare ve klavye.** Basılabilen şey imleç üstündeyken belli olur ve ona Tab ile ulaşılır. Fare listedeki bir ürünün
+  üstündeyken ürün oradan sepete konur; en yüksek fiyat ok tuşlarıyla da seçilir.
 - **Web'de her sayfanın bir adresi var:** `#product?id=47`. Sayfa orada açılır, yenilenince yerini korur; tarayıcının Geri
   ve İleri'si sayfalar arasında gezer. Uygulama yüklenene kadar görünen düz HTML'dir; Raf'ı açamayan tarayıcıya da bu
   söylenir.
@@ -139,6 +144,7 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | Yol | Ne yanıtlar |
 | :--- | :--- |
 | `GET /products/category/{category}` | Mağazanın o raftaki ürünleri: `kitchen-accessories` ya da `home-decoration`. `limit`, `skip`, `sortBy`, `order` ve `select` ile |
+| `GET /products/search?q=` | `Accept-Language`'daki dilde adı böyle olan ürünleri; yine `limit`, `skip`, `sortBy`, `order` ve `select` ile |
 | `GET /products/{id}` | Bir ürün |
 | `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
 | `POST /carts/add` | Bir sipariş. Hesaplanıp yanıtlanır, saklanmaz |

@@ -1,0 +1,27 @@
+{
+  "products": [
+    {
+      "id": 47,
+      "category": "home-decoration",
+      "price": 49.99,
+      "rating": 3.55,
+      "stock": 9,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"
+      ]
+    },
+    {
+      "id": 110,
+      "category": "mobile-accessories",
+      "price": 14.99,
+      "rating": 3.55,
+      "stock": 58,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-lamp-with-iphone/1.webp"
+      ]
+    }
+  ],
+  "total": 2,
+  "skip": 0,
+  "limit": 2
+}

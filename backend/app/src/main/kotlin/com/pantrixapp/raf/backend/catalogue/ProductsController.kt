@@ -30,6 +30,18 @@ class ProductsController(private val catalogue: Catalogue, private val mapper: J
         return answer(language, question.answer(products, language, mapper))
     }
 
+    /** The products that are called by [q] in the language that is asked for. */
+    @GetMapping("/search")
+    fun search(
+        @RequestParam(required = false) q: String?,
+        asked: ListParameters,
+        @RequestHeader(HttpHeaders.ACCEPT_LANGUAGE, required = false) languages: String?
+    ): ResponseEntity<ProductPageAnswer> {
+        val question = ListQuestion.of(asked)
+        val language = languageOf(languages)
+        return answer(language, question.answer(catalogue.search(q.orEmpty(), language), language, mapper))
+    }
+
     @GetMapping("/{id}")
     fun product(
         @PathVariable id: String,

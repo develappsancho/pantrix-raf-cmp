@@ -21,10 +21,14 @@ internal enum class ProductArrangement {
     Wide,
 
     /** The picture over a fold, the words under it. */
-    Tabletop;
+    Tabletop,
+
+    /** The picture as a card over the words, beside the list the product was chosen from. */
+    Pane;
 
     companion object {
-        fun of(window: PantrixWindow): ProductArrangement = when {
+        fun of(window: PantrixWindow, isBesideList: Boolean = false): ProductArrangement = when {
+            isBesideList -> Pane
             window.posture.isTabletop -> Tabletop
             window.posture.isBook -> Beside
             window.isNarrow -> if (window.hasColumn || window.size.height < LowBelow) Card else Narrow

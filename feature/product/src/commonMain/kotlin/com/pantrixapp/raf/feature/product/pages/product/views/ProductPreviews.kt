@@ -19,30 +19,34 @@ import com.pantrixui.foundation.theme.PantrixTheme
 @WindowPreviews
 @Composable
 private fun Windows(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
-    RafPreview(window) { ProductScreen(ProductSample.Loaded.state) {} }
+    RafPreview(window) { ProductScreen(ProductSample.Loaded.state, onAction = {}) }
 
 @PhonePreviews
 @Composable
 private fun States(@PreviewParameter(ProductSamples::class) sample: ProductSample) =
-    RafPreview { ProductScreen(sample.state) {} }
+    RafPreview { ProductScreen(sample.state, onAction = {}) }
 
 @PhonePreviews
 @Composable
 private fun DarkStates(@PreviewParameter(ProductSamples::class) sample: ProductSample) =
-    RafPreview(dark = true) { ProductScreen(sample.state) {} }
+    RafPreview(dark = true) { ProductScreen(sample.state, onAction = {}) }
 
 @PhonePreviews
 @Composable
-private fun Turkish() = RafPreview(language = AppLanguage.Turkish) { ProductScreen(ProductSample.Loaded.state) {} }
+private fun Turkish() = RafPreview(language = AppLanguage.Turkish) {
+    ProductScreen(ProductSample.Loaded.state, onAction = {})
+}
 
 @PhonePreviews
 @Composable
-private fun Arabic() = RafPreview(language = AppLanguage.Arabic) { ProductScreen(ProductSample.Loaded.state) {} }
+private fun Arabic() = RafPreview(language = AppLanguage.Arabic) {
+    ProductScreen(ProductSample.Loaded.state, onAction = {})
+}
 
 @WindowPreviews
 @Composable
 private fun PutInTheCart(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
-    RafPreview(window) { ProductScreen(ProductSample.Loaded.state.copy(added = sampleAdded)) {} }
+    RafPreview(window) { ProductScreen(ProductSample.Loaded.state.copy(added = sampleAdded), onAction = {}) }
 
 @WindowPreviews
 @Composable

@@ -9,9 +9,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -99,8 +105,8 @@ class AppTest {
 
     @Test
     fun from_another_place_the_way_back_leads_to_where_the_shop_begins() = app {
-        press("Card", "search", scope = "discover")
-        assertEquals(Place.Search, router.place)
+        runOnIdle { router.select(Place.Orders) }
+        waitUntilShown()
         onNodeWithText("This shelf is not up yet.").assertIsDisplayed()
         runOnIdle { router.back() }
         waitUntilShown()
@@ -108,11 +114,71 @@ class AppTest {
     }
 
     @Test
-    fun a_list_marks_the_search_in_the_bar() = app {
+    fun a_list_marks_the_search_in_the_bar_and_its_product_has_a_page_of_its_own() = app {
         press("Button", "all", scope = "discover")
         assertEquals(Route.Catalog(null), router.page)
         assertEquals(Place.Search, router.markedPlace)
         onNodeWithText("All shelves").assertIsDisplayed()
+        press("Card", "product_71", scope = "catalog")
+        assertEquals(Route.Product(71), router.page)
+        press("IconButton", "back", scope = "product")
+        press("IconButton", "back", scope = "catalog")
+        assertEquals(Route.Root(Place.Discover), router.page)
+    }
+
+    @Test
+    fun whoever_comes_to_search_has_the_field_finds_a_product_and_comes_back_to_what_was_found() = app {
+        press("Card", "search", scope = "discover")
+        assertEquals(Place.Search, router.place)
+        val field = onPantrixNode("TextField", "query", "search")
+        field.assertIsFocused()
+        field.performTextInput("pan")
+        waitForIdle()
+        field.performImeAction()
+        waitUntilShown()
+        press("Card", "product_68", scope = "search")
+        assertEquals(Route.Product(68), router.page)
+        press("IconButton", "back", scope = "product")
+        onNodeWithText("1 product found").assertIsDisplayed()
+        // Coming back is no call to type.
+        field.assertIsNotFocused()
+        press("IconButton", "back", scope = "search")
+        assertEquals(Place.Discover, router.place)
+    }
+
+    @Test
+    fun as_the_window_gets_room_the_product_goes_beside_its_list_and_the_one_looked_at_last_comes_back(): TestResult {
+        var window by mutableStateOf(BoardWindow.DuoClosed)
+        val shop = SampleShop(Cart())
+        return screenTest(BoardWindow.DuoOpen, content = { RafPreview(window) { SampleApp(router, shop) } }) {
+            press("Button", "all", scope = "discover")
+            press("Card", "product_71", scope = "catalog")
+            window = BoardWindow.DuoOpen
+            waitUntilShown()
+            assertEquals(Route.Catalog(null), router.page)
+            onPantrixNode("Card", "product_71", "catalog").assertIsSelected()
+            press("Card", "product_54", scope = "catalog")
+            assertEquals(Route.Catalog(null), router.page)
+            press("Button", "add_to_cart", scope = "catalog.product")
+            press("Button", "keep_shopping", scope = "catalog.product")
+            onPantrixNode("Card", "product_54", "catalog").assertIsSelected()
+            window = BoardWindow.DuoClosed
+            waitUntilShown()
+            assertEquals(Route.Product(54), router.page)
+        }
+    }
+
+    @Test
+    fun a_mouse_puts_a_product_in_the_cart_from_the_list() = app(BoardWindow.Desktop) {
+        runOnIdle { router.open(Route.Catalog(null)) }
+        waitUntilShown()
+        onPantrixNode("Card", "product_71", "catalog").performMouseInput { moveTo(center) }
+        waitForIdle()
+        onPantrixNode("Button", "add_71", "catalog").performMouseInput { click() }
+        waitForIdle()
+        assertEquals(Route.Catalog(null), router.page)
+        onNodeWithText("In your cart").assertIsDisplayed()
+        onNodeWithText("1", useUnmergedTree = true).assertExists()
     }
 
     @Test

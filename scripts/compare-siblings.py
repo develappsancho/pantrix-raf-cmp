@@ -23,8 +23,15 @@ HOME = ROOT / "data/src/commonMain/composeResources/files/shared"
 IOS = pathlib.Path(os.environ.get("RAF_IOS", ROOT.parent / "pantrix-raf-ios"))
 ANDROID = pathlib.Path(os.environ.get("RAF_ANDROID", ROOT.parent / "pantrix-raf-android"))
 
-# The page that stands in for one that is not written yet. The siblings had it, and have every page now: it goes here too.
-OWN = ("app/shared: unwritten", "the tag to_shop")
+# What this project alone has. The page that stands in for one that is not written yet goes as every page is there: the
+# siblings had it too. The way to the cart on a product of a list is for a mouse, which the desktop and the web have.
+OWN = (
+    "app/shared: unwritten",
+    "the tag to_shop",
+    "feature/catalog: inCart",
+    "feature/catalog: allInCart",
+    "the tag add_•",
+)
 
 # What is known to differ, and why. Each is in docs/OPEN_ITEMS.md too, and goes from here as it is settled.
 KNOWN = {

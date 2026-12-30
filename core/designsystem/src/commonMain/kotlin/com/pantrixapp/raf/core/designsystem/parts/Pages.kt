@@ -23,6 +23,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
@@ -149,6 +150,13 @@ fun roomBesideFold(): Dp {
 }
 
 private val FoldRoom = 32.dp
+
+/** As wide as its room and a little more at each side, which takes no room. A mark round what is in it has it. */
+fun Modifier.widerBy(more: Dp): Modifier = layout { measurable, constraints ->
+    val out = more.roundToPx()
+    val row = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + out * 2))
+    layout(constraints.maxWidth, row.height) { row.place(-out, 0) }
+}
 
 /**
  * Keeps a page with fields over the keyboard. The page has the room of the app's bars in it already, which the keyboard

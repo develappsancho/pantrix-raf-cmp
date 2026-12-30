@@ -1,12 +1,15 @@
 package com.pantrixapp.raf.shell
 
 import androidx.compose.runtime.Composable
+import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
+import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
+import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -15,6 +18,14 @@ internal interface PageModels {
     @Composable
     fun discover(): DiscoverViewModel
 
+    @Composable
+    fun search(): SearchViewModel
+
+    /** @param category The shelf, or null for all of them. */
+    @Composable
+    fun catalog(category: ProductCategory?): CatalogViewModel
+
+    /** A list has one for each product that is looked at in it. */
     @Composable
     fun product(id: ProductId): ProductViewModel
 
@@ -33,7 +44,14 @@ internal object KoinModels : PageModels {
     override fun discover(): DiscoverViewModel = koinViewModel()
 
     @Composable
-    override fun product(id: ProductId): ProductViewModel = koinViewModel { parametersOf(id.number) }
+    override fun search(): SearchViewModel = koinViewModel()
+
+    @Composable
+    override fun catalog(category: ProductCategory?): CatalogViewModel = koinViewModel { parametersOf(category) }
+
+    @Composable
+    override fun product(id: ProductId): ProductViewModel =
+        koinViewModel(key = "product ${id.number}") { parametersOf(id.number) }
 
     @Composable
     override fun reviews(id: ProductId): ReviewsViewModel = koinViewModel { parametersOf(id.number) }

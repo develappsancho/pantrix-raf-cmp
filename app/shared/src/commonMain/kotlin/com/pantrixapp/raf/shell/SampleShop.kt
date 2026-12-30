@@ -15,6 +15,7 @@ import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
 import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
+import com.pantrixapp.raf.domain.LoadCatalog
 import com.pantrixapp.raf.domain.LoadOrder
 import com.pantrixapp.raf.domain.LoadOrderedProducts
 import com.pantrixapp.raf.domain.LoadProduct
@@ -31,25 +32,32 @@ import com.pantrixapp.raf.domain.PlaceOrder
 import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.domain.ProductOrder
 import com.pantrixapp.raf.domain.ProductRepository
+import com.pantrixapp.raf.domain.RecentSearchRepository
+import com.pantrixapp.raf.domain.RecentSearches
 import com.pantrixapp.raf.domain.SavedCard
+import com.pantrixapp.raf.domain.SearchProducts
+import com.pantrixapp.raf.domain.SearchWords
 import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.WatchCustomer
-import com.pantrixapp.raf.domain.sampleBought
 import com.pantrixapp.raf.domain.sampleCard
+import com.pantrixapp.raf.domain.sampleCatalog
 import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleLamp
 import com.pantrixapp.raf.domain.sampleOrder
 import com.pantrixapp.raf.domain.sampleShelf
 import com.pantrixapp.raf.domain.sampleWork
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
+import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
+import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -63,8 +71,14 @@ internal class SampleShop(
     private val bank: suspend () -> Outcome<Unit, PaymentFailure> = { Outcome.Success(Unit) }
 ) {
     private val products = object : ProductRepository {
-        override suspend fun products(category: ProductCategory): Outcome<Fetched<List<Product>>, ShopFailure> =
+        override suspend fun products(
+            category: ProductCategory,
+            order: ProductOrder
+        ): Outcome<Fetched<List<Product>>, ShopFailure> =
             Outcome.Success(Fetched(all.filter { it.category == category }))
+
+        override suspend fun search(words: SearchWords): Outcome<Fetched<List<Product>>, ShopFailure> =
+            Outcome.Success(Fetched(all.filter(words::name)))
 
         override suspend fun product(id: ProductId): Outcome<Fetched<Product>, ShopFailure> =
             known(id)?.let { Outcome.Success(Fetched(it)) } ?: Outcome.Failed(ShopFailure.NotFound)
@@ -73,7 +87,8 @@ internal class SampleShop(
 
         override fun listed(id: ProductId): Product? = all.firstOrNull { it.id == id }
 
-        private val all = (sampleBought + sampleShelf).distinctBy { it.id }
+        private val all = (sampleCatalog + sampleShelf).distinctBy { it.id }
+            .mapIndexed { rank, product -> product.copy(rank = rank) }
     }
 
     private val carts = object : CartRepository {
@@ -117,10 +132,29 @@ internal class SampleShop(
         override suspend fun order(id: String): Order? = (placed ?: sampleOrder).takeIf { it.id == id }
     }
 
+    private val searches = object : RecentSearchRepository {
+        private val held = MutableStateFlow(listOf("pan", "table lamp", "plant pot"))
+        override val searches: Flow<List<String>> = held
+
+        override suspend fun add(words: SearchWords) = held.update { listOf(words.text) + (it - words.text) }
+
+        override suspend fun clear() = held.update { emptyList() }
+    }
+
     val watchCart = WatchCart(carts)
     private val checkCart = CheckCart(carts, products)
 
     fun discover() = DiscoverViewModel(LoadWeeklyShelf(products), WatchCustomer(session), NoMeasuring)
+
+    fun search() = SearchViewModel(
+        LoadCatalog(products),
+        SearchProducts(products),
+        RecentSearches(searches),
+        NoMeasuring
+    )
+
+    fun catalog(category: ProductCategory?) =
+        CatalogViewModel(category, LoadCatalog(products), AddToCart(carts), NoMeasuring)
 
     fun product(number: Int) =
         ProductViewModel(number, LoadProduct(products), AddToCart(carts), watchCart, NoMeasuring)

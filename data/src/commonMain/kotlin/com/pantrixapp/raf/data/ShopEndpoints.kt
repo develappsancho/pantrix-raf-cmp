@@ -2,6 +2,7 @@ package com.pantrixapp.raf.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -21,11 +22,30 @@ import kotlin.time.Instant
 // The server's addresses, and what each answers. They are DummyJSON's, which Raf's own server answers at as well. The
 // server has models of its own: the two share no code, and a test of each holds it to DummyJSON's answers.
 
-/** Every product of a category at once, with what a shelf shows of it. */
-internal suspend fun HttpClient.products(category: String): ProductPageAnswer = get("products/category/$category") {
+/**
+ * Every product of a category at once, with what a shelf shows of it.
+ *
+ * @param sortBy The field they are ordered by, or null for the server's own order.
+ * @param order `asc` or `desc`.
+ */
+internal suspend fun HttpClient.products(category: String, sortBy: String?, order: String?): ProductPageAnswer =
+    get("products/category/$category") {
+        wholeShelf()
+        // One that is null is left out.
+        parameter("sortBy", sortBy)
+        parameter("order", order)
+    }.body()
+
+/** Every product the server finds some words in. */
+internal suspend fun HttpClient.search(words: String): ProductPageAnswer = get("products/search") {
+    parameter("q", words)
+    wholeShelf()
+}.body()
+
+private fun HttpRequestBuilder.wholeShelf() {
     parameter("limit", 0)
     parameter("select", "category,price,rating,stock,images")
-}.body()
+}
 
 internal suspend fun HttpClient.product(id: Int): ProductAnswer = get("products/$id").body()
 
