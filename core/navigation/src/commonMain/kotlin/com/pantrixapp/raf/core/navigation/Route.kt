@@ -80,6 +80,12 @@ sealed interface Route : NavKey {
         override val hidesBottomBar: Boolean get() = true
     }
 
+    /** The cards the shop knows, where they do not stand beside the account. */
+    @Serializable
+    data object Cards : Route {
+        override val hidesBottomBar: Boolean get() = true
+    }
+
     @Serializable
     data object Stockroom : Route {
         override val hidesBottomBar: Boolean get() = true

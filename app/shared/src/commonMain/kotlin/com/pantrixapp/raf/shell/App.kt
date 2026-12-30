@@ -1,6 +1,8 @@
 package com.pantrixapp.raf.shell
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,8 +15,13 @@ import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.core.navigation.rememberRouter
-import com.pantrixapp.raf.device.deviceLanguageTag
+import com.pantrixapp.raf.device.isDark
+import com.pantrixapp.raf.domain.LanguageRepository
+import com.pantrixapp.raf.domain.PreferencesRepository
 import com.pantrixapp.raf.domain.ProductCategory
+import com.pantrixapp.raf.feature.account.pages.account.AccountContract
+import com.pantrixapp.raf.feature.account.pages.account.AccountPage
+import com.pantrixapp.raf.feature.account.pages.cards.CardsPage
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract
 import com.pantrixapp.raf.feature.cart.pages.cart.CartPage
 import com.pantrixapp.raf.feature.cart.pages.cart.views.CartArrangement
@@ -33,9 +40,12 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductPage
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsPage
 import com.pantrixapp.raf.feature.search.pages.search.SearchContract
 import com.pantrixapp.raf.feature.search.pages.search.SearchPage
+import com.pantrixapp.raf.feature.signin.pages.signin.SignInContract
+import com.pantrixapp.raf.feature.signin.pages.signin.SignInPage
 import com.pantrixui.foundation.diagnostics.PantrixDiagnostics
 import com.pantrixui.foundation.l10n.PantrixLocale
 import com.pantrixui.foundation.theme.PantrixTheme
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -46,17 +56,22 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
+    // Nothing is drawn until it is known how: a dark app does not open light.
+    val set by koinInject<PreferencesRepository>().preferences.collectAsStateWithLifecycle()
+    val appearance = set?.appearance ?: return
     // The one language the words, the numbers and what the server is asked for are in.
-    val tag = deviceLanguageTag()
+    val languages = koinInject<LanguageRepository>()
+    val language by languages.changes.collectAsStateWithLifecycle(languages.spoken)
     RafTheme(
-        locale = remember(tag) { PantrixLocale.forLanguageTag(tag) },
+        darkTheme = appearance.isDark ?: isSystemInDarkTheme(),
+        locale = remember(language) { PantrixLocale.forLanguageTag(language.tag) },
         diagnostics = if (isDeveloped) PantrixDiagnostics.Log else PantrixDiagnostics.Off
     ) {
         val router = rememberRouter(addressBar.begin)
-        val cartCount by koinViewModel<AppViewModel>().cartCount.collectAsStateWithLifecycle()
+        val state by koinViewModel<AppViewModel>().state.collectAsStateWithLifecycle()
         addressBar.Follow(router)
-        // In another language it begins anew, as every page does.
-        AppPages(router, cartCount, checkout = koinViewModel(key = "checkout $tag"))
+        // In another language it begins anew, as every page does, and for another customer: a card was written in it.
+        AppPages(router, state, checkout = koinViewModel(key = "checkout ${language.tag} ${state.customer?.id}"))
     }
 }
 
@@ -71,13 +86,15 @@ fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
 @Composable
 internal fun AppPages(
     router: Router,
-    cartCount: Int,
+    state: AppState,
     checkout: CheckoutViewModel,
     models: PageModels = KoinModels
 ) {
     CheckoutEffects(checkout, router::follow)
+    // Whoever signs out leaves the checkout: a guest is asked first who the order is for.
+    LaunchedEffect(state.isGuest) { if (state.isGuest) router.close(Place.Cart, Route.Checkout) }
     MovePanes(router, checkout)
-    AppFrame(router, cartCount) { route -> Page(route, router, checkout, models) }
+    AppFrame(router, state) { route -> Page(route, router, checkout, models) }
 }
 
 /** The page of a route. This is the one place that knows every feature. */
@@ -101,7 +118,9 @@ private fun Page(route: Route, router: Router, checkout: CheckoutViewModel, mode
             onNotHere = { router.close(Place.Cart, route) }
         )
 
-        Route.SignIn -> UnwrittenPage(appWords.current.signIn, router::back)
+        Route.SignIn -> SignInPage(models.signIn(), onOpen = router::follow)
+
+        Route.Cards -> CardsPage(models.cards(), onBack = router::back)
 
         Route.Stockroom -> UnwrittenPage(appWords.current.stockroom, router::back)
     }
@@ -123,7 +142,11 @@ private fun RootPage(place: Place, router: Router, checkout: CheckoutViewModel, 
             onOpen = router::follow
         )
 
-        Place.Orders, Place.Account ->
+        Place.Account -> AccountPage(models.account(), onOpen = router::follow) {
+            CardsPage(models.cards(), isBesideAccount = true)
+        }
+
+        Place.Orders ->
             UnwrittenPage(place.title(), onBack = { router.select(Place.Discover) })
     }
 }
@@ -214,8 +237,22 @@ internal fun Router.follow(effect: ProductContract.Effect) = when (effect) {
 /** Goes where the cart asks to go. */
 internal fun Router.follow(effect: CartContract.Effect) = when (effect) {
     CartContract.Effect.Checkout -> open(Route.Checkout)
+    CartContract.Effect.SignIn -> open(Route.SignIn)
     CartContract.Effect.Shop -> select(Place.Discover)
     CartContract.Effect.Stockroom -> open(Route.Stockroom)
+}
+
+/** Goes where the page to sign in on asks to go: back to what asked for it, or into the shop. */
+internal fun Router.follow(effect: SignInContract.Effect) = when (effect) {
+    SignInContract.Effect.Back, SignInContract.Effect.Entered -> back()
+    SignInContract.Effect.Shop -> leave(Place.Discover)
+}
+
+/** Goes where the account asks to go. */
+internal fun Router.follow(effect: AccountContract.Effect) = when (effect) {
+    AccountContract.Effect.SignIn -> open(Route.SignIn)
+    AccountContract.Effect.Cards -> open(Route.Cards)
+    AccountContract.Effect.Stockroom -> open(Route.Stockroom)
 }
 
 /** Goes where the checkout asks to go. The person may be at another place by then: an order waits at the cart's. */

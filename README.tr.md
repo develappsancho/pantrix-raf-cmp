@@ -17,7 +17,9 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Bu sayfaların sorduklarıyla sunucu | Yazıldı |
 | Sepet; adresleri, test kartları ve bankanın yanıtlarıyla ödeme; verilmiş sipariş | Dört platformda yazıldı |
 | Arama; sıralaması ve süzgeciyle liste; listenin yanında ürün | Dört platformda yazıldı |
-| Giriş ve hesap, siparişler, depo | Henüz değil. O zamana kadar misafir giriş yapmadan öder |
+| Örnek müşteri olarak giriş (sepet misafirden ister); izni, kayıtlı kartları, dili ve görünümüyle hesap | Dört platformda yazıldı |
+| Siparişler, depo | Henüz değil |
+| İlk açılışta izin sorusu, "sorun bildir" | Henüz değil: SDK ile gelecekler. O zamana kadar izin kapalıdır ve hesaptan verilir |
 | Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
 
 Henüz yazılmamış bir sayfa bunu söyler ve mağazaya geri götürür.
@@ -82,7 +84,7 @@ Android'in yayın derlemesi yalnız HTTPS konuşur; onu konuşan bir sunucu iste
 | Gezinme ve durum | Navigation 3 1.2.0, tarayıcıda navigation3-browser 1.1.0 ile; lifecycle 2.11.0, MVI |
 | Bağımlılıklar | Koin 4.2.2 |
 | Ağ ve fotoğraflar | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
-| Saklama | KSafe 3.3.2: dosyalar, tarayıcıda yerel depo; veritabanı yok |
+| Saklama | KSafe 3.3.2: dosyalar, tarayıcıda yerel depo; giriş anahtarları platformun kendi kasasıyla şifreli; veritabanı yok |
 | Sunucu | Spring Boot 4.2.1; veritabanı yok, katalog bir dosya |
 | Testler | kotlin.test, Turbine, Mokkery, Ktor'un `MockEngine`'i, Pantrix UI'ın `testing`'i, Roborazzi |
 | Denetimler | kotlinter ile ktlint, Pantrix UI'ın uygulama kurallarıyla detekt, Android lint, Kover |
@@ -124,8 +126,15 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 - **Arama.** Sunucuya uygulamanın dilinde sorulur, mağazanın kendi adlarına da bakılır: DummyJSON yalnız İngilizcelerini
   bilir, hiçbir sunucu da `Narenciye sıkacağı`'nı `sikacagi` diye bulmaz. Gösterilen her zaman mağazanın 35 ürünüdür. Neyin
   çok satıldığını DummyJSON söylemez: "Çok satan" mağazanın kendi sırasıdır, `products.json`'daki `popular`.
-- **Cihazda kalanlar.** Sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya ne
-  arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
+- **Giriş.** DummyJSON'ın örnek müşterilerinden dördü. Uygulamanın içinde parola yoktur: örnek müşterininki gerektiği anda
+  hesapla birlikte sunucudan gelir ve hiçbir yerde saklanmaz. Sunucunun anahtarları şifrelidir; şifreleyen anahtar
+  Android'in Keystore'unda, Apple'ın Keychain'inde, bilgisayarın kendi kasasında ya da tarayıcının hiçbir betiğe vermediği
+  yerdedir. Süreleri dolunca yenilenirler. Her müşterinin cihazda kendi sepeti ve siparişleri vardır; misafirin sepete
+  koyduğu, kim girerse onunla gider.
+- **Dil** hemen değişir. Android 13'ten sonra ve iOS'ta sistemin uygulama için tuttuğu dildir, sistem ayarlarında da
+  görünür; başka yerde uygulama kendisi tutar. Açık mı koyu mu olduğu da hiçbir şey çizilmeden önce bilinir.
+- **Cihazda kalanlar.** Müşteri, sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya
+  kimin girdiği, ne arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
   masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi. Yer varsa ödeme, içinde yazılanla birlikte sepetin,
   ürün de listesinin yanında durur.
@@ -146,6 +155,10 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | `GET /products/category/{category}` | Mağazanın o raftaki ürünleri: `kitchen-accessories` ya da `home-decoration`. `limit`, `skip`, `sortBy`, `order` ve `select` ile |
 | `GET /products/search?q=` | `Accept-Language`'daki dilde adı böyle olan ürünleri; yine `limit`, `skip`, `sortBy`, `order` ve `select` ile |
 | `GET /products/{id}` | Bir ürün |
+| `GET /users/{id}` | Dört örnek müşteriden birini, girdiği parolayla. Parola sunucu başlarken üretilir ve hiçbir yere yazılmaz |
+| `POST /auth/login` | Müşteriyi ve iki anahtarı: biri `expiresInMins` boyunca soranın kim olduğunu söyler, öteki yeni bir çift getirir |
+| `GET /auth/me` | Bir anahtarın kimin olduğunu |
+| `POST /auth/refresh` | Yeni bir anahtar çiftini |
 | `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
 | `POST /carts/add` | Bir sipariş. Hesaplanıp yanıtlanır, saklanmaz |
 | `POST /http/{status}` | Adında yazan durumu: mağazanın bankası. Gönderilen okunmaz ve hiçbir günlüğe girmez |

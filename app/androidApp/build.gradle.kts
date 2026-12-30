@@ -6,7 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.pantrixapp.raf.cmp"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = providers.gradleProperty("raf.version").get()
     }
 
     buildTypes {

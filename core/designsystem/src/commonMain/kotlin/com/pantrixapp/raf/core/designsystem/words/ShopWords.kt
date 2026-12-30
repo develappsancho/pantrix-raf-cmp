@@ -82,6 +82,27 @@ interface ShopWords {
 
     /** A product in a list, for a screen reader: [rating] is `3.6`. */
     fun productSpoken(name: String, price: String, rating: String): String
+
+    /** The list of what is measured of the app and what is not. */
+    val measuredTitle: String
+
+    /** Over what is measured. */
+    val measured: String
+
+    /** Over what is not. */
+    val unmeasured: String
+    val measuredPages: String
+    val measuredPagesWords: String
+    val measuredTimes: String
+    val measuredTimesWords: String
+    val measuredFaults: String
+    val measuredFaultsWords: String
+    val measuredDevice: String
+    val measuredDeviceWords: String
+    val measuredCard: String
+    val measuredCardWords: String
+    val measuredKeys: String
+    val measuredKeysWords: String
 }
 
 val shopWords = Localized<ShopWords>(EnShopWords, TrShopWords, ArShopWords)
@@ -129,6 +150,22 @@ private object EnShopWords : ShopWords {
 
     override fun productSpoken(name: String, price: String, rating: String): String =
         "$name, $price, rated $rating out of 5"
+
+    override val measuredTitle = "What is measured?"
+    override val measured = "Measured"
+    override val unmeasured = "Not measured"
+    override val measuredPages = "The pages you open"
+    override val measuredPagesWords = "Which page, and in what order"
+    override val measuredTimes = "Times"
+    override val measuredTimesWords = "Opening, requests, memory"
+    override val measuredFaults = "Faults"
+    override val measuredFaultsWords = "If the app closes or freezes"
+    override val measuredDevice = "Your device"
+    override val measuredDeviceWords = "Its model, its system, its kind of connection"
+    override val measuredCard = "Your card"
+    override val measuredCardWords = "The page you pay on is not recorded"
+    override val measuredKeys = "Your password and your keys"
+    override val measuredKeysWords = "They are masked in requests"
 }
 
 private object TrShopWords : ShopWords {
@@ -173,6 +210,22 @@ private object TrShopWords : ShopWords {
 
     override fun productSpoken(name: String, price: String, rating: String): String =
         "$name, $price, 5 üzerinden $rating puan"
+
+    override val measuredTitle = "Neler ölçülüyor?"
+    override val measured = "Ölçülen"
+    override val unmeasured = "Ölçülmeyen"
+    override val measuredPages = "Gezdiğin ekranlar"
+    override val measuredPagesWords = "Hangi sayfaya, hangi sırayla"
+    override val measuredTimes = "Süreler"
+    override val measuredTimesWords = "Açılış, istekler, bellek"
+    override val measuredFaults = "Hatalar"
+    override val measuredFaultsWords = "Uygulama kapanır ya da donarsa"
+    override val measuredDevice = "Cihazın"
+    override val measuredDeviceWords = "Modeli, sistemi, bağlantı türü"
+    override val measuredCard = "Kart bilgilerin"
+    override val measuredCardWords = "Ödeme ekranı kayda girmez"
+    override val measuredKeys = "Parolan ve anahtarların"
+    override val measuredKeysWords = "İsteklerde maskelenir"
 }
 
 private object ArShopWords : ShopWords {
@@ -225,4 +278,20 @@ private object ArShopWords : ShopWords {
 
     override fun productSpoken(name: String, price: String, rating: String): String =
         "$name، $price، التقييم $rating من 5"
+
+    override val measuredTitle = "ماذا نقيس؟"
+    override val measured = "ما نقيسه"
+    override val unmeasured = "ما لا نقيسه"
+    override val measuredPages = "الشاشات التي تزورها"
+    override val measuredPagesWords = "أي صفحة وبأي ترتيب"
+    override val measuredTimes = "الأوقات"
+    override val measuredTimesWords = "الفتح والطلبات والذاكرة"
+    override val measuredFaults = "الأخطاء"
+    override val measuredFaultsWords = "إذا أُغلق التطبيق أو تجمّد"
+    override val measuredDevice = "جهازك"
+    override val measuredDeviceWords = "طرازه ونظامه ونوع اتصاله"
+    override val measuredCard = "بيانات بطاقتك"
+    override val measuredCardWords = "لا تُسجَّل شاشة الدفع"
+    override val measuredKeys = "كلمة مرورك ومفاتيحك"
+    override val measuredKeysWords = "تُخفى في الطلبات"
 }

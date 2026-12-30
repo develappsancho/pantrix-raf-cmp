@@ -3,20 +3,19 @@ package com.pantrixapp.raf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.pantrixapp.raf.core.designsystem.theme.rafTypefaces
+import com.pantrixapp.raf.device.languageInBrowser
 import com.pantrixapp.raf.di.startRaf
-import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.shell.App
 import com.pantrixapp.raf.shell.BrowserAddressBar
 import com.pantrixui.foundation.token.typography.PantrixTypefaceGate
 import com.pantrixui.foundation.token.typography.areTypefacesLoaded
 import kotlinx.browser.document
-import kotlinx.browser.window
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     startRaf()
     val addressBar = BrowserAddressBar()
-    val typefaces = rafTypefaces(AppLanguage.of(window.navigator.language))
+    val typefaces = rafTypefaces(languageInBrowser())
     ComposeViewport(viewportContainerId = "app") {
         // What index.html shows while the app loads stays until its first moment can be drawn whole.
         PantrixTypefaceGate(

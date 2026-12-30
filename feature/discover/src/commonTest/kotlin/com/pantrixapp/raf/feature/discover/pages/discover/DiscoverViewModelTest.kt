@@ -16,6 +16,7 @@ import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.WatchCustomer
+import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleShelf
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverContract.Action
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverContract.Effect
@@ -113,7 +114,7 @@ class DiscoverViewModelTest {
         val viewModel = viewModel()
         viewModel.appear()
         assertTrue(viewModel.state.value.isGuest)
-        customer.value = Customer(1, "Emily Johnson")
+        customer.value = sampleCustomer
         assertFalse(viewModel.state.value.isGuest)
     }
 

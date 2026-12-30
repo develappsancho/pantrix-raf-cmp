@@ -16,7 +16,10 @@ import com.pantrixui.foundation.theme.PantrixTheme
  * @property hasStockroom Whether the way to the stockroom stands beside the title. A wider window has it among its
  *   places, and so has that column.
  */
-class PageEdges(val margin: Dp, val end: Dp, val top: Dp, val isShort: Boolean, val hasStockroom: Boolean)
+class PageEdges(val margin: Dp, val end: Dp, val top: Dp, val isShort: Boolean, val hasStockroom: Boolean) {
+    /** The margin of a page that has something beside it: no wider than the drawing has it. */
+    val marginBesidePane: Dp get() = minOf(margin, 28.dp)
+}
 
 @Composable
 fun pageEdges(): PageEdges {

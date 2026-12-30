@@ -11,6 +11,7 @@ import com.pantrixapp.raf.domain.CartChange
 import com.pantrixapp.raf.domain.CartRepository
 import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.Money
 import com.pantrixapp.raf.domain.Outcome
@@ -18,10 +19,13 @@ import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.ProductRepository
+import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.WatchCart
+import com.pantrixapp.raf.domain.WatchCustomer
 import com.pantrixapp.raf.domain.sampleBought
 import com.pantrixapp.raf.domain.sampleCart
+import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleWork
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Action
@@ -36,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -45,6 +50,7 @@ class CartViewModelTest {
     private val board = ProductId(53)
     private val cart = HeldCart(sampleCart)
     private val products = mock<ProductRepository>()
+    private val customer = MutableStateFlow<Customer?>(sampleCustomer)
     private val addresses = mock<AddressRepository> {
         every { books } returns flowOf(AddressBook(listOf(sampleHome, sampleWork), sampleHome))
     }
@@ -58,8 +64,27 @@ class CartViewModelTest {
         WatchCart(cart),
         CheckCart(cart, products),
         ChangeCart(cart),
-        Addresses(addresses)
+        Addresses(addresses),
+        WatchCustomer(mock<SessionRepository> { every { customers } returns customer })
     ).apply { appear() }
+
+    @Test
+    fun `a guest is asked who the order is for and a customer goes on to the checkout`() = runViewModelTest {
+        answer()
+        customer.value = null
+        val viewModel = opened()
+        val recording = viewModel.record(this)
+        viewModel.onAction(Action.Checkout)
+        assertTrue(viewModel.state.value.asksForCustomer)
+        viewModel.onAction(Action.CloseCustomerQuestion)
+        assertFalse(viewModel.state.value.asksForCustomer)
+        viewModel.onAction(Action.Checkout)
+        viewModel.onAction(Action.Open(Effect.SignIn))
+        assertFalse(viewModel.state.value.asksForCustomer, "coming back is no reason to ask again")
+        customer.value = sampleCustomer
+        viewModel.onAction(Action.Checkout)
+        assertEquals(listOf<Effect>(Effect.SignIn, Effect.Checkout), recording.effects)
+    }
 
     @Test
     fun `the lines have their products and the sum its shipping`() = runViewModelTest {

@@ -55,6 +55,55 @@ object RafIcons {
         "CloudOff",
         "M4 4l16 16M8.3 8.3A5 5 0 0 0 7.5 18H17M11 6.2A5.5 5.5 0 0 1 17.5 11a3.5 3.5 0 0 1 2.2 5.6"
     )
+    val Lock = lines(
+        "Lock",
+        "M7.5 11h9A2.5 2.5 0 0 1 19 13.5v4a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-4A2.5 2.5 0 0 1 7.5 11z",
+        "M8 11V8a4 4 0 0 1 8 0v3"
+    )
+
+    /** Signing out. */
+    val Leave = lines(
+        "Leave",
+        "M14 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H14M10 12h10M16.5 8.5 20 12l-3.5 3.5",
+        isMirrored = true
+    )
+
+    val Globe = lines(
+        "Globe",
+        "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z",
+        "M4 12h16M12 4c2.5 2.3 3.5 5 3.5 8s-1 5.7-3.5 8c-2.5-2.3-3.5-5-3.5-8s1-5.7 3.5-8z"
+    )
+
+    val Moon = lines("Moon", "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z")
+
+    /** Something that is looked at. */
+    val Eye = lines(
+        "Eye",
+        "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z",
+        "M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0z"
+    )
+
+    /** How long things take. */
+    val Gauge = lines(
+        "Gauge",
+        "M4.5 17a8.5 8.5 0 1 1 15 0M12 14l4-4",
+        "M10.8 14.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z"
+    )
+
+    /** The way through the app. */
+    val Path = lines(
+        "Path",
+        "M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z",
+        "M16 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z",
+        "M8 18h4a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2"
+    )
+
+    val Bug = lines(
+        "Bug",
+        "M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4z",
+        "M9.5 8a2.5 2.5 0 0 1 5 0M4 13h4M16 13h4M5 7.5 8 10M19 7.5 16 10M5 19l3-2.5M19 19l-3-2.5"
+    )
+
     val Star = icon("Star") {
         addPath(
             addPathNodes("M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"),

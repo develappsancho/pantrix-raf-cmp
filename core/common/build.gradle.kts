@@ -9,6 +9,8 @@ kotlin {
             api(projects.domain)
             api(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtime.compose)
+            // The platform's way back leads through the steps of a page.
+            implementation(libs.androidx.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

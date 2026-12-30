@@ -3,7 +3,9 @@ package com.pantrixapp.raf.shell
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -19,9 +21,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pantrixapp.raf.core.designsystem.parts.CustomerMark
 import com.pantrixapp.raf.core.designsystem.parts.RafLogo
 import com.pantrixapp.raf.core.designsystem.parts.StockroomButton
 import com.pantrixapp.raf.core.designsystem.parts.StockroomCapsule
@@ -29,11 +34,15 @@ import com.pantrixapp.raf.core.designsystem.theme.RafIcons
 import com.pantrixapp.raf.core.designsystem.theme.heavier
 import com.pantrixapp.raf.core.designsystem.theme.raf
 import com.pantrixapp.raf.core.designsystem.theme.strongBody
+import com.pantrixapp.raf.core.designsystem.theme.strongFootnote
 import com.pantrixapp.raf.core.designsystem.theme.type
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixui.components.elements.badge.ItemBadge
+import com.pantrixui.components.elements.divider.PantrixHorizontalDivider
+import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.components.navigation.common.NavigationColors
 import com.pantrixui.components.navigation.common.NavigationIndicator
 import com.pantrixui.components.navigation.common.NavigationItem
@@ -103,12 +112,12 @@ private fun labelStyle() = type.caption.copy(fontWeight = FontWeight.SemiBold)
 
 /** The places at the side of a wider window: with their names beside the icons where there is room for them. */
 @Composable
-internal fun AppSide(router: Router, cartCount: Int, insets: PaddingValues) {
+internal fun AppSide(router: Router, state: AppState, insets: PaddingValues) {
     val window = PantrixTheme.window
     if (window.size.width >= SidebarFrom && !window.isShort) {
-        Sidebar(router, cartCount, insets)
+        Sidebar(router, state, insets)
     } else {
-        Rail(router, cartCount, insets, isShort = window.isShort)
+        Rail(router, state.cartCount, insets, isShort = window.isShort)
     }
 }
 
@@ -141,7 +150,7 @@ private fun Rail(router: Router, cartCount: Int, insets: PaddingValues, isShort:
 
 /** Pantrix UI finding 2: the rows stand 4 apart in the drawing, and one on another here. */
 @Composable
-private fun Sidebar(router: Router, cartCount: Int, insets: PaddingValues) {
+private fun Sidebar(router: Router, state: AppState, insets: PaddingValues) {
     var expanded by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val marked = router.markedPlace
     val line = PantrixTheme.colors.divider
@@ -150,7 +159,7 @@ private fun Sidebar(router: Router, cartCount: Int, insets: PaddingValues) {
             SidebarGroup(
                 Place.entries.map {
                     val icon = if (it == marked) it.chosenIcon else it.icon
-                    SidebarItem(it.key, it.title(), icon, badge = badgeOf(it, cartCount))
+                    SidebarItem(it.key, it.title(), icon, badge = badgeOf(it, state.cartCount))
                 }
             )
         ),
@@ -177,10 +186,41 @@ private fun Sidebar(router: Router, cartCount: Int, insets: PaddingValues) {
         header = { RafLogo(Modifier.padding(start = 28.dp, top = 26.dp, bottom = 18.dp), height = 34.dp) },
         // The stockroom is no place of its own: it opens over the one that is open.
         footerItems = listOf(SidebarItem(STOCKROOM, appWords.current.stockroom, RafIcons.Sliders)),
+        footer = state.customer?.let { customer -> { SignedIn(customer) } },
         insets = insets,
         textStyle = type.strongBody,
         tagKey = MAIN
     )
+}
+
+/** Who is in the shop, at the foot of the places. */
+@Composable
+private fun SignedIn(customer: Customer) {
+    // The library's own line would be over the stockroom too: Pantrix UI finding 9.
+    PantrixHorizontalDivider(Modifier.padding(horizontal = PantrixTheme.spacing.lg))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 28.dp, top = 10.dp, end = 28.dp, bottom = 22.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CustomerMark(customer, size = 36.dp)
+        Column {
+            PantrixText(
+                customer.name,
+                style = type.strongFootnote,
+                color = PantrixTheme.colors.textPrimary,
+                maxLines = 1
+            )
+            PantrixText(
+                appWords.current.sampleCustomer,
+                style = type.footnote.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                color = PantrixTheme.colors.textSecondary
+            )
+        }
+    }
 }
 
 private fun Router.select(key: String) {

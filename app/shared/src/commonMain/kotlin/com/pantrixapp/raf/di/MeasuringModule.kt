@@ -6,6 +6,7 @@ import com.pantrixapp.raf.core.analytics.CustomerTracking
 import com.pantrixapp.raf.core.analytics.EventTracking
 import com.pantrixapp.raf.core.analytics.FailureTracking
 import com.pantrixapp.raf.core.analytics.NoMeasuring
+import com.pantrixapp.raf.device.WhatIsMeasured
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
@@ -18,4 +19,5 @@ internal val measuringModule = module {
         CrashReporting::class,
         ConsentKeeping::class
     )
+    factory { WhatIsMeasured(get(), get(), get(), get(), get()) }
 }

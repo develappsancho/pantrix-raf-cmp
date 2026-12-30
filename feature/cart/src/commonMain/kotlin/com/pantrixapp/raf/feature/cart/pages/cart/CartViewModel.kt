@@ -8,6 +8,7 @@ import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.WatchCart
+import com.pantrixapp.raf.domain.WatchCustomer
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Action
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Effect
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Removed
@@ -19,17 +20,20 @@ import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.State
  * @param checkCart Gives the cart's products, and brings the cart to what there is of them.
  * @param changeCart Changes the cart.
  * @param addresses Tells where an order goes.
+ * @param watchCustomer Tells who is in the shop.
  */
 class CartViewModel(
     private val watchCart: WatchCart,
     private val checkCart: CheckCart,
     private val changeCart: ChangeCart,
-    private val addresses: Addresses
+    private val addresses: Addresses,
+    private val watchCustomer: WatchCustomer
 ) : MviViewModel<State, Action, Effect>(State()) {
     override fun onStart() {
         check()
         observe(watchCart(), "cart", ::show)
         observe(addresses.watch(), "addresses") { book -> setState { copy(address = book.chosen) } }
+        observe(watchCustomer(), "customer") { customer -> setState { copy(isGuest = customer == null) } }
     }
 
     /** The stock may have changed while the person was elsewhere. */
@@ -53,11 +57,20 @@ class CartViewModel(
 
             Action.ForgetRemoved -> setState { copy(removed = null) }
 
-            is Action.Open -> {
-                forgetSoldOut()
-                setEffect(action.place)
-            }
+            Action.Checkout -> if (currentState.isGuest == false) open(Effect.Checkout) else ask(true)
+
+            Action.CloseCustomerQuestion -> ask(false)
+
+            is Action.Open -> open(action.place)
         }
+    }
+
+    private fun ask(isAsked: Boolean) = setState { copy(asksForCustomer = isAsked) }
+
+    private fun open(place: Effect) {
+        forgetSoldOut()
+        ask(false)
+        setEffect(place)
     }
 
     private fun show(cart: Cart) = setState {

@@ -19,10 +19,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
+import com.pantrixapp.raf.core.common.mvi.OnWayBack
 import com.pantrixapp.raf.core.designsystem.parts.Answer
 import com.pantrixapp.raf.core.designsystem.parts.BackSquare
 import com.pantrixapp.raf.core.designsystem.parts.BillCard
@@ -81,14 +78,6 @@ internal fun CheckoutScreen(state: State, onAction: (Action) -> Unit, isBesideCa
             second = Answer(checkoutWords.current.leave, tagKey = "leave") { onAction(Action.Leave) }
         )
     }
-}
-
-/** Hears Android's way back, the swipe of iOS and Escape. A preview has none of them, and no one to tell of them. */
-@Composable
-private fun OnWayBack(isHeard: Boolean, onBack: () -> Unit) {
-    if (LocalNavigationEventDispatcherOwner.current == null) return
-    val way = rememberNavigationEventState(NavigationEventInfo.None)
-    NavigationBackHandler(way, isBackEnabled = isHeard, onBackCompleted = onBack)
 }
 
 // The arrangements

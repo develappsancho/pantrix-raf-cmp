@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.navigationevent.DirectNavigationEventInput
@@ -53,7 +54,7 @@ class AppTest {
         bank: suspend () -> Outcome<Unit, PaymentFailure> = { Outcome.Success(Unit) },
         test: SkikoComposeUiTest.() -> Unit
     ): TestResult {
-        val shop = SampleShop(sampleCart, bank)
+        val shop = SampleShop(sampleCart, bank = bank)
         router.select(Place.Cart)
         return screenTest(content = { WithWayBack { SampleApp(router, shop) } }, test = test)
     }
@@ -276,5 +277,57 @@ class AppTest {
         onNodeWithText("Stockroom").performClick()
         waitUntilShown()
         assertEquals(Route.Stockroom, router.page)
+    }
+
+    @Test
+    fun a_guest_signs_in_on_the_way_to_the_checkout_and_comes_back_to_the_cart(): TestResult {
+        val shop = SampleShop(sampleCart, customer = null)
+        router.select(Place.Cart)
+        return screenTest(content = { SampleApp(router, shop) }) {
+            press("Button", "checkout", scope = "cart")
+            press("Button", "sign_in", scope = "cart")
+            assertEquals(Route.SignIn, router.page)
+            press("Card", "customer_2", scope = "sign_in")
+            press("Button", "enter", scope = "sign_in")
+            assertEquals(Route.Root(Place.Cart), router.page)
+            press("Button", "checkout", scope = "cart")
+            assertEquals(Route.Checkout, router.page)
+        }
+    }
+
+    @Test
+    fun whoever_signs_out_has_left_the_checkout_too(): TestResult {
+        val shop = SampleShop(sampleCart)
+        router.show(Place.Cart, Route.Checkout)
+        router.select(Place.Account)
+        return screenTest(content = { SampleApp(router, shop) }) {
+            onPantrixNode("ListItem", "sign_out", "account").performScrollTo()
+            press("ListItem", "sign_out", scope = "account")
+            press("Button", "sign_out_yes", scope = "account")
+            onNodeWithText("You are looking round as a guest").assertIsDisplayed()
+            runOnIdle { router.select(Place.Cart) }
+            assertEquals(Route.Root(Place.Cart), router.page)
+        }
+    }
+
+    @Test
+    fun the_saved_cards_have_a_page_of_their_own_and_the_way_back_leads_out_of_the_form_first(): TestResult {
+        val shop = SampleShop(Cart())
+        router.select(Place.Account)
+        return screenTest(content = { WithWayBack { SampleApp(router, shop) } }) {
+            press("ListItem", "cards", scope = "account")
+            assertEquals(Route.Cards, router.page)
+            press("Button", "add", scope = "cards")
+            goBack()
+            assertEquals(Route.Cards, router.page)
+            onPantrixNode("Button", "add", "cards").assertIsDisplayed()
+            goBack()
+            assertEquals(Route.Root(Place.Account), router.page)
+        }
+    }
+
+    @Test
+    fun a_wide_window_says_who_is_in_the_shop_at_the_foot_of_its_places() = app(BoardWindow.Desktop) {
+        onNodeWithText("Sample customer").assertIsDisplayed()
     }
 }

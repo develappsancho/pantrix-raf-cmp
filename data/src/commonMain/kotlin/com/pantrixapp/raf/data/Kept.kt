@@ -11,6 +11,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
+ * Something each customer has one of on this device, and a guest too.
+ *
+ * @property owner The customer whose it is, or null for a guest.
+ */
+internal data class Owned<out Value>(val owner: Int?, val value: Value)
+
+/**
  * Something the device keeps, read once as it is first needed and written with every change. Changes go one after
  * another, and one that has begun is finished, whoever asked for it.
  *

@@ -11,8 +11,9 @@
   --coral: #ffc2ad;
 }
 
+/* As dark as the system is, unless the app was set to be light. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-look="light"]) {
     --ground: #0a0f0d;
     --sunk: #1c2521;
     --ink: #eff4f0;
@@ -23,6 +24,19 @@
     --butter: #e3c464;
     --coral: #eaa28a;
   }
+}
+
+/* The app was set to be dark: begin.js says so. */
+:root[data-look="dark"] {
+  --ground: #0a0f0d;
+  --sunk: #1c2521;
+  --ink: #eff4f0;
+  --muted: #98a69e;
+  --line: #25302b;
+  --pine: #8fe3b8;
+  --wood: #1f4a38;
+  --butter: #e3c464;
+  --coral: #eaa28a;
 }
 
 @font-face {

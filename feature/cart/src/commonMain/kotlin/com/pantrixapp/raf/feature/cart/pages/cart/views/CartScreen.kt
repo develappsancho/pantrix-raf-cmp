@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -44,6 +45,8 @@ import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.State
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.AddressRow
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.CartRows
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.CheckoutButton
+import com.pantrixapp.raf.feature.cart.pages.cart.views.components.CustomerQuestion
+import com.pantrixapp.raf.feature.cart.pages.cart.views.components.CustomerSheet
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.ShortageCard
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.Sums
 import com.pantrixapp.raf.feature.cart.pages.cart.views.components.TotalBar
@@ -75,11 +78,14 @@ internal fun CartScreen(state: State, onAction: (Action) -> Unit, checkout: @Com
 
             else -> when (CartArrangement.of(PantrixTheme.window)) {
                 CartArrangement.Narrow -> page.Narrow()
-                CartArrangement.BesideCheckout -> page.BesideCheckout(checkout)
+                CartArrangement.BesideCheckout -> page.BesideCheckout { CheckoutOrQuestion(state, onAction, checkout) }
                 CartArrangement.BesideBill -> page.BesideBill()
                 CartArrangement.Tabletop -> page.Tabletop()
             }
         }
+        // Beside the cart the question stands in the checkout's place.
+        val isBeside = CartArrangement.of(PantrixTheme.window).showsCheckout
+        CustomerSheet(visible = state.asksForCustomer && !isBeside, onAction)
     }
 }
 
@@ -90,6 +96,25 @@ private class Page(
     val snackbars: PantrixSnackbarState,
     val edges: PageEdges
 )
+
+/** The checkout beside the cart, or for a guest the question who the order is for. */
+@Composable
+private fun CheckoutOrQuestion(state: State, onAction: (Action) -> Unit, checkout: @Composable () -> Unit) {
+    when (state.isGuest) {
+        true -> Box(
+            Modifier
+                .fillMaxSize()
+                .wrapContentHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(insideBars(horizontal = PantrixTheme.spacing.xl, reachesStart = false)),
+            contentAlignment = Alignment.Center
+        ) { CustomerQuestion(onAction, Modifier.widthIn(max = 360.dp)) }
+
+        false -> checkout()
+
+        null -> Unit
+    }
+}
 
 /** Says what was taken out, and puts it back where the person asks for it. */
 @Composable
@@ -278,7 +303,7 @@ private fun Page.Goods(
                 state.shortages.forEach { ShortageCard(it, part) }
                 CartRows(state, onAction, part)
                 if (state.address != null && showsAddress) {
-                    AddressRow(state.address, onClick = { onAction(Action.Open(Effect.Checkout)) }, part)
+                    AddressRow(state.address, onClick = { onAction(Action.Checkout) }, part)
                 }
                 if (showsSums && state.cart != null) Sums(state.bill, part)
             }

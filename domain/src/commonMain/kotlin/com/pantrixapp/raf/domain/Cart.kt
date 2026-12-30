@@ -52,6 +52,12 @@ data class Cart(val lines: List<Line> = emptyList()) {
         return Cart(lines.take(place) + removed.line + lines.drop(place))
     }
 
+    /** The cart with what is in another one put in as well. What comes to more than there is, [fittedTo] tells. */
+    fun takingIn(other: Cart): Cart = other.lines.fold(this) { cart, line ->
+        val held = cart.quantityOf(line.id)
+        if (held > 0) cart.withQuantity(line.id, held + line.quantity) else Cart(cart.lines + line)
+    }
+
     /**
      * Brings the cart to what the shop has now: its prices, and no more of a product than there is.
      *

@@ -19,12 +19,13 @@ class SharedAppPlugin : Plugin<Project> {
         pluginManager.apply(KmpComposePlugin::class.java)
         keepPictures()
 
-        val address = tasks.register<WriteServerAddressTask>("writeServerAddress") {
+        val facts = tasks.register<WriteBuildFactsTask>("writeBuildFacts") {
             server.set(providers.gradleProperty("raf.server").orElse(""))
-            folder.set(layout.buildDirectory.dir("generated/serverAddress/commonMain/kotlin"))
+            version.set(providers.gradleProperty("raf.version"))
+            folder.set(layout.buildDirectory.dir("generated/buildFacts/commonMain/kotlin"))
         }
         extensions.configure<KotlinMultiplatformExtension> {
-            sourceSets.getByName("commonMain").kotlin.srcDir(address.flatMap { it.folder })
+            sourceSets.getByName("commonMain").kotlin.srcDir(facts.flatMap { it.folder })
             targets.withType<KotlinNativeTarget>().configureEach {
                 binaries.framework {
                     baseName = "RafApp"
@@ -37,13 +38,16 @@ class SharedAppPlugin : Plugin<Project> {
 }
 
 /**
- * Writes the address of the shop's server into the app: `-Praf.server=https://…`, or in `gradle.properties`. Left out,
- * the app asks the backend of the computer it is built on.
+ * Writes what the app knows of its build: its version, and the address of the shop's server, `-Praf.server=https://…`
+ * or in `gradle.properties`. Left out, the app asks the backend of the computer it is built on.
  */
 @CacheableTask
-abstract class WriteServerAddressTask : DefaultTask() {
+abstract class WriteBuildFactsTask : DefaultTask() {
     @get:Input
     abstract val server: Property<String>
+
+    @get:Input
+    abstract val version: Property<String>
 
     @get:OutputDirectory
     abstract val folder: DirectoryProperty
@@ -54,11 +58,12 @@ abstract class WriteServerAddressTask : DefaultTask() {
         require(address.isEmpty() || Regex("https?://[^\"$\\\\\\s]+").matches(address)) {
             "raf.server is no address: $address"
         }
-        folder.get().file("BuiltForServer.kt").asFile.apply { parentFile.mkdirs() }.writeText(
+        folder.get().file("BuildFacts.kt").asFile.apply { parentFile.mkdirs() }.writeText(
             """
             |package com.pantrixapp.raf.device
             |
             |internal const val BUILT_FOR_SERVER: String = "$address"
+            |internal const val BUILT_VERSION: String = "${version.get()}"
             |
             """.trimMargin()
         )

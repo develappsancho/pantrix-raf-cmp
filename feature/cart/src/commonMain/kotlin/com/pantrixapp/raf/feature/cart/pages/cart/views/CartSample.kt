@@ -37,6 +37,8 @@ internal enum class CartSample(val label: String, val state: State) {
         State(cart = Cart(), shortages = listOf(Shortage(MUG, "Black mug", wanted = 2, left = 0)))
     ),
     TakenOut("Taken out", takenOut),
+    Guest("A guest", filled.copy(isGuest = true)),
+    AskedForCustomer("A guest at the checkout", filled.copy(isGuest = true, asksForCustomer = true)),
     Failed("Failed", State(cart = sampleCart, products = LoadState.Failed(ShopFailure.Server)))
 }
 
@@ -47,7 +49,8 @@ private val filled
     get() = State(
         cart = sampleCart,
         products = LoadState.Loaded(CheckCart.Answer(sampleBought.associateBy { it.id })),
-        address = sampleHome
+        address = sampleHome,
+        isGuest = false
     )
 
 private val takenOut

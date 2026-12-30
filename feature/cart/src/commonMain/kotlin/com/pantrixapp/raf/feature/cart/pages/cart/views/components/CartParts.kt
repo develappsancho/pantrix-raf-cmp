@@ -46,7 +46,6 @@ import com.pantrixapp.raf.domain.Address
 import com.pantrixapp.raf.domain.Bill
 import com.pantrixapp.raf.feature.cart.cartWords
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Action
-import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Effect
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Row
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.Shortage
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract.State
@@ -253,7 +252,7 @@ internal fun TotalBar(state: State, edges: PageEdges, onAction: (Action) -> Unit
 internal fun CheckoutButton(state: State, onAction: (Action) -> Unit) {
     MainButton(
         cartWords.current.toCheckout,
-        { onAction(Action.Open(Effect.Checkout)) },
+        { onAction(Action.Checkout) },
         tagKey = "checkout",
         enabled = state.rows.isNotEmpty(),
         style = ButtonStyle(medium = ButtonSizeStyle(horizontalPadding = 12.dp))

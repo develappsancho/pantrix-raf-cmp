@@ -17,7 +17,9 @@ Nothing is sold, and no real card, name or address is asked for.
 | The backend, with what these pages ask for | Written |
 | The cart, the checkout with its addresses, test cards and the bank's answers, an order that was placed | Written, on the four platforms |
 | Search, the list with its orders and its filter, a product beside the list | Written, on the four platforms |
-| Signing in and the account, the orders, the stockroom | Not yet. A guest pays without signing in until then |
+| Signing in as a sample customer, which the cart asks a guest for; the account, with consent, saved cards, language and appearance | Written, on the four platforms |
+| The orders, the stockroom | Not yet |
+| The question for consent at the first opening, "report a problem" | Not yet: they come with the SDK. Until then the consent is off, and is given in the account |
 | Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
 
 A page that is not written yet says so, and leads back to the shop.
@@ -83,7 +85,7 @@ A release build of Android speaks HTTPS alone, and so asks a server that does.
 | Navigation and state | Navigation 3 1.2.0, in the browser with navigation3-browser 1.1.0; lifecycle 2.11.0, MVI |
 | Dependencies | Koin 4.2.2 |
 | Network and photos | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
-| Storage | KSafe 3.3.2: files, and a browser's local storage; no database |
+| Storage | KSafe 3.3.2: files, and a browser's local storage; the keys of a sign-in encrypted by the platform's own vault; no database |
 | Backend | Spring Boot 4.2.1, with no database: the catalogue is a file |
 | Tests | kotlin.test, Turbine, Mokkery, Ktor's `MockEngine`, Pantrix UI's `testing`, Roborazzi |
 | Checks | ktlint by kotlinter, detekt with Pantrix UI's rules for an app, Android lint, Kover |
@@ -126,8 +128,16 @@ that.
 - **Search.** The server is asked in the app's language, and the shop's own names are looked through as well: DummyJSON
   knows English ones alone, and no server finds `sikacagi` in `Narenciye sıkacağı`. What is shown is always the shop's 35.
   DummyJSON does not say what sells: "Best selling" is an order of the shop's own, `popular` in `products.json`.
-- **What stays on the device.** The cart, the last searches, the addresses that were written, the cards the shop knows and
-  the orders. The server is told what is looked for and what is in the cart and in an order, and never where it goes.
+- **Signing in.** Four of DummyJSON's sample customers. The app has no password in it: a sample's comes from the server with
+  the account as it is needed, and is kept nowhere. The server's keys are encrypted, under a key of Android's Keystore, of
+  Apple's Keychain, of the vault of a computer's system, or one of the browser's that no script can take out. They are
+  renewed as their hour is over. Each customer has a cart and orders of their own on the device; what a guest put in the
+  cart goes along to whoever signs in.
+- **The language** changes at once. On Android from 13 on and on iOS it is the one the system keeps for the app, in its
+  settings too; elsewhere the app keeps it itself. So does it hold whether it is light or dark, before anything is drawn.
+- **What stays on the device.** The customer, the cart, the last searches, the addresses that were written, the cards the
+  shop knows and the orders. The server is told who signs in, what is looked for and what is in the cart and in an order,
+  and never where it goes.
 - **The window, not the device.** A page is laid out by the window it is in: a phone upright and on its side, a folding
   phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's. Where there is room the
   checkout stands beside the cart, with what was written in it, and a product beside its list.
@@ -148,6 +158,10 @@ that.
 | `GET /products/category/{category}` | The shop's products of one: `kitchen-accessories` or `home-decoration`. With `limit`, `skip`, `sortBy`, `order` and `select` |
 | `GET /products/search?q=` | The products that are called so in the language of `Accept-Language`, with the same `limit`, `skip`, `sortBy`, `order` and `select` |
 | `GET /products/{id}` | One product |
+| `GET /users/{id}` | One of the four sample customers, with the password they come in with. It is made as the server begins, and is written nowhere |
+| `POST /auth/login` | The customer and two keys: one says who asks, for `expiresInMins`, and the other brings a new pair |
+| `GET /auth/me` | Who a key belongs to |
+| `POST /auth/refresh` | A new pair of keys |
 | `PUT /carts/{id}` | The cart as it would be. Nothing is kept, as at DummyJSON |
 | `POST /carts/add` | An order. It is worked out and answered, and not kept |
 | `POST /http/{status}` | The status that is named: the shop's bank. What is sent along is not read, and stands in no log |

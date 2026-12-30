@@ -50,6 +50,15 @@ internal interface CartWords {
     fun soldOut(name: String): String
 
     val soldOutWords: String
+
+    /** Asked of a guest who goes to the checkout. */
+    val signInFirst: String
+
+    val signInWords: String
+
+    val chooseCustomer: String
+
+    val stay: String
 }
 
 internal val cartWords = Localized<CartWords>(EnCartWords, TrCartWords, ArCartWords)
@@ -82,6 +91,11 @@ private object EnCartWords : CartWords {
     override fun soldOut(name: String): String = "$name: sold out"
 
     override val soldOutWords = "We took it out of your cart, and the total changed."
+
+    override val signInFirst = "Sign in before you pay"
+    override val signInWords = "We need to know which customer the order is for. Your cart stays as it is."
+    override val chooseCustomer = "Choose a customer"
+    override val stay = "Back to the cart"
 }
 
 private object TrCartWords : CartWords {
@@ -112,6 +126,12 @@ private object TrCartWords : CartWords {
     override fun soldOut(name: String): String = "$name tükendi"
 
     override val soldOutWords = "Sepetinden çıkardık, toplam değişti."
+
+    override val signInFirst = "Ödemeden önce giriş yap"
+    override val signInWords =
+        "Siparişini hangi müşteri adına vereceğimizi bilmemiz gerekiyor. Sepetin olduğu gibi kalır."
+    override val chooseCustomer = "Müşteri seç"
+    override val stay = "Sepete dön"
 }
 
 private object ArCartWords : CartWords {
@@ -142,4 +162,9 @@ private object ArCartWords : CartWords {
     override fun soldOut(name: String): String = "$name: نفدت الكمية"
 
     override val soldOutWords = "أزلناه من سلتك وتغيّر الإجمالي."
+
+    override val signInFirst = "سجّل الدخول قبل الدفع"
+    override val signInWords = "نحتاج إلى معرفة العميل صاحب الطلب. تبقى سلتك كما هي."
+    override val chooseCustomer = "اختر عميلًا"
+    override val stay = "العودة إلى السلة"
 }

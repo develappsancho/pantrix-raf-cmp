@@ -94,6 +94,59 @@ class RafBackendTest
             assertEquals("User with id '999' not found", refused("""{"userId":999,"products":$lines}""", 404))
         }
 
+        private val samples = """{"id":1,"username":"emilys","email":"emily.johnson@x.dummyjson.com","firstName":"Emily",
+            "lastName":"Johnson","gender":"female","image":"https://dummyjson.com/icon/emilys/128"}"""
+
+        /** Comes in as the first customer, as the app does: with the password the server gives with the account. */
+        private fun signedIn(minutes: Int = 60): JsonNode {
+            val account = ask("/users/1?select=username,password").without("id") as ObjectNode
+            return send("/auth/login", account.put("expiresInMins", minutes).toString(), status = 200)
+        }
+
+        private fun me(key: String?, status: Int): JsonNode {
+            val answer = mvc.get("/auth/me") { if (key != null) header(HttpHeaders.AUTHORIZATION, "Bearer $key") }
+                .andExpect { status { isEqualTo(status) } }
+                .andReturn()
+            return mapper.readTree(answer.response.contentAsByteArray)
+        }
+
+        @Test
+        fun `whoever has a customer's password is in, and is known by the key`() {
+            val answer = signedIn()
+            val key = answer["accessToken"].asString()
+            assertEquals(3, key.split('.').size, "a JSON web token, as DummyJSON's")
+            assertEquals(mapper.readTree(samples), me(key, status = 200), "with no password in it")
+            assertEquals(mapper.readTree(samples), answer.without("accessToken", "refreshToken"))
+        }
+
+        @Test
+        fun `a key is renewed with the other one, and each opens its own door alone`() {
+            val first = signedIn()
+            val refresh = first["refreshToken"].asString()
+            val next = send("/auth/refresh", """{"refreshToken":"$refresh","expiresInMins":60}""", status = 200)
+            assertEquals(1, me(next["accessToken"].asString(), status = 200)["id"].asInt())
+            me(refresh, status = 401)
+            val access = first["accessToken"].asString()
+            assertEquals(
+                "Invalid refresh token",
+                send("/auth/refresh", """{"refreshToken":"$access"}""", status = 403)["message"].asString()
+            )
+        }
+
+        @Test
+        fun `who may not come in is told so in DummyJSON's words`() {
+            fun refused(path: String, body: String, status: Int) = send(path, body, status)["message"].asString()
+            val nobody = """{"username":"emilys","password":"a guess"}"""
+            assertEquals("Invalid credentials", refused("/auth/login", nobody, 400))
+            assertEquals("Username and password required", refused("/auth/login", "{}", 400))
+            assertEquals("Refresh token required", refused("/auth/refresh", "{}", 401))
+            assertEquals("Invalid refresh token", refused("/auth/refresh", """{"refreshToken":"x"}""", 403))
+            assertEquals("Access Token is required", me(null, status = 401)["message"].asString())
+            listOf("x", "a.b.c", "").forEach { me(it, status = 401) }
+            assertEquals("User with id '9999' not found", ask("/users/9999", status = 404)["message"].asString())
+            assertEquals("Invalid user id 'abc'", ask("/users/abc", status = 400)["message"].asString())
+        }
+
         @Test
         fun `the bank says what it is asked to say, in DummyJSON's words`() {
             val payment = """{"amount":104.97,"currency":"USD"}"""

@@ -77,8 +77,7 @@ class SearchDataTest {
     /** Another start of the app each time: only what is on the device is left of the one before. */
     private fun shop(language: AppLanguage = AppLanguage.English) = ShopData(
         server = ShopServer(HttpClients.shop("https://shop.example.test", { language.tag }, engine)) { isConnected },
-        copies = copies,
-        store = own,
+        stores = ShopStores(copies, own, secrets = MemoryStore()),
         language = { language },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         shared = { name -> if (name == "products.json") NAMES else SAMPLES }

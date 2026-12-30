@@ -5,6 +5,10 @@ import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.network.DeviceConnection
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.core.storage.SafeDocumentStore
+import com.pantrixapp.raf.device.AndroidFirstPicture
+import com.pantrixapp.raf.device.AndroidLanguageKeeper
+import com.pantrixapp.raf.device.FirstPicture
+import com.pantrixapp.raf.device.LanguageKeeper
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -17,4 +21,9 @@ internal actual val deviceModule: Module = module {
         SafeDocumentStore(KSafe(context, fileName = COPIES_FILE, baseDir = context.cacheDir))
     }
     single<DocumentStore>(Own) { SafeDocumentStore(KSafe(get<Context>(), fileName = OWN_FILE)) }
+    single<DocumentStore>(Secrets) {
+        SafeDocumentStore(KSafe(get<Context>(), fileName = SECRETS_FILE), isSecret = true)
+    }
+    single<LanguageKeeper> { AndroidLanguageKeeper(get<Context>()) }
+    single<FirstPicture> { AndroidFirstPicture(get<Context>()) }
 }

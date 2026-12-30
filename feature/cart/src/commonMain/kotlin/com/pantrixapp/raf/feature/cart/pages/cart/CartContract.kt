@@ -20,13 +20,17 @@ object CartContract {
      * @property products The products as the shop has them.
      * @property shortages What the shop had too few of, until the person changes it.
      * @property removed What was just taken out, for as long as it may be put back.
+     * @property isGuest Whether no one is signed in, or null until it is known.
+     * @property asksForCustomer Whether a guest who goes to the checkout is asked who the order is for.
      */
     data class State(
         val cart: Cart? = null,
         val products: LoadState<CheckCart.Answer, ShopFailure> = LoadState.Loading,
         val shortages: List<Shortage> = emptyList(),
         val address: Address? = null,
-        val removed: Removed? = null
+        val removed: Removed? = null,
+        val isGuest: Boolean? = null,
+        val asksForCustomer: Boolean = false
     ) : MviState {
         /** The lines whose product is known, in the cart's order. */
         val rows: List<Row> = products.valueOrNull?.products.orEmpty().let { known ->
@@ -57,12 +61,19 @@ object CartContract {
         /** It can no longer be put back. */
         data object ForgetRemoved : Action
 
+        /** Goes on to the checkout, once it is known who the order is for. */
+        data object Checkout : Action
+
+        data object CloseCustomerQuestion : Action
+
         data class Open(val place: Effect) : Action
     }
 
     /** Where the page asks to go. */
     sealed interface Effect : MviEffect {
         data object Checkout : Effect
+
+        data object SignIn : Effect
 
         data object Shop : Effect
 

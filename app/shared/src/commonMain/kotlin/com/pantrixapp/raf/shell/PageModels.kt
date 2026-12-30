@@ -3,6 +3,8 @@ package com.pantrixapp.raf.shell
 import androidx.compose.runtime.Composable
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
+import com.pantrixapp.raf.feature.account.pages.cards.CardsViewModel
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
@@ -10,6 +12,7 @@ import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
+import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -37,6 +40,15 @@ internal interface PageModels {
 
     @Composable
     fun ordered(number: String): OrderedViewModel
+
+    @Composable
+    fun signIn(): SignInViewModel
+
+    @Composable
+    fun account(): AccountViewModel
+
+    @Composable
+    fun cards(): CardsViewModel
 }
 
 internal object KoinModels : PageModels {
@@ -61,4 +73,13 @@ internal object KoinModels : PageModels {
 
     @Composable
     override fun ordered(number: String): OrderedViewModel = koinViewModel { parametersOf(number) }
+
+    @Composable
+    override fun signIn(): SignInViewModel = koinViewModel()
+
+    @Composable
+    override fun account(): AccountViewModel = koinViewModel()
+
+    @Composable
+    override fun cards(): CardsViewModel = koinViewModel()
 }

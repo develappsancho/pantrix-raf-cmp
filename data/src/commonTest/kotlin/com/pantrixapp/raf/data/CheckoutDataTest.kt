@@ -5,6 +5,7 @@ import com.pantrixapp.raf.core.network.ShopServer
 import com.pantrixapp.raf.domain.AddressBook
 import com.pantrixapp.raf.domain.AddressDraft
 import com.pantrixapp.raf.domain.AppLanguage
+import com.pantrixapp.raf.domain.CardDraft
 import com.pantrixapp.raf.domain.CardExpiry
 import com.pantrixapp.raf.domain.Money
 import com.pantrixapp.raf.domain.Order
@@ -58,8 +59,7 @@ class CheckoutDataTest {
         val client = HttpClients.shop("https://shop.example.test", { language.tag }, MockEngine(answer))
         return ShopData(
             server = ShopServer(client) { isConnected },
-            copies = MemoryStore(),
-            store = own,
+            stores = ShopStores(copies = MemoryStore(), store = own, secrets = MemoryStore()),
             language = { language },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             shared = { SAMPLES },
@@ -155,5 +155,15 @@ class CheckoutDataTest {
         assertEquals("RF-2612-02", second.id)
         assertEquals(listOf(first, second), listOf(first.id, second.id).map { shop().orders.order(it) })
         assertNull(shop().orders.order("RF-2612-03"))
+    }
+
+    @Test
+    fun a_card_that_is_added_or_deleted_is_so_at_the_next_start_and_its_number_is_kept_nowhere() = runTest {
+        val payments = shop().payments
+        payments.keep(CardDraft(number = "4242424242424242", expiry = "0831", code = "123"))
+        payments.forget("1200")
+        assertEquals(listOf("4242"), payments.cards.first().map { it.lastFour })
+        assertEquals(listOf("4242"), shop().payments.savedCards().map { it.lastFour })
+        own.kept.forEach { (name, text) -> assertFalse("42424" in text, "$name has the card's number") }
     }
 }

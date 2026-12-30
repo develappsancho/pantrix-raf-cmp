@@ -1,8 +1,5 @@
 package com.pantrixapp.raf.device
 
-/** The language the device is set to, as `tr-TR`. */
-internal expect fun deviceLanguageTag(): String
-
 /** Where the backend of this computer is, seen from the platform. */
 internal expect val developmentServer: String
 

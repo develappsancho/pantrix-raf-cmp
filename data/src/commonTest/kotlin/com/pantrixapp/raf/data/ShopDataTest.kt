@@ -78,8 +78,7 @@ class ShopDataTest {
     /** Another start of the app each time: only what is on the device is left of the one before. */
     private fun shop(language: () -> AppLanguage = { AppLanguage.Turkish }) = ShopData(
         server = ShopServer(HttpClients.shop("https://shop.example.test", { language().tag }, engine)) { isConnected },
-        copies = copies,
-        store = own,
+        stores = ShopStores(copies, own, secrets = MemoryStore()),
         language = language,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         shared = { name -> if (name == "products.json") TEXTS else SAMPLES }
@@ -211,14 +210,6 @@ class ShopDataTest {
         List(20) { launch(Dispatchers.Default) { cart.change { it.adding(sampleProduct(49, stock = 75), 1) } } }
             .forEach { it.join() }
         cart.carts.test { assertEquals(20, awaitItem().count) }
-    }
-
-    @Test
-    fun no_one_is_signed_in_at_first() = runTest {
-        shop().session.customers.test {
-            assertNull(awaitItem())
-            awaitComplete()
-        }
     }
 }
 

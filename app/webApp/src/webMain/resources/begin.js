@@ -19,7 +19,21 @@
       oldWords: 'حدّث متصفحك أو جرّب راف على هاتفك. التطبيق متوفر أيضًا على أندرويد وآيفون.'
     }
   };
-  const asked = navigator.language.split('-')[0].toLowerCase();
+  // What was set in the app the last time, which its own code keeps under these names.
+  function kept(name) {
+    try {
+      return localStorage.getItem(name);
+    } catch (ignored) {
+      return null;
+    }
+  }
+  const look = kept('raf.appearance');
+  if (look === 'light' || look === 'dark') {
+    document.documentElement.dataset.look = look;
+    document.documentElement.style.colorScheme = look;
+  }
+
+  const asked = (kept('raf.language') || navigator.language).split('-')[0].toLowerCase();
   const language = words[asked] ? asked : 'en';
   document.documentElement.lang = language;
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';

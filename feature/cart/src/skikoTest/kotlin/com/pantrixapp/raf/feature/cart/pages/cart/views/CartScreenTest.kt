@@ -72,8 +72,8 @@ class CartScreenTest {
             Action.SetQuantity(ProductId(49), 1),
             Action.SetQuantity(ProductId(49), 3),
             Action.Remove(ProductId(53)),
-            Action.Open(Effect.Checkout),
-            Action.Open(Effect.Checkout)
+            Action.Checkout,
+            Action.Checkout
         )
         assertEquals(told, actions.toList())
     }
@@ -100,6 +100,25 @@ class CartScreenTest {
         node("SnackbarAction", "removed").performClick()
         waitForIdle()
         assertEquals(listOf<Action>(Action.PutBack), actions)
+    }
+
+    @Test
+    fun a_guest_is_asked_who_the_order_is_for_over_the_cart_or_beside_it() = eachScreen(
+        listOf(BoardWindow.Phone, BoardWindow.FoldOpen).map { window ->
+            Drawn("Asked", window) {
+                CartScreen(CartSample.AskedForCustomer.state, actions::add) { CheckoutPlace() }
+            }
+        }
+    ) { screen ->
+        actions.clear()
+        if (screen.window == BoardWindow.Phone) {
+            node("Button", "stay").performClick()
+        } else {
+            node("Button", "stay").assertDoesNotExist()
+            onNodeWithText("The checkout").assertDoesNotExist()
+        }
+        node("Button", "sign_in").performClick()
+        assertEquals(Action.Open(Effect.SignIn), actions.last())
     }
 
     @Test

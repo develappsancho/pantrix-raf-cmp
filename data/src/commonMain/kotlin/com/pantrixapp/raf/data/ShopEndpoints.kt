@@ -3,6 +3,7 @@ package com.pantrixapp.raf.data
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -73,6 +74,26 @@ internal suspend fun HttpClient.tellOrder(order: OrderRequest) {
     }
 }
 
+/** What a sample customer signs in with. The app knows no password: the server is asked as one is needed. */
+internal suspend fun HttpClient.account(customer: Int): AccountAnswer = get("users/$customer") {
+    parameter("select", "username,password")
+}.body()
+
+internal suspend fun HttpClient.signIn(account: SignInRequest): KeysAnswer = post("auth/login") {
+    contentType(ContentType.Application.Json)
+    setBody(account)
+}.body()
+
+/** Asks who a key belongs to. The answer is not looked at: a key that is over brings none. */
+internal suspend fun HttpClient.askWho(key: String) {
+    get("auth/me") { bearerAuth(key) }
+}
+
+internal suspend fun HttpClient.renew(key: RenewRequest): KeysAnswer = post("auth/refresh") {
+    contentType(ContentType.Application.Json)
+    setBody(key)
+}.body()
+
 @Serializable
 internal data class ProductPageAnswer(val products: List<ProductAnswer>)
 
@@ -126,6 +147,22 @@ internal data class PaymentRequest(
 
 @Serializable
 internal data class CardRequest(val number: String, val expiry: String, val cvv: String)
+
+// What follows is no data class: one of those writes all it holds as it is put into words.
+
+@Serializable
+internal class AccountAnswer(val username: String, val password: String)
+
+/** @property expiresInMins How long the sign-in holds. */
+@Serializable
+internal class SignInRequest(val username: String, val password: String, val expiresInMins: Int)
+
+@Serializable
+internal class RenewRequest(val refreshToken: String, val expiresInMins: Int)
+
+/** What the server knows a sign-in by. */
+@Serializable
+internal class KeysAnswer(val accessToken: String, val refreshToken: String)
 
 /** A price as the server writes it, `49.99`, read to the cent. */
 internal object CentsSerializer : KSerializer<Int> {

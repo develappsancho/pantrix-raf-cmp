@@ -14,7 +14,7 @@ class AddressesTest {
         val pages = Place.entries.map(Route::Root) +
             listOf(null, ProductCategory.Kitchen, ProductCategory.Home).map(Route::Catalog) +
             listOf(lamp, Route.Reviews(47), Route.Checkout, Route.Ordered("RF-2612-01")) +
-            listOf(Route.SignIn, Route.Stockroom)
+            listOf(Route.SignIn, Route.Cards, Route.Stockroom)
         pages.forEach { page -> assertEquals(page, routeAt(page.address), page.address) }
         assertEquals(pages.size, pages.map { it.address }.toSet().size)
         assertEquals("#product?id=47", lamp.address)
@@ -35,6 +35,7 @@ class AddressesTest {
         assertEquals(listOf(begin, lamp, Route.Reviews(47)), pagesAt("#reviews?id=47"))
         assertEquals(listOf(begin, Route.Root(Place.Cart)), pagesAt("#cart"))
         assertEquals(listOf(begin, Route.Root(Place.Cart), Route.Checkout), pagesAt("#checkout"))
+        assertEquals(listOf(begin, Route.Root(Place.Account), Route.Cards), pagesAt("#cards"))
         assertEquals(listOf(begin), pagesAt("#discover"))
     }
 

@@ -22,7 +22,8 @@ internal interface AppWords {
     /** The page behind the scenes where a presenter sets what goes wrong. */
     val stockroom: String
 
-    val signIn: String
+    /** Under the name of who is in the shop, at the foot of a wide window's places. */
+    val sampleCustomer: String
 
     /** On a page that is not written yet. */
     val unwritten: String
@@ -43,7 +44,7 @@ private object EnAppWords : AppWords {
     override val orders = "Orders"
     override val account = "Account"
     override val stockroom = "Stockroom"
-    override val signIn = "Sign in"
+    override val sampleCustomer = "Sample customer"
     override val unwritten = "This shelf is not up yet."
     override val toShop = "Back to the shop"
 
@@ -59,7 +60,7 @@ private object TrAppWords : AppWords {
     override val orders = "Siparişler"
     override val account = "Hesap"
     override val stockroom = "Depo"
-    override val signIn = "Giriş yap"
+    override val sampleCustomer = "Örnek müşteri"
     override val unwritten = "Bu raf daha kurulmadı."
     override val toShop = "Mağazaya dön"
 
@@ -74,7 +75,7 @@ private object ArAppWords : AppWords {
     override val orders = "الطلبات"
     override val account = "الحساب"
     override val stockroom = "المستودع"
-    override val signIn = "تسجيل الدخول"
+    override val sampleCustomer = "حساب تجريبي"
     override val unwritten = "لم يُركّب هذا الرف بعد."
     override val toShop = "العودة إلى المتجر"
 

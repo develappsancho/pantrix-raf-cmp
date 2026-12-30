@@ -1,65 +1,100 @@
 package com.pantrixapp.raf.data
 
-import com.pantrixapp.raf.core.network.ShopServer
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.core.storage.read
 import com.pantrixapp.raf.core.storage.write
 import com.pantrixapp.raf.domain.Address
 import com.pantrixapp.raf.domain.Bill
 import com.pantrixapp.raf.domain.Cart
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Money
 import com.pantrixapp.raf.domain.Order
 import com.pantrixapp.raf.domain.OrderRepository
-import com.pantrixapp.raf.domain.SessionRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-/** The orders of this device. The server is told of each one, and keeps none. */
+/**
+ * The orders of this device, by who placed them. The server is told of each one, and keeps none.
+ *
+ * @param samples Gives what a customer bought before the first time they are here, in the app's language.
+ * @param owner Tells who is in the shop as the orders are first read.
+ * @param now The time an order is placed at.
+ * @param tell Tells the server of an order. No one waits for it.
+ */
 internal class LiveOrderRepository(
-    private val server: ShopServer,
     private val store: DocumentStore,
-    private val session: SessionRepository,
-    private val scope: CoroutineScope,
-    private val now: () -> Instant
+    private val samples: suspend (customer: Int?) -> List<SampleOrder>,
+    private val owner: suspend () -> Customer?,
+    private val now: () -> Instant,
+    private val tell: (OrderRequest) -> Unit
 ) : OrderRepository {
-    /** The orders, the latest first. */
-    private val orders = Kept(
-        read = { store.read<List<KeptOrder>>(NAME).orEmpty().map { it.toOrder() } },
-        write = { orders -> store.write(NAME, orders.map { it.toKept() }) }
+    private val kept = Kept(
+        read = { owner()?.id.let { Owned(it, ordersOf(it)) } },
+        write = { store.write(nameOf(it.owner), it.value.map { order -> order.toKept() }) }
     )
 
-    override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order {
-        val placedAt = now()
-        val order = orders.change { before ->
-            val order = Order(
-                id = Order.number(placedAt, before.map { it.id }),
-                placedAt = placedAt,
-                arrivesOn = Order.arrival(placedAt),
-                lines = cart.lines,
-                bill = Bill(cart),
-                address = address,
-                payment = payment
-            )
-            (listOf(order) + before) to order
-        }
-        scope.launch {
-            val customer = session.customers.first()?.id ?: FIRST_CUSTOMER
-            server.ask { tellOrder(OrderRequest(customer, cart.toLineRequests())) }
-        }
-        return order
+    override val orders: Flow<List<Order>> = kept.values.map { it.value }.distinctUntilChanged()
+
+    override suspend fun countOf(customer: Customer): Int {
+        val now = kept.now()
+        return if (now.owner == customer.id) now.value.size else ordersOf(customer.id).size
     }
 
-    override suspend fun order(id: String): Order? = orders.now().firstOrNull { it.id == id }
+    override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order =
+        kept.change { before ->
+            val order = orderOf(cart, address, payment, now(), before.value)
+            tell(OrderRequest(before.owner ?: FIRST_CUSTOMER, cart.toLineRequests()))
+            before.copy(value = listOf(order) + before.value) to order
+        }
+
+    override suspend fun order(id: String): Order? = kept.now().value.firstOrNull { it.id == id }
+
+    /** Goes over to the orders of another customer, or to a guest's. */
+    suspend fun handTo(customer: Customer?) = kept.change { before ->
+        val next = if (before.owner == customer?.id) before else Owned(customer?.id, ordersOf(customer?.id))
+        next to Unit
+    }
+
+    /** A customer's orders. The samples are dated by the day they are looked at, until they are kept. */
+    private suspend fun ordersOf(customer: Int?): List<Order> =
+        store.read<List<KeptOrder>>(nameOf(customer))?.map { it.toOrder() }
+            ?: samples(customer)
+                .sortedByDescending { it.daysAgo }
+                .fold(emptyList()) { before, sample ->
+                    val day = now() - sample.daysAgo.days
+                    listOf(orderOf(sample.cart, sample.address, sample.payment, day, before)) + before
+                }
+
+    private fun orderOf(cart: Cart, address: Address, payment: Order.Payment, day: Instant, before: List<Order>) =
+        Order(
+            id = Order.number(day, before.map { it.id }),
+            placedAt = day,
+            arrivesOn = Order.arrival(day),
+            lines = cart.lines,
+            bill = Bill(cart),
+            address = address,
+            payment = payment
+        )
+
+    private fun nameOf(customer: Int?) = if (customer == null) "orders" else "orders-$customer"
 
     private companion object {
-        const val NAME = "orders"
         const val FIRST_CUSTOMER = 1
     }
 }
+
+/** An order a sample customer comes with. */
+internal data class SampleOrder(
+    val daysAgo: Int,
+    val cart: Cart,
+    val address: Address,
+    val payment: Order.Payment
+)
 
 /**
  * An order as the device keeps it.

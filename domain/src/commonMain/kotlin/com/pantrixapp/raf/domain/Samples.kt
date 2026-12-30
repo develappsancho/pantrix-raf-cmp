@@ -116,6 +116,18 @@ private fun sampleKitchen(
 ): Product =
     sampleProduct(id, name, shortName, ProductCategory.Kitchen, cents, stock = stock, aspect = aspect, tone = tone)
 
+val sampleCustomer: Customer =
+    Customer(1, "Emily Johnson", Customer.Kind.Frequent, BayTone.Sage, username = "emilys")
+val sampleNewcomer: Customer = Customer(2, "Michael Williams", Customer.Kind.New, BayTone.Sky)
+
+/** The four customers one can be, with what each has bought. */
+val sampleOffers: List<CustomerOffer> = listOf(
+    CustomerOffer(sampleCustomer, orderCount = 3),
+    CustomerOffer(sampleNewcomer),
+    CustomerOffer(Customer(3, "Sophia Brown", Customer.Kind.Leaver, BayTone.Coral)),
+    CustomerOffer(Customer(4, "James Davis", Customer.Kind.Away, BayTone.Lilac), orderCount = 1)
+)
+
 /** What the shop's list begins with: the lamp, and fifteen things for the kitchen. */
 val sampleCatalog: List<Product> = listOf(sampleProduct(47)) + listOf(
     sampleProduct(71, "Pot", cents = 3999, rating = 3.22, stock = 40, aspect = 1.625f, tone = BayTone.Sage),

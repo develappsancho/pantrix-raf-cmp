@@ -20,6 +20,7 @@ import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.sampleCart
+import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleOrder
 
 // The whole app in each of the boards' windows, with its bars, over a shop in memory: these are the app itself, and can
@@ -92,6 +93,31 @@ private fun AListInTheDark(@PreviewParameter(BoardWindows::class) window: BoardW
 
 @WindowPreviews
 @Composable
+private fun AGuestsCart(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(Router(Place.Cart), remember { SampleShop(sampleCart, customer = null) }) }
+
+@WindowPreviews
+@Composable
+private fun SigningIn(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(sampleRouter(Route.SignIn), remember { SampleShop(customer = null) }) }
+
+@WindowPreviews
+@Composable
+private fun TheAccount(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(Router(Place.Account)) }
+
+@WindowPreviews
+@Composable
+private fun TheAccountInTheDark(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window, dark = true) { SampleApp(Router(Place.Account)) }
+
+@WindowPreviews
+@Composable
+private fun TheCards(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(Router(Place.Account, mapOf(Place.Account to listOf(Route.Cards)))) }
+
+@WindowPreviews
+@Composable
 private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
     RafPreview(window) { SampleApp(Router(Place.Orders)) }
 
@@ -112,7 +138,13 @@ private fun ArabicOnTheDesktop() =
 @Composable
 internal fun SampleApp(router: Router, shop: SampleShop = remember { SampleShop() }) {
     val cart by shop.watchCart().collectAsState(Cart())
-    AppPages(router, cart.count, viewModel(key = "checkout") { shop.checkout().shown() }, SampleModels(shop))
+    val customer by shop.watchCustomer().collectAsState(sampleCustomer)
+    AppPages(
+        router,
+        AppState(cart.count, customer, isGuest = customer == null),
+        viewModel(key = "checkout") { shop.checkout().shown() },
+        SampleModels(shop)
+    )
 }
 
 private class SampleModels(private val shop: SampleShop) : PageModels {
@@ -136,6 +168,15 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
 
     @Composable
     override fun ordered(number: String) = viewModel { shop.ordered(number).shown() }
+
+    @Composable
+    override fun signIn() = viewModel { shop.signIn().shown() }
+
+    @Composable
+    override fun account() = viewModel { shop.account().shown() }
+
+    @Composable
+    override fun cards() = viewModel { shop.cards().shown() }
 }
 
 /** A shop with what the boards have in the cart. */

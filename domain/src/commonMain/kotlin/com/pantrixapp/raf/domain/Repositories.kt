@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.domain
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /** The shop's products. What the server gave last is kept on the device, and stands in for it when it is away. */
 interface ProductRepository {
@@ -37,7 +38,10 @@ interface RecentSearchRepository {
     suspend fun clear()
 }
 
-/** The cart of whoever is in the shop. The server is told of it and is not asked. */
+/**
+ * The cart of whoever is in the shop: each customer has one on this device, and so has a guest. What a guest put in
+ * goes along to whoever signs in. The server is told of it and is not asked.
+ */
 interface CartRepository {
     /** The cart as it is, and again each time it changes. */
     val carts: Flow<Cart>
@@ -64,14 +68,28 @@ interface AddressRepository {
 
 /** The cards the shop knows, and the bank behind them. */
 interface PaymentRepository {
+    /** The cards as they are, and again each time they change. */
+    val cards: Flow<List<SavedCard>>
+
     suspend fun savedCards(): List<SavedCard>
+
+    /** Keeps the last four digits and the month of a card that was written. */
+    suspend fun keep(card: CardDraft)
+
+    suspend fun forget(id: String)
 
     /** Asks the bank for an amount. Of a card that was written, only a test card may get here. */
     suspend fun pay(amount: Money, method: PaymentMethod): Outcome<Unit, PaymentFailure>
 }
 
-/** What was bought on this device. */
+/** What was bought on this device, by each customer. */
 interface OrderRepository {
+    /** The orders of whoever is in the shop, the latest first, and again each time they change. */
+    val orders: Flow<List<Order>>
+
+    /** How many orders a customer has, whoever is in the shop. */
+    suspend fun countOf(customer: Customer): Int
+
     /** Keeps an order, tells the server of it, and gives it its number. */
     suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order
 
@@ -79,8 +97,42 @@ interface OrderRepository {
     suspend fun order(id: String): Order?
 }
 
-/** Who is in the shop. */
+/** Who is in the shop. The cart and the orders are theirs from then on. */
 interface SessionRepository {
     /** The customer who is signed in, or null for a guest, and again each time that changes. */
     val customers: Flow<Customer?>
+
+    /** The customers one can sign in as. */
+    suspend fun samples(): List<Customer>
+
+    /** Asks the server to let a customer in. Once it did, the customer is in, whoever asked for it. */
+    suspend fun signIn(customer: Customer): Outcome<Unit, ShopFailure>
+
+    suspend fun signOut()
+
+    /**
+     * Asks the server whether the sign-in still holds, and renews one whose time is over. One that cannot be renewed
+     * ends.
+     */
+    suspend fun confirm()
+}
+
+/** What the person has set in the app. */
+interface PreferencesRepository {
+    /** What is set, or null for the moment until it is read as the app is opened. */
+    val preferences: StateFlow<Preferences?>
+
+    suspend fun change(change: (Preferences) -> Preferences)
+}
+
+/** The language of the app. Where the system keeps one for each app, it has the last word on it. */
+interface LanguageRepository {
+    /** The language the app speaks now. */
+    val spoken: AppLanguage
+
+    /** The same, and again each time it is another one. */
+    val changes: Flow<AppLanguage>
+
+    /** Has the app speak another language. Its pages begin anew in it. */
+    fun speak(language: AppLanguage)
 }

@@ -7,7 +7,11 @@ import com.pantrixapp.raf.domain.AddressBook
 import com.pantrixapp.raf.domain.AddressDraft
 import com.pantrixapp.raf.domain.AddressRepository
 import com.pantrixapp.raf.domain.Addresses
+import com.pantrixapp.raf.domain.AppLanguage
+import com.pantrixapp.raf.domain.AppVersion
+import com.pantrixapp.raf.domain.Appearance
 import com.pantrixapp.raf.domain.Bill
+import com.pantrixapp.raf.domain.CardDraft
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.CartChange
 import com.pantrixapp.raf.domain.CartRepository
@@ -15,7 +19,9 @@ import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
 import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
+import com.pantrixapp.raf.domain.LanguageRepository
 import com.pantrixapp.raf.domain.LoadCatalog
+import com.pantrixapp.raf.domain.LoadCustomers
 import com.pantrixapp.raf.domain.LoadOrder
 import com.pantrixapp.raf.domain.LoadOrderedProducts
 import com.pantrixapp.raf.domain.LoadProduct
@@ -29,6 +35,8 @@ import com.pantrixapp.raf.domain.PaymentFailure
 import com.pantrixapp.raf.domain.PaymentMethod
 import com.pantrixapp.raf.domain.PaymentRepository
 import com.pantrixapp.raf.domain.PlaceOrder
+import com.pantrixapp.raf.domain.Preferences
+import com.pantrixapp.raf.domain.PreferencesRepository
 import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
@@ -37,19 +45,26 @@ import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.RecentSearchRepository
 import com.pantrixapp.raf.domain.RecentSearches
 import com.pantrixapp.raf.domain.SavedCard
+import com.pantrixapp.raf.domain.SavedCards
 import com.pantrixapp.raf.domain.SearchProducts
 import com.pantrixapp.raf.domain.SearchWords
+import com.pantrixapp.raf.domain.Session
 import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.WatchCustomer
+import com.pantrixapp.raf.domain.WatchOrders
 import com.pantrixapp.raf.domain.sampleCard
 import com.pantrixapp.raf.domain.sampleCatalog
+import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleLamp
+import com.pantrixapp.raf.domain.sampleOffers
 import com.pantrixapp.raf.domain.sampleOrder
 import com.pantrixapp.raf.domain.sampleShelf
 import com.pantrixapp.raf.domain.sampleWork
+import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
+import com.pantrixapp.raf.feature.account.pages.cards.CardsViewModel
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
@@ -58,6 +73,7 @@ import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
+import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -67,6 +83,8 @@ import kotlin.time.Clock
 /** The whole shop in memory, with what the previews and the app's own tests show: no server, no file. */
 internal class SampleShop(
     cart: Cart = Cart().adding(sampleLamp(), 4).cart,
+    /** Who is in it, or null for a guest. */
+    customer: Customer? = sampleCustomer,
     /** What the bank says, and when. */
     private val bank: suspend () -> Outcome<Unit, PaymentFailure> = { Outcome.Success(Unit) }
 ) {
@@ -100,7 +118,21 @@ internal class SampleShop(
     }
 
     private val session = object : SessionRepository {
-        override val customers: Flow<Customer?> = flowOf(Customer(1, "Emily Johnson"))
+        private val held = MutableStateFlow(customer)
+        override val customers: Flow<Customer?> = held
+
+        override suspend fun samples(): List<Customer> = sampleOffers.map { it.customer }
+
+        override suspend fun signIn(customer: Customer): Outcome<Unit, ShopFailure> {
+            held.value = customer
+            return Outcome.Success(Unit)
+        }
+
+        override suspend fun signOut() {
+            held.value = null
+        }
+
+        override suspend fun confirm() = Unit
     }
 
     private val addresses = object : AddressRepository {
@@ -117,13 +149,25 @@ internal class SampleShop(
     }
 
     private val payments = object : PaymentRepository {
-        override suspend fun savedCards(): List<SavedCard> = listOf(sampleCard)
+        private val held = MutableStateFlow(listOf(sampleCard))
+        override val cards: Flow<List<SavedCard>> = held
+
+        override suspend fun savedCards(): List<SavedCard> = held.value
+
+        override suspend fun keep(card: CardDraft) =
+            held.update { it + sampleCard.copy(id = card.lastFour, lastFour = card.lastFour) }
+
+        override suspend fun forget(id: String) = held.update { cards -> cards.filter { it.id != id } }
 
         override suspend fun pay(amount: Money, method: PaymentMethod): Outcome<Unit, PaymentFailure> = bank()
     }
 
     private val orders = object : OrderRepository {
         private var placed: Order? = null
+        override val orders: Flow<List<Order>> = flowOf(List(ORDERS) { sampleOrder.copy(id = "RF-2612-0$it") })
+
+        override suspend fun countOf(customer: Customer): Int =
+            sampleOffers.first { it.customer.id == customer.id }.orderCount
 
         override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order =
             sampleOrder.copy(lines = cart.lines, bill = Bill(cart), address = address, payment = payment)
@@ -141,10 +185,25 @@ internal class SampleShop(
         override suspend fun clear() = held.update { emptyList() }
     }
 
+    private val settings = object : PreferencesRepository {
+        override val preferences = MutableStateFlow(Preferences(Appearance.Light, allowsMeasuring = true))
+
+        override suspend fun change(change: (Preferences) -> Preferences) = preferences.update(change)
+    }
+
+    private val languages = object : LanguageRepository {
+        override val spoken = AppLanguage.English
+        override val changes: Flow<AppLanguage> = flowOf(spoken)
+
+        override fun speak(language: AppLanguage) = Unit
+    }
+
     val watchCart = WatchCart(carts)
+    val watchCustomer = WatchCustomer(session)
+    private val savedCards = SavedCards(payments)
     private val checkCart = CheckCart(carts, products)
 
-    fun discover() = DiscoverViewModel(LoadWeeklyShelf(products), WatchCustomer(session), NoMeasuring)
+    fun discover() = DiscoverViewModel(LoadWeeklyShelf(products), watchCustomer, NoMeasuring)
 
     fun search() = SearchViewModel(
         LoadCatalog(products),
@@ -161,7 +220,7 @@ internal class SampleShop(
 
     fun reviews(number: Int) = ReviewsViewModel(number, LoadProduct(products))
 
-    fun cart() = CartViewModel(watchCart, checkCart, ChangeCart(carts), Addresses(addresses))
+    fun cart() = CartViewModel(watchCart, checkCart, ChangeCart(carts), Addresses(addresses), watchCustomer)
 
     fun checkout() = CheckoutViewModel(
         watchCart,
@@ -175,4 +234,22 @@ internal class SampleShop(
     )
 
     fun ordered(number: String) = OrderedViewModel(number, LoadOrder(orders), LoadOrderedProducts(products))
+
+    fun signIn() = SignInViewModel(LoadCustomers(session, orders), Session(session))
+
+    fun account() = AccountViewModel(
+        watchCustomer,
+        WatchOrders(orders),
+        savedCards,
+        Session(session),
+        settings,
+        languages,
+        AppVersion("1.0.0")
+    )
+
+    fun cards() = CardsViewModel(savedCards, Clock.System)
+
+    private companion object {
+        const val ORDERS = 3
+    }
 }

@@ -63,6 +63,23 @@ class AppPicturesTest {
     }
 
     @Test
+    fun `the sign-in and the account and a guest's cart with the bar of each window`() {
+        BoardWindow.entries.forEach { window ->
+            keepPicture("app-signin-${window.fileName}", window) {
+                SampleApp(sampleRouter(Route.SignIn), remember { SampleShop(customer = null) })
+            }
+            keepPicture("app-account-${window.fileName}", window) { SampleApp(Router(Place.Account)) }
+            keepPicture("app-cart-guest-${window.fileName}", window) {
+                SampleApp(Router(Place.Cart), remember { SampleShop(sampleCart, customer = null) })
+            }
+        }
+        keepPicture("app-account-desktop-dark", BoardWindow.Desktop, dark = true) { SampleApp(Router(Place.Account)) }
+        keepPicture("app-account-desktop-ar", BoardWindow.Desktop, language = AppLanguage.Arabic) {
+            SampleApp(Router(Place.Account))
+        }
+    }
+
+    @Test
     fun `a page that is not written yet`() {
         listOf(BoardWindow.Phone, BoardWindow.Desktop).forEach { window ->
             keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Orders)) }

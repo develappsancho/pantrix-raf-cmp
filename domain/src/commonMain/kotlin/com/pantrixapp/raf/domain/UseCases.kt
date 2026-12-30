@@ -195,3 +195,33 @@ class LoadOrderedProducts(private val products: ProductRepository) {
 class WatchCustomer(private val session: SessionRepository) {
     operator fun invoke(): Flow<Customer?> = session.customers
 }
+
+/** The customers one can sign in as, and how much each has bought. */
+class LoadCustomers(private val session: SessionRepository, private val orders: OrderRepository) {
+    suspend operator fun invoke(): List<CustomerOffer> =
+        session.samples().map { CustomerOffer(it, orders.countOf(it)) }
+}
+
+/** Signing in as one of the sample customers, and out again. */
+class Session(private val session: SessionRepository) {
+    suspend fun signIn(customer: Customer): Outcome<Unit, ShopFailure> = session.signIn(customer)
+
+    suspend fun signOut() = session.signOut()
+
+    /** Asks whether the sign-in still holds. Where it could not be renewed the shop has a guest in it again. */
+    suspend fun confirm() = session.confirm()
+}
+
+/** The orders of whoever is in the shop, as they are and as they change. */
+class WatchOrders(private val orders: OrderRepository) {
+    operator fun invoke(): Flow<List<Order>> = orders.orders
+}
+
+/** The cards the shop knows, as they are and as they change, and what is done with them. */
+class SavedCards(private val payments: PaymentRepository) {
+    fun watch(): Flow<List<SavedCard>> = payments.cards
+
+    suspend fun keep(card: CardDraft) = payments.keep(card)
+
+    suspend fun forget(id: String) = payments.forget(id)
+}

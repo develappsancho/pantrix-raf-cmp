@@ -47,6 +47,9 @@ This project follows the board. The first four are in Raf Android's list too.
   does not. Nothing else would lead there. So it is in the three projects.
 - [ ] With a mouse on a product of a list it can be put in the cart from there, as MasaListe draws it. Neither sibling has
   it. What it says afterwards, "In your cart" for two seconds, is no board's.
+- [ ] Under "As the system" the account says "Follows the device", and both siblings "Follows the phone": a computer is none.
+- [ ] No board draws signing in in a wide window. Here it is one column in the middle of the desktop's and the web's, and two
+  halves elsewhere, as in Raf Android.
 - [ ] Raf iOS has two sentences of a card's faults with their number in them, "it has 16 digits" and the test card's, and
   both siblings have the system write a day. They read the same, and are in the comparison's list of what is known.
 
@@ -57,8 +60,20 @@ This project follows the board. The first four are in Raf Android's list too.
   Android is the same.
 - [ ] A photo that did not come while the device was offline stays empty as the connection is back, until its page is
   opened again. So it is in the three projects.
-- [ ] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
-  on, and so do a cart and orders for each customer.
+- [x] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
+  on, and so do a cart and orders for each customer. Closed 2026-12-31 with that page: the cart asks a guest in a sheet, and
+  beside the cart in the checkout's place.
+- [ ] The question for consent at the first opening is drawn (Onay) and not written, and no step names it yet. It is of use
+  once there is an SDK to be allowed. Until then the consent is off, and is given in the account. So it is in the three
+  projects.
+- [ ] "Report a problem" is drawn in the account and is not there: it is the SDK's own feedback, which comes with it.
+- [ ] Whoever signs out while the bank is still asked has the order placed among a guest's, and not among theirs. So it is in
+  the three projects.
+- [ ] The words of a sample customer's first orders are in the language they were first looked at in: their addresses are kept
+  with them. So it is in the three projects.
+- [ ] A server that is started again knows none of the keys it gave before: whoever was signed in is a guest again as the
+  account is opened. DummyJSON does not have it so. A secret that outlives the server would have to be handed to it.
+- [ ] The app's version is in `gradle.properties` and, for iOS, in `app/iosApp/Configuration/Raf.xcconfig` once more.
 - [ ] "Follow the order" and "Look at your orders" lead to the place of the orders, which is not written yet.
 - [ ] In a browser, Back leaves the checkout without the question that is asked of the page's own way back. Nothing is lost:
   what was written is there again with Forward, until the page is loaded anew.
@@ -75,7 +90,8 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] In the dark the status bar's icons are light, and stand over the product's picture, whose colours are light in the
   dark too. No board draws the status bar.
 - [ ] A press on "Tell me when it is back" is kept by the page alone, and is forgotten as it is closed, as in the siblings.
-- [ ] The customer's name at the foot of a wide window's sidebar is drawn and not there: no one can sign in yet.
+- [x] The customer's name at the foot of a wide window's sidebar is drawn and not there: no one can sign in yet. Closed
+  2026-12-31 with the page one signs in on.
 - [ ] The red dot on the stockroom's button, drawn while something is set to go wrong, comes with the stockroom.
 - [ ] On the desktop a library prints that it found no SLF4J logger. It is harmless.
 - [ ] The desktop's own window was opened and asked the server, and was not looked at: macOS does not let the tool that

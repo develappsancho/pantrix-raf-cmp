@@ -1,0 +1,44 @@
+package com.pantrixapp.raf.device
+
+import com.pantrixapp.raf.domain.AppLanguage
+import com.pantrixapp.raf.domain.Appearance
+import kotlinx.browser.document
+import kotlinx.browser.localStorage
+import kotlinx.browser.window
+
+/** A browser knows its own language alone: what was chosen is kept in its local storage. */
+internal class BrowserLanguageKeeper : LanguageKeeper {
+    override val tag: String get() = readPlain(LANGUAGE) ?: window.navigator.language
+
+    override fun keep(language: AppLanguage) {
+        writePlain(LANGUAGE, language.tag)
+        // The theme tells the page its language, and not which way it is read.
+        document.documentElement?.setAttribute("dir", if (language == AppLanguage.Arabic) "rtl" else "ltr")
+    }
+}
+
+/** What index.html shows while the app loads: `begin.js` reads how light it is to be, and the language above. */
+internal object BrowserFirstPicture : FirstPicture {
+    override fun tell(appearance: Appearance) = writePlain(APPEARANCE, appearance.name.lowercase())
+}
+
+/** The language the app begins in: its typefaces are waited for before it is drawn. */
+fun languageInBrowser(): AppLanguage = AppLanguage.of(BrowserLanguageKeeper().tag)
+
+private const val LANGUAGE = "raf.language"
+private const val APPEARANCE = "raf.appearance"
+
+/** A browser that keeps nothing for a page throws as it is asked. */
+@Suppress("TooGenericExceptionCaught")
+private fun readPlain(name: String): String? = try {
+    localStorage.getItem(name)
+} catch (_: Throwable) {
+    null
+}
+
+@Suppress("TooGenericExceptionCaught")
+private fun writePlain(name: String, value: String) = try {
+    localStorage.setItem(name, value)
+} catch (_: Throwable) {
+    // What could not be kept holds until the page is closed.
+}

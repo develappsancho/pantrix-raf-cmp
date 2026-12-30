@@ -26,13 +26,13 @@ import com.pantrixui.foundation.theme.PantrixTheme
 /**
  * The app's frame: the places of the shop, their bar where the window has room for it, and the pages opened in each.
  *
- * @param cartCount How many things are in the cart, on its item in the bar.
+ * @param state What it tells of the shop: how much is in the cart, and who is in.
  * @param page Draws the page of a route.
  */
 @Composable
 internal fun AppFrame(
     router: Router,
-    cartCount: Int,
+    state: AppState,
     modifier: Modifier = Modifier,
     page: @Composable (Route) -> Unit
 ) {
@@ -43,12 +43,12 @@ internal fun AppFrame(
                     ScaffoldNavigationPlacement.Bottom -> {
                         val isOnTable = PantrixTheme.window.posture.isTabletop
                         val isHidden = router.page.run { if (isOnTable) hidesBarOnTable else hidesBottomBar }
-                        if (!isHidden) AppBar(router, cartCount, insets)
+                        if (!isHidden) AppBar(router, state.cartCount, insets)
                     }
 
-                    ScaffoldNavigationPlacement.Start -> AppSide(router, cartCount, insets)
+                    ScaffoldNavigationPlacement.Start -> AppSide(router, state, insets)
 
-                    ScaffoldNavigationPlacement.VerticalBar -> AppColumn(router, cartCount)
+                    ScaffoldNavigationPlacement.VerticalBar -> AppColumn(router, state.cartCount)
                 }
             }
         },

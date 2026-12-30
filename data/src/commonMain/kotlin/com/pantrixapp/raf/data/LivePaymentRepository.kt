@@ -16,6 +16,7 @@ import com.pantrixapp.raf.domain.PaymentMethod
 import com.pantrixapp.raf.domain.PaymentRepository
 import com.pantrixapp.raf.domain.SavedCard
 import com.pantrixapp.raf.domain.TestCard
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 
 /**
@@ -34,7 +35,16 @@ internal class LivePaymentRepository(
         write = { cards -> store.write(NAME, cards.map { it.toKept() }) }
     )
 
+    override val cards: Flow<List<SavedCard>> = kept.values
+
     override suspend fun savedCards(): List<SavedCard> = kept.now()
+
+    override suspend fun keep(card: CardDraft) {
+        val saved = card.toSavedCard(BayTone.Sky) ?: return
+        kept.change { known -> (known.filter { it.id != saved.id } + saved) to Unit }
+    }
+
+    override suspend fun forget(id: String) = kept.change { known -> known.filter { it.id != id } to Unit }
 
     override suspend fun pay(amount: Money, method: PaymentMethod): Outcome<Unit, PaymentFailure> {
         val status = if (method.isTurnedDown) DECLINED else ACCEPTED
