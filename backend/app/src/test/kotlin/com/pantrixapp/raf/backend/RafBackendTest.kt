@@ -10,6 +10,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.options
+import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.put
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -41,6 +42,14 @@ class RafBackendTest
             return mapper.readTree(answer.response.contentAsByteArray)
         }
 
+        private fun send(path: String, body: String, status: Int): JsonNode {
+            val answer = mvc.post(path) {
+                contentType = MediaType.APPLICATION_JSON
+                content = body
+            }.andExpect { status { isEqualTo(status) } }.andReturn()
+            return mapper.readTree(answer.response.contentAsByteArray)
+        }
+
         private fun dummyJson(name: String): JsonNode =
             mapper.readTree(ClassPathResource("dummyjson/$name.json").inputStream)
 
@@ -64,6 +73,38 @@ class RafBackendTest
             val titles = { cart: JsonNode -> cart.apply { this["products"].forEach { it.without("title") } } }
             assertEquals(titles(dummyJson("cart")), titles(tellCart(1, asked)))
             assertEquals(0, tellCart(1, "{}")["totalQuantity"].asInt())
+        }
+
+        @Test
+        fun `an order is answered as DummyJSON answers it`() {
+            val lines = """[{"id":47,"quantity":2},{"id":49,"quantity":1}]"""
+            val titles = { cart: JsonNode -> cart.apply { this["products"].forEach { it.without("title") } } }
+            val asked = """{"userId":1,"products":$lines}"""
+            assertEquals(titles(dummyJson("order")), titles(send("/carts/add", asked, status = 201)))
+
+            fun refused(body: String, status: Int = 400) = send("/carts/add", body, status)["message"].asString()
+            assertEquals("User id is required", refused("""{"products":$lines}"""))
+            assertEquals("Invalid user id 'x'", refused("""{"userId":"x","products":$lines}"""))
+            assertEquals("products can not be empty", refused("""{"userId":1}"""))
+            assertEquals("User with id '999' not found", refused("""{"userId":999,"products":$lines}""", 404))
+        }
+
+        @Test
+        fun `the bank says what it is asked to say, in DummyJSON's words`() {
+            val payment = """{"amount":104.97,"currency":"USD"}"""
+
+            fun bank(status: Int) = send("/http/$status", payment, status)
+            assertEquals(mapper.readTree("""{"status":200,"message":"OK"}"""), bank(200))
+            assertEquals(
+                mapper.readTree(
+                    """{"status":402,"title":"Payment Required","type":"about:blank","detail":"Payment Required",
+                    "message":"Payment Required"}"""
+                ),
+                bank(402)
+            )
+            assertEquals(503, bank(503)["status"].asInt())
+            assertEquals("Status code '999' is not supported", send("/http/999", payment, 500)["message"].asString())
+            assertEquals("Status code 'abc' is invalid", send("/http/abc", payment, 500)["message"].asString())
         }
 
         @Test

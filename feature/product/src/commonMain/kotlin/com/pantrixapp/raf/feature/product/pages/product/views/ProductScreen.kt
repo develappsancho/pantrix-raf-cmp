@@ -24,6 +24,7 @@ import com.pantrixapp.raf.core.designsystem.parts.PageHead
 import com.pantrixapp.raf.core.designsystem.parts.hasColumn
 import com.pantrixapp.raf.core.designsystem.parts.insideBars
 import com.pantrixapp.raf.core.designsystem.parts.narrowEnd
+import com.pantrixapp.raf.core.designsystem.parts.narrowFoot
 import com.pantrixapp.raf.core.designsystem.parts.roomBesideFold
 import com.pantrixapp.raf.core.designsystem.theme.RafIcons
 import com.pantrixapp.raf.core.designsystem.theme.type
@@ -270,7 +271,7 @@ private fun ButtonsBelow(state: State, onAction: (Action) -> Unit, content: @Com
                 insideBars(
                     horizontal = PantrixTheme.layout.margin,
                     top = PantrixTheme.spacing.md,
-                    bottom = PantrixTheme.spacing.md,
+                    bottom = narrowFoot(PantrixTheme.spacing.md),
                     reachesTop = false,
                     end = narrowEnd()
                 )

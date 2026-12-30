@@ -11,7 +11,15 @@ import java.math.RoundingMode
  */
 data class CartRequest(val merge: Boolean = false, val products: List<CartLineRequest> = emptyList())
 
-data class CartLineRequest(val id: Int, val quantity: Int)
+/** @property quantity One of it, where nothing is said. */
+data class CartLineRequest(val id: Int, val quantity: Int = 1)
+
+/**
+ * A cart that is bought as it is.
+ *
+ * @property userId The customer whose it is. DummyJSON tells one that is no number from one that is not there.
+ */
+data class OrderRequest(val userId: String? = null, val products: List<CartLineRequest> = emptyList())
 
 data class CartAnswer(
     val id: Int,
@@ -51,13 +59,17 @@ fun ProductAnswer.toLine(quantity: Int): CartLineAnswer {
     )
 }
 
-/** A cart that has these lines and no others. DummyJSON gives each cart to the customer of its own number. */
-fun cartOf(id: Int, lines: List<CartLineAnswer>) = CartAnswer(
+/**
+ * A cart that has these lines and no others.
+ *
+ * @param userId Whose it is. DummyJSON gives each cart it has to the customer of its own number.
+ */
+fun cartOf(id: Int, lines: List<CartLineAnswer>, userId: Int = id) = CartAnswer(
     id = id,
     products = lines,
     total = lines.sumOf { it.total },
     discountedTotal = lines.sumOf { it.discountedPrice },
-    userId = id,
+    userId = userId,
     totalProducts = lines.size,
     totalQuantity = lines.sumOf { it.quantity }
 )

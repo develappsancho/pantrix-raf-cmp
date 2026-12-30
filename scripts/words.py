@@ -8,6 +8,7 @@ LANGUAGES = {"En": "English", "Tr": "Turkish", "Ar": "Arabic"}
 
 OBJECT = re.compile(r"^private object (En|Tr|Ar)(\w*Words) : \w+ \{\n(.*?)^\}", re.M | re.S)
 MEMBER = re.compile(r"^    override (?:val|fun) (\w+)(.*?)(?=^    override |\Z)", re.M | re.S)
+JOINED = re.compile(r'"\s*\+\s*"')
 TEXT = re.compile(r'"((?:[^"\\]|\\.)*)"')
 VALUE = re.compile(r"\$\{[^}]*\}|\$[A-Za-z_]\w*")
 
@@ -34,5 +35,5 @@ def read(file: pathlib.Path) -> dict:
     """The words of [file]: for each language, a word's name and the texts it is written with."""
     found = {}
     for language, _, body in OBJECT.findall(file.read_text()):
-        found[language] = {name: TEXT.findall(rest) for name, rest in MEMBER.findall(body)}
+        found[language] = {name: TEXT.findall(JOINED.sub("", rest)) for name, rest in MEMBER.findall(body)}
     return found

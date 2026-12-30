@@ -60,9 +60,20 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
         if (pages.isEmpty()) place = Place.Discover else opened[place] = pages.dropLast(1)
     }
 
-    /** Closes the open pages and goes to a place. */
+    /** Shows a page over a place's first one, in the room of those that are open there. */
+    fun show(place: Place, route: Route) {
+        opened[place] = listOf(route)
+    }
+
+    /** Closes a page of a place and those over it, where it is open. */
+    fun close(place: Place, route: Route) {
+        opened[place] = opened[place].orEmpty().takeWhile { it != route }
+    }
+
+    /** Closes the open pages and goes to a place's first one. */
     fun leave(next: Place) {
         opened.remove(place)
+        opened.remove(next)
         place = next
     }
 

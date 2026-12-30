@@ -7,6 +7,8 @@ kotlin {
         commonMain.dependencies {
             // Flow, which a repository tells its changes by.
             api(libs.kotlinx.coroutines.core)
+            // An order's day.
+            api(libs.kotlinx.datetime)
         }
     }
 }

@@ -35,7 +35,28 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] On a table Raf Android keeps the bottom bar's room free in the upper half too, where the bar is not. Here the shelf
   reaches the fold. A tablet on its side is 1180 × 820, as its board is, and 1280 × 800 in Raf Android's previews.
 
+- [ ] In a wide window and on a table the checkout has the way back at the start of its steps, and no title: the owner's word
+  of 2026-12-30, as in Raf Android. The boards have neither in both, and Raf iOS has both in a wide window.
+- [ ] On a table the checkout and the page of a placed order have no bar at the foot, as DuoMasaOdeme has none. Raf Android
+  shows it there.
+- [ ] On a table the button stands beside "This page is not measured". The drawing says "This page is not measured, your card
+  is masked" there, words none of the three has.
+- [ ] The rows of what is paid, in the checkout and on the page of a placed order, are 56 high, as drawn. Raf Android has 50.
+- [ ] Raf iOS has two sentences of a card's faults with their number in them, "it has 16 digits" and the test card's, and
+  both siblings have the system write a day. They read the same, and are in the comparison's list of what is known.
+
 ## Seen, and left for later
+
+- [ ] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
+  on, and so do a cart and orders for each customer.
+- [ ] "Follow the order" and "Look at your orders" lead to the place of the orders, which is not written yet.
+- [ ] In a browser, Back leaves the checkout without the question that is asked of the page's own way back. Nothing is lost:
+  what was written is there again with Forward, until the page is loaded anew.
+- [ ] In a browser's tab that was drawn twice a second, behind other windows, digits typed with spaces between them were
+  mixed up in the card's number. At full speed none were, in either build. It is Compose's own field, and was not looked
+  into. Seen 2026-12-31.
+- [ ] On an open folding phone the page of a placed order is higher than its window: the order's number and what was paid are
+  scrolled to. No board draws it there.
 
 - [ ] The Arabic of the app's and the products' words was not read by a native speaker. The words are Raf iOS's.
 - [ ] A photo's empty room is cut away as far as its shadow, which falls to one side of some products: they stand off the

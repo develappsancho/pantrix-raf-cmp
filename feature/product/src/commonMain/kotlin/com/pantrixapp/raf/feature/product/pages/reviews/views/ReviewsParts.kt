@@ -136,7 +136,7 @@ internal fun FactsList(facts: ProductFacts, modifier: Modifier = Modifier) {
         ListCard {
             rows.forEachIndexed { place, (name, value) ->
                 if (place > 0) PantrixHorizontalDivider()
-                NamedRow(name, value.orEmpty())
+                NamedRow(name, value.orEmpty(), height = 50.dp)
             }
         }
     }

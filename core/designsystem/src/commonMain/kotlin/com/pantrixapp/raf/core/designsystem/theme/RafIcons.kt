@@ -56,6 +56,34 @@ object RafIcons {
         )
     }
 
+    val Trash = lines("Trash", "M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12")
+
+    val Pin = lines(
+        "Pin",
+        "M12 20.5s6.5-5.7 6.5-10.5a6.5 6.5 0 0 0-13 0c0 4.8 6.5 10.5 6.5 10.5z",
+        "M9.7 10a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0z"
+    )
+
+    val Briefcase = lines(
+        "Briefcase",
+        "M6.5 8h11A2.5 2.5 0 0 1 20 10.5v6a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-6A2.5 2.5 0 0 1 6.5 8z",
+        "M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 13h16"
+    )
+
+    /** A card one pays with. */
+    val Card = lines(
+        "Card",
+        "M5.5 5.5h13A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16V8a2.5 2.5 0 0 1 2.5-2.5z",
+        "M3 10h18M7 15h3"
+    )
+
+    /** Something that is not looked at. */
+    val Hidden = lines(
+        "Hidden",
+        "M4 4l16 16M9.5 6.4A9 9 0 0 1 12 6c5.5 0 9 6 9 6a16 16 0 0 1-2.6 3.2",
+        "M6.4 8.2A15.5 15.5 0 0 0 3 12s3.5 6 9 6a9 9 0 0 0 3.2-.6"
+    )
+
     private fun lines(name: String, vararg paths: String, isMirrored: Boolean = false) = icon(name, isMirrored) {
         paths.forEach { path ->
             addPath(

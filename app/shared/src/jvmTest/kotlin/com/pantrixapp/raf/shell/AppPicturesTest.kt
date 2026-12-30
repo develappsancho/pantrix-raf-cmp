@@ -1,11 +1,13 @@
 package com.pantrixapp.raf.shell
 
+import androidx.compose.runtime.remember
 import com.pantrixapp.raf.core.designsystem.preview.BoardWindow
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.core.testing.keepPicture
 import com.pantrixapp.raf.domain.AppLanguage
+import com.pantrixapp.raf.domain.sampleCart
 import kotlin.test.Test
 
 /** The whole app with its bars, over a shop in memory, in every window of the boards. */
@@ -33,9 +35,21 @@ class AppPicturesTest {
     }
 
     @Test
+    fun `the cart and the checkout with the bar of each window`() {
+        BoardWindow.entries.forEach { window ->
+            keepPicture("app-cart-${window.fileName}", window) {
+                SampleApp(Router(Place.Cart), remember { SampleShop(sampleCart) })
+            }
+            keepPicture("app-checkout-${window.fileName}", window) {
+                SampleApp(cartRouter(Route.Checkout), remember { SampleShop(sampleCart) })
+            }
+        }
+    }
+
+    @Test
     fun `a page that is not written yet`() {
         listOf(BoardWindow.Phone, BoardWindow.Desktop).forEach { window ->
-            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Cart)) }
+            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Search)) }
         }
     }
 }

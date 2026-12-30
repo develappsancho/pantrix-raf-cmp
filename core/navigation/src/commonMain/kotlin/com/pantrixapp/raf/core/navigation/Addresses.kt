@@ -12,6 +12,8 @@ val Route.address: String
         is Route.Catalog -> if (category == null) "#$CATALOG" else "#$CATALOG?$SHELF=${category.name.lowercase()}"
         is Route.Product -> "#$PRODUCT?$ID=$number"
         is Route.Reviews -> "#$REVIEWS?$ID=$number"
+        Route.Checkout -> "#$CHECKOUT"
+        is Route.Ordered -> "#$ORDERED?$ID=$number"
         Route.SignIn -> "#$SIGN_IN"
         Route.Stockroom -> "#$STOCKROOM"
     }
@@ -26,6 +28,8 @@ fun routeAt(address: String): Route? {
         CATALOG -> Route.Catalog(ProductCategory.entries.firstOrNull { it.name.lowercase() == asked[SHELF] })
         PRODUCT -> number?.let(Route::Product)
         REVIEWS -> number?.let(Route::Reviews)
+        CHECKOUT -> Route.Checkout
+        ORDERED -> asked[ID]?.takeIf { it.isNotEmpty() }?.let(Route::Ordered)
         SIGN_IN -> Route.SignIn
         STOCKROOM -> Route.Stockroom
         else -> Place.of(name)?.let(Route::Root)
@@ -41,6 +45,7 @@ fun pagesAt(address: String): List<Route> {
     return when (val route = routeAt(address)) {
         null, begin -> listOf(begin)
         is Route.Reviews -> listOf(begin, Route.Product(route.number), route)
+        Route.Checkout, is Route.Ordered -> listOf(begin, Route.Root(Place.Cart), route)
         else -> listOf(begin, route)
     }
 }
@@ -48,6 +53,8 @@ fun pagesAt(address: String): List<Route> {
 private const val CATALOG = "catalog"
 private const val PRODUCT = "product"
 private const val REVIEWS = "reviews"
+private const val CHECKOUT = "checkout"
+private const val ORDERED = "ordered"
 private const val SIGN_IN = "signin"
 private const val STOCKROOM = "stockroom"
 private const val ID = "id"

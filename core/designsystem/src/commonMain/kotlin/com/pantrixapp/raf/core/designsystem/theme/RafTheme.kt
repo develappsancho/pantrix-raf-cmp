@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixapp.raf.domain.AppLanguage
@@ -15,11 +16,14 @@ import com.pantrixui.components.elements.button.ButtonSizeStyle
 import com.pantrixui.components.elements.button.ButtonStyle
 import com.pantrixui.components.elements.iconbutton.IconButtonSizeStyle
 import com.pantrixui.components.elements.iconbutton.IconButtonStyle
+import com.pantrixui.components.inputs.filledtextfield.FilledTextFieldStyle
 import com.pantrixui.components.navigation.common.NavigationIndicator
 import com.pantrixui.components.navigation.navigationbar.NavigationBarStyle
 import com.pantrixui.components.navigation.navigationrail.NavigationRailStyle
 import com.pantrixui.components.navigation.sidebar.SidebarStyle
+import com.pantrixui.components.overlay.dialog.DialogStyle
 import com.pantrixui.components.overlay.sheet.SheetStyle
+import com.pantrixui.components.overlay.snackbar.SnackbarStyle
 import com.pantrixui.foundation.adaptive.PantrixLayout
 import com.pantrixui.foundation.adaptive.PantrixLayouts
 import com.pantrixui.foundation.analytics.LocalPantrixAnalytics
@@ -159,5 +163,29 @@ private val Styles: PantrixStyles = pantrixStyles(
             horizontalPadding = 20.dp,
             closeButtonShape = ShapeRole.Medium
         )
+    ),
+    FilledTextFieldStyle.override(
+        FilledTextFieldStyle(
+            shape = ShapeRole.Large,
+            height = 60.dp,
+            horizontalPadding = 16.dp,
+            textRole = TypeRole.Callout,
+            textWeight = FontWeight.SemiBold,
+            placeholderWeight = FontWeight.Medium,
+            keepsLabelRaised = true
+        )
+    ),
+    DialogStyle.override(
+        DialogStyle(
+            shape = ShapeSpec.Fixed(RoundedCornerShape(26.dp)),
+            maxWidth = 400.dp,
+            iconSize = IconSizeSpec.Fixed(26.dp),
+            iconContainerSize = 52.dp,
+            iconShape = ShapeRole.Large,
+            headerAlignment = Alignment.Start
+        )
+    ),
+    SnackbarStyle.override(
+        SnackbarStyle(shape = ShapeRole.Large, minHeight = 56.dp, margin = 16.dp, elevation = 0.dp)
     )
 )

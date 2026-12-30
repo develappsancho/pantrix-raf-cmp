@@ -68,7 +68,7 @@ internal val ShopFailure.isAway: Boolean get() = this == ShopFailure.Offline || 
 
 /** What the shop says of a request that brought nothing. */
 internal fun NetworkFailure.toShopFailure(): ShopFailure = when (this) {
-    NetworkFailure.Offline -> ShopFailure.Offline
+    NetworkFailure.Offline, NetworkFailure.Dropped -> ShopFailure.Offline
 
     NetworkFailure.Unreachable -> ShopFailure.Unavailable
 

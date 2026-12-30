@@ -1,9 +1,11 @@
 package com.pantrixapp.raf.domain
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
 /**
  * What the shop shows first.
@@ -14,35 +16,35 @@ data class WeeklyShelf(val products: List<Product>, val counts: Map<ProductCateg
 
 /** The products of this week's shelf, the first of them the ones that are shown where there is little room. */
 class LoadWeeklyShelf(private val products: ProductRepository) {
-    suspend operator fun invoke(): Outcome<Fetched<WeeklyShelf>, ShopFailure> {
-        val answers = coroutineScope {
-            listOf(ProductCategory.Home, ProductCategory.Kitchen)
-                .map { category -> async { products.products(category) } }
-                .awaitAll()
-        }
-        val shelves = answers.map { answer ->
-            when (answer) {
-                is Outcome.Success -> answer.value
-                is Outcome.Failed -> return answer
-            }
-        }
-        val all = shelves.flatMap { it.value }.associateBy { it.id }
-        return Outcome.Success(
-            Fetched(
-                WeeklyShelf(
-                    products = Picks.mapNotNull(all::get),
-                    counts = all.values.groupingBy { it.category }.eachCount()
-                ),
-                // One half out of the device's copy makes the whole an older one.
-                source = shelves.map { it.source }.firstOrNull { it != Origin.Server } ?: Origin.Server
-            )
-        )
+    suspend operator fun invoke(): Outcome<Fetched<WeeklyShelf>, ShopFailure> = products.everything().map { all ->
+        val byId = all.value.associateBy { it.id }
+        val counts = byId.values.groupingBy { it.category }.eachCount()
+        Fetched(WeeklyShelf(Picks.mapNotNull(byId::get), counts), all.source)
     }
 
     companion object {
         /** What stands on the shelf this week. */
         val Picks: List<ProductId> = listOf(47, 46, 49, 71, 60, 54, 73, 45, 52, 65, 77).map(::ProductId)
     }
+}
+
+/** Every product of the shop, one shelf after the other. One out of the device's copy makes the whole an older one. */
+suspend fun ProductRepository.everything(): Outcome<Fetched<List<Product>>, ShopFailure> {
+    val answers = coroutineScope {
+        listOf(ProductCategory.Home, ProductCategory.Kitchen).map { async { products(it) } }.awaitAll()
+    }
+    val shelves = answers.map { answer ->
+        when (answer) {
+            is Outcome.Success -> answer.value
+            is Outcome.Failed -> return answer
+        }
+    }
+    return Outcome.Success(
+        Fetched(
+            shelves.flatMap { it.value },
+            source = shelves.map { it.source }.firstOrNull { it != Origin.Server } ?: Origin.Server
+        )
+    )
 }
 
 /** One product, with what was written about it. */
@@ -63,6 +65,97 @@ class AddToCart(private val cart: CartRepository) {
 /** The cart, as it is and as it changes. */
 class WatchCart(private val cart: CartRepository) {
     operator fun invoke(): Flow<Cart> = cart.carts
+}
+
+/** Changes what is in the cart. */
+class ChangeCart(private val cart: CartRepository) {
+    suspend fun setQuantity(id: ProductId, quantity: Int) {
+        cart.change { CartChange(it.withQuantity(id, quantity), Unit) }
+    }
+
+    /** @return What went, for [putBack], or null where it was not in. */
+    suspend fun remove(id: ProductId): Cart.Removed? = cart.change { it.removing(id) }.answer
+
+    suspend fun putBack(removed: Cart.Removed) {
+        cart.change { CartChange(it.puttingBack(removed), Unit) }
+    }
+}
+
+/** The products in the cart as the shop has them now. The cart is brought to what there is of them. */
+class CheckCart(private val cart: CartRepository, private val products: ProductRepository) {
+    /** @property shortages The products there were too few of. */
+    data class Answer(val products: Map<ProductId, Product>, val shortages: List<Cart.Shortage> = emptyList())
+
+    suspend operator fun invoke(): Outcome<Answer, ShopFailure> = when (val all = products.everything()) {
+        is Outcome.Failed -> all
+
+        is Outcome.Success -> {
+            val source = all.value.source
+            val shop = all.value.value.associateBy { it.id }
+            // What the device kept says nothing about the stock of today.
+            val shortages = if (source == Origin.Server) cart.change { it.fittedTo(shop) }.answer else emptyList()
+            Outcome.Success(Answer(shop, shortages))
+        }
+    }
+}
+
+/** The addresses, as they are and as they change, and what is done with them. */
+class Addresses(private val addresses: AddressRepository) {
+    fun watch(): Flow<AddressBook> = addresses.books
+
+    suspend fun choose(id: String) = addresses.choose(id)
+
+    suspend fun add(draft: AddressDraft) = addresses.add(draft)
+}
+
+/** The cards the shop knows already. */
+class LoadSavedCards(private val payments: PaymentRepository) {
+    suspend operator fun invoke(): List<SavedCard> = payments.savedCards()
+}
+
+/** Pays for the cart and places the order. What was paid for is out of the cart then. */
+class PlaceOrder(
+    private val cart: CartRepository,
+    private val payments: PaymentRepository,
+    private val orders: OrderRepository
+) {
+    /**
+     * @param bought What is paid for: the cart as the person saw it.
+     * @param address Where it goes.
+     * @param method How it is paid.
+     */
+    suspend operator fun invoke(bought: Cart, address: Address, method: PaymentMethod): Outcome<Order, PaymentFailure> =
+        // A page that is closed does not stop a payment halfway.
+        withContext(NonCancellable) {
+            val paid = when (method) {
+                PaymentMethod.OnDelivery -> Outcome.Success(Unit)
+                else -> payments.pay(Bill(bought).total, method)
+            }
+            paid.map {
+                val order = orders.place(bought, address, method.kept)
+                // What came into the cart while the bank was asked was not paid for, and stays.
+                cart.change { now ->
+                    CartChange(bought.lines.fold(now) { left, line -> left.removing(line.id).cart }, order)
+                }.answer
+            }
+        }
+}
+
+/** An order that was placed, by its number. */
+class LoadOrder(private val orders: OrderRepository) {
+    suspend operator fun invoke(id: String): Order? = orders.order(id)
+}
+
+/** What was bought in an order, in its order. A product that has left the shelf is left out. */
+class LoadOrderedProducts(private val products: ProductRepository) {
+    /** The products as a shelf last had them, or null where one of them was not on it since the app was opened. */
+    fun listed(order: Order): List<Product>? = order.lines.map { products.listed(it.id) ?: return null }
+
+    /** The shelves are asked for, and not each product: their copy is on the device where the server is away. */
+    suspend operator fun invoke(order: Order): Outcome<List<Product>, ShopFailure> = products.everything().map { all ->
+        val shop = all.value.associateBy { it.id }
+        order.lines.mapNotNull { shop[it.id] }
+    }
 }
 
 /** Who is in the shop, now and as it changes. */

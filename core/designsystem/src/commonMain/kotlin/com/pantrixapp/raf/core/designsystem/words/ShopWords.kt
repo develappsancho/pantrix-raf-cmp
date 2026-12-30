@@ -38,6 +38,39 @@ interface ShopWords {
 
     /** How many products a shelf has. [number] is the number. */
     fun products(count: Int, number: String): String
+
+    /** What an order costs, over its parts. */
+    val summary: String
+
+    val shipping: String
+
+    val total: String
+
+    /** In the place of a price, where nothing is taken for bringing an order. */
+    val free: String
+
+    /** The fields of a card. */
+    val cardNumber: String
+
+    val cardExpiry: String
+
+    /** What is wrong with what was written in a card's fields. [digits] is how many digits there have to be. */
+    fun cardTooShort(digits: String): String
+
+    /** [number] is a test card's number. */
+    fun cardNoTest(number: String): String
+
+    val cardTurnedDown: String
+
+    /** The card's month is behind us. */
+    val cardOver: String
+
+    val cardNoMonth: String
+
+    val cardCodeShort: String
+
+    /** A day with its name: [weekday] and [month] are their names. */
+    fun day(weekday: String, day: String, month: String): String
 }
 
 val shopWords = Localized<ShopWords>(EnShopWords, TrShopWords, ArShopWords)
@@ -60,6 +93,24 @@ private object EnShopWords : ShopWords {
 
     override fun products(count: Int, number: String): String =
         if (count == 1) "$number product" else "$number products"
+
+    override val summary = "Summary"
+    override val shipping = "Shipping"
+    override val total = "Total"
+    override val free = "Free"
+    override val cardNumber = "Card number"
+    override val cardExpiry = "Good until"
+
+    override fun cardTooShort(digits: String): String = "It is too short: it has $digits digits"
+
+    override fun cardNoTest(number: String): String = "Do not write a real card. A test card is $number"
+
+    override val cardTurnedDown = "The bank turned this card down"
+    override val cardOver = "It is over"
+    override val cardNoMonth = "Write a month and a year"
+    override val cardCodeShort = "It has three digits"
+
+    override fun day(weekday: String, day: String, month: String): String = "$weekday, $month $day"
 }
 
 private object TrShopWords : ShopWords {
@@ -79,6 +130,24 @@ private object TrShopWords : ShopWords {
     override val olderShelf = "Rafın son hâlini görüyorsun."
 
     override fun products(count: Int, number: String): String = "$number ürün"
+
+    override val summary = "Özet"
+    override val shipping = "Kargo"
+    override val total = "Toplam"
+    override val free = "Ücretsiz"
+    override val cardNumber = "Kart numarası"
+    override val cardExpiry = "Son kullanma"
+
+    override fun cardTooShort(digits: String): String = "Numara eksik, $digits rakam olmalı"
+
+    override fun cardNoTest(number: String): String = "Gerçek kart yazma. Test kartı: $number"
+
+    override val cardTurnedDown = "Banka bu kartı onaylamadı"
+    override val cardOver = "Tarihi geçmiş"
+    override val cardNoMonth = "Ay ve yıl yaz"
+    override val cardCodeShort = "Üç rakam olmalı"
+
+    override fun day(weekday: String, day: String, month: String): String = "$day $month $weekday"
 }
 
 private object ArShopWords : ShopWords {
@@ -106,4 +175,22 @@ private object ArShopWords : ShopWords {
         many = "$number منتجًا",
         other = "$number منتج"
     )
+
+    override val summary = "الملخص"
+    override val shipping = "الشحن"
+    override val total = "الإجمالي"
+    override val free = "مجاني"
+    override val cardNumber = "رقم البطاقة"
+    override val cardExpiry = "تاريخ الانتهاء"
+
+    override fun cardTooShort(digits: String): String = "الرقم ناقص، يجب أن يكون $digits رقمًا"
+
+    override fun cardNoTest(number: String): String = "لا تكتب بطاقة حقيقية. بطاقة اختبار: $number"
+
+    override val cardTurnedDown = "رفض البنك هذه البطاقة"
+    override val cardOver = "انتهت صلاحيتها"
+    override val cardNoMonth = "اكتب الشهر والسنة"
+    override val cardCodeShort = "يتكون من ثلاثة أرقام"
+
+    override fun day(weekday: String, day: String, month: String): String = "$weekday، $day $month"
 }

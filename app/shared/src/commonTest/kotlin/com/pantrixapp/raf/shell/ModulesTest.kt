@@ -7,6 +7,9 @@ import com.pantrixapp.raf.di.Own
 import com.pantrixapp.raf.di.measuringModule
 import com.pantrixapp.raf.di.pagesModule
 import com.pantrixapp.raf.di.shopModule
+import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
+import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
+import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
@@ -36,6 +39,9 @@ class ModulesTest {
         assertNotNull(koin.get<DiscoverViewModel>())
         assertNotNull(koin.get<ProductViewModel> { parametersOf(LAMP) })
         assertNotNull(koin.get<ReviewsViewModel> { parametersOf(LAMP) })
+        assertNotNull(koin.get<CartViewModel>())
+        assertNotNull(koin.get<CheckoutViewModel>())
+        assertNotNull(koin.get<OrderedViewModel> { parametersOf("RF-2612-01") })
         koin.close()
     }
 }

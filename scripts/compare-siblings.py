@@ -28,7 +28,13 @@ OWN = ("app/shared: unwritten", "the tag to_shop")
 
 # What is known to differ, and why. Each is in docs/OPEN_ITEMS.md too, and goes from here as it is settled.
 KNOWN = {
+    "Raf Android": {
+        "core/designsystem: day": "Raf Android has the system write a day",
+    },
     "Raf iOS": {
+        "core/designsystem: day": "Raf iOS has the system write a day",
+        "core/designsystem: cardTooShort": "Raf iOS has the 16 in the sentence",
+        "core/designsystem: cardNoTest": "Raf iOS has the test card's number in the sentence",
         "app/shared: name": "in Raf iOS it is the bundle's display name",
         "feature/product: date": "Raf iOS has the system write a day",
         "feature/product: freeDelivery, Arabic": "Raf iOS has 50 in Latin digits",

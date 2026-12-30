@@ -2,6 +2,8 @@ package com.pantrixapp.raf.shell
 
 import androidx.compose.runtime.Composable
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
+import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
@@ -18,6 +20,12 @@ internal interface PageModels {
 
     @Composable
     fun reviews(id: ProductId): ReviewsViewModel
+
+    @Composable
+    fun cart(): CartViewModel
+
+    @Composable
+    fun ordered(number: String): OrderedViewModel
 }
 
 internal object KoinModels : PageModels {
@@ -29,4 +37,10 @@ internal object KoinModels : PageModels {
 
     @Composable
     override fun reviews(id: ProductId): ReviewsViewModel = koinViewModel { parametersOf(id.number) }
+
+    @Composable
+    override fun cart(): CartViewModel = koinViewModel()
+
+    @Composable
+    override fun ordered(number: String): OrderedViewModel = koinViewModel { parametersOf(number) }
 }

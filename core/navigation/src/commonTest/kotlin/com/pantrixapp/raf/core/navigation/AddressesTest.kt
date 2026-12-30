@@ -13,7 +13,8 @@ class AddressesTest {
     fun every_page_has_an_address_that_leads_back_to_it() {
         val pages = Place.entries.map(Route::Root) +
             listOf(null, ProductCategory.Kitchen, ProductCategory.Home).map(Route::Catalog) +
-            listOf(lamp, Route.Reviews(47), Route.SignIn, Route.Stockroom)
+            listOf(lamp, Route.Reviews(47), Route.Checkout, Route.Ordered("RF-2612-01")) +
+            listOf(Route.SignIn, Route.Stockroom)
         pages.forEach { page -> assertEquals(page, routeAt(page.address), page.address) }
         assertEquals(pages.size, pages.map { it.address }.toSet().size)
         assertEquals("#product?id=47", lamp.address)
@@ -21,7 +22,8 @@ class AddressesTest {
 
     @Test
     fun an_address_that_names_no_page_leads_nowhere() {
-        listOf("", "#", "#nowhere", "#product", "#product?id=lamp", "#%", "product?id=47").forEach { address ->
+        val nowhere = listOf("", "#", "#nowhere", "#%", "#product", "#product?id=lamp", "#ordered", "#ordered?id=")
+        (nowhere + "product?id=47").forEach { address ->
             assertNull(routeAt(address), address)
             assertEquals(listOf(begin), pagesAt(address), "the shop begins where it does")
         }
@@ -32,6 +34,7 @@ class AddressesTest {
         assertEquals(listOf(begin, lamp), pagesAt("#product?id=47"))
         assertEquals(listOf(begin, lamp, Route.Reviews(47)), pagesAt("#reviews?id=47"))
         assertEquals(listOf(begin, Route.Root(Place.Cart)), pagesAt("#cart"))
+        assertEquals(listOf(begin, Route.Root(Place.Cart), Route.Checkout), pagesAt("#checkout"))
         assertEquals(listOf(begin), pagesAt("#discover"))
     }
 

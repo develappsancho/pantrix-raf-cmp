@@ -39,6 +39,7 @@ import com.pantrixapp.raf.core.designsystem.parts.hasColumn
 import com.pantrixapp.raf.core.designsystem.parts.insideBars
 import com.pantrixapp.raf.core.designsystem.parts.laidOutAtHeight
 import com.pantrixapp.raf.core.designsystem.parts.narrowEnd
+import com.pantrixapp.raf.core.designsystem.parts.narrowFoot
 import com.pantrixapp.raf.core.designsystem.parts.quietButtonColors
 import com.pantrixapp.raf.core.designsystem.parts.roomBesideFold
 import com.pantrixapp.raf.core.designsystem.theme.RafIcons
@@ -252,11 +253,7 @@ private fun Page(
                 isNarrow -> PantrixTheme.spacing.xs
                 else -> vertical
             },
-            bottom = when {
-                hasColumn -> PantrixTheme.spacing.xs
-                isNarrow -> PantrixTheme.spacing.xl
-                else -> vertical
-            },
+            bottom = if (isNarrow) narrowFoot(PantrixTheme.spacing.xl) else vertical,
             reachesBottom = reachesBottom,
             reachesStart = reachesStart,
             reachesEnd = reachesEnd,

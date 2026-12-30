@@ -10,8 +10,11 @@ import kotlinx.serialization.SerializationException
 
 /** Why a request brought no answer that could be used. */
 sealed interface NetworkFailure {
-    /** The device has no connection. */
+    /** The device has no connection, and had none: nothing was sent. */
     data object Offline : NetworkFailure
+
+    /** The connection went while the request was on its way. The server may have had it. */
+    data object Dropped : NetworkFailure
 
     /** No answer came: in time, or at all. */
     data object Unreachable : NetworkFailure
@@ -44,19 +47,27 @@ class ShopServer(private val client: HttpClient, private val connection: Connect
      * an `Error` and no `Exception`.
      */
     @Suppress("TooGenericExceptionCaught")
-    suspend fun <Answer> ask(request: suspend HttpClient.() -> Answer): NetworkAnswer<Answer> = try {
-        NetworkAnswer.Success(client.request())
-    } catch (failure: Throwable) {
-        currentCoroutineContext().ensureActive()
-        NetworkAnswer.Failed(whyOf(failure))
+    suspend fun <Answer> ask(request: suspend HttpClient.() -> Answer): NetworkAnswer<Answer> {
+        // It is asked all the same: a server on this very computer needs no connection.
+        val wasUp = connection.isUp()
+        return try {
+            NetworkAnswer.Success(client.request())
+        } catch (failure: Throwable) {
+            currentCoroutineContext().ensureActive()
+            NetworkAnswer.Failed(whyOf(failure, wasUp))
+        }
     }
 
-    private fun whyOf(failure: Throwable): NetworkFailure = when (failure) {
+    private fun whyOf(failure: Throwable, wasUp: Boolean): NetworkFailure = when (failure) {
         is ResponseException -> NetworkFailure.Status(failure.response.status.value)
 
         is SerializationException, is ContentConvertException, is NoTransformationFoundException ->
             NetworkFailure.Unreadable
 
-        else -> if (connection.isUp()) NetworkFailure.Unreachable else NetworkFailure.Offline
+        else -> when {
+            connection.isUp() -> NetworkFailure.Unreachable
+            wasUp -> NetworkFailure.Dropped
+            else -> NetworkFailure.Offline
+        }
     }
 }

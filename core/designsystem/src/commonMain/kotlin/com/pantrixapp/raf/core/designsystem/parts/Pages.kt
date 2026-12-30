@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -118,6 +120,22 @@ val PantrixWindow.hasColumn: Boolean get() = verticalBar != null && isNarrow
 @Composable
 @ReadOnlyComposable
 fun narrowEnd(): Dp = if (PantrixTheme.window.hasColumn) PantrixTheme.spacing.sm else PantrixTheme.layout.margin
+
+/**
+ * The room under what stands last on a narrow page, over that of the bars. Beside the column of an iPhone Duo the two
+ * end at one height.
+ *
+ * @param otherwise The room where there is no such column, and over the keyboard.
+ */
+@Composable
+fun narrowFoot(otherwise: Dp): Dp {
+    val window = PantrixTheme.window
+    val column = window.verticalBar?.takeIf { window.hasColumn } ?: return otherwise
+    // Over the keyboard there is no column to end with.
+    if (WindowInsets.ime.getBottom(LocalDensity.current) > 0) return otherwise
+    val foot = window.size.height - with(LocalDensity.current) { column.barBounds.bottom.toDp() }
+    return (foot - LocalPantrixScaffoldPadding.current.calculateBottomPadding()).coerceAtLeast(0.dp)
+}
 
 /**
  * How far a page keeps from the fold of a phone held like a book, beside what Pantrix UI leaves free by itself: iOS

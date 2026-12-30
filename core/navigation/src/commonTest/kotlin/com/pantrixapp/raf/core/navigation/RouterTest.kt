@@ -54,6 +54,36 @@ class RouterTest {
     }
 
     @Test
+    fun `an order leads back to the shelf and not to the product that was looked at last`() {
+        router.open(lamp)
+        router.select(Place.Cart)
+        router.show(Place.Cart, Route.Ordered("RF-2612-01"))
+        router.leave(Place.Discover)
+        assertEquals(Route.Root(Place.Discover), router.page)
+        assertEquals(1, router[Place.Cart].size)
+    }
+
+    @Test
+    fun `an order takes the room of the checkout it came from also while another place is looked at`() {
+        router.select(Place.Cart)
+        router.open(Route.Checkout)
+        router.select(Place.Discover)
+        router.show(Place.Cart, Route.Ordered("RF-2612-01"))
+        assertEquals(Place.Discover, router.place)
+        assertEquals(listOf(Route.Root(Place.Cart), Route.Ordered("RF-2612-01")), router[Place.Cart])
+    }
+
+    @Test
+    fun `a page is closed with what is over it and nothing where it is not open`() {
+        router.open(lamp)
+        router.open(Route.Reviews(47))
+        router.close(Place.Discover, Route.Checkout)
+        assertEquals(3, router[Place.Discover].size)
+        router.close(Place.Discover, lamp)
+        assertEquals(Route.Root(Place.Discover), router.page)
+    }
+
+    @Test
     fun `a list belongs to the search whichever place it was opened over`() {
         router.open(Route.Catalog(null))
         assertEquals(Place.Discover, router.place)
@@ -62,7 +92,7 @@ class RouterTest {
 
     @Test
     fun `the pages that have buttons of their own take the bar's room`() {
-        assertTrue(listOf(lamp, Route.Reviews(47), Route.SignIn).all { it.hidesBottomBar })
+        assertTrue(listOf(lamp, Route.Reviews(47), Route.Checkout, Route.SignIn).all { it.hidesBottomBar })
         assertTrue(listOf(Route.Root(Place.Cart), Route.Catalog(null)).none { it.hidesBottomBar })
     }
 

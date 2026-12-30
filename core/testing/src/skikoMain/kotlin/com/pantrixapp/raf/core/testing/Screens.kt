@@ -66,6 +66,28 @@ class Drawn(
 )
 
 /**
+ * Draws screens one after another, and tries each: a test in a browser has one composition.
+ *
+ * @param test What is done with each, once what opens over it has come in.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun eachScreen(screens: List<Drawn>, test: SkikoComposeUiTest.(Drawn) -> Unit): TestResult =
+    runSkikoComposeUiTest(LargestSurface, Density(1f)) {
+        workOnThisThread()
+        var shown by mutableStateOf(0)
+        setContent { key(shown) { screens[shown].run { RafPreview(window, content = content) } } }
+        screens.forEachIndexed { place, screen ->
+            shown = place
+            waitUntilShown()
+            try {
+                test(screen)
+            } catch (found: AssertionError) {
+                throw AssertionError("${screen.name}, ${screen.window.label}: ${found.message}", found)
+            }
+        }
+    }
+
+/**
  * Draws screens one after another, light and dark, and has Pantrix UI's own diagnostics look at each: names, contrast,
  * touch targets, tags.
  */

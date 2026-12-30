@@ -74,7 +74,8 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 - The window chooses the layout, never the platform, in one `…Arrangement` for each screen, which a test reads. Inside a
   pane of Pantrix's, `PantrixTheme.window` is the pane.
 - A page reads the bars' room itself, with `insideBars`: a picture goes behind the status bar. A pane takes the room of the
-  sides it reaches and of no other: an iPhone Duo keeps a strip at one side.
+  sides it reaches and of no other: an iPhone Duo keeps a strip at one side. Beside its column a page ends where the column
+  does, with `narrowEnd` and `narrowFoot`.
 - Every page has an address, in `core/navigation/Addresses.kt`: the web opens it there, and Back and Forward go by it.
 - Words are Kotlin, each module's `…Words.kt`: an interface, and an object for English, Turkish and Arabic. They follow the
   theme's language and are there at the first moment in a browser, which Compose's `strings.xml` are not. A number in them
@@ -89,6 +90,8 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 - Tests of what is drawn stand in `skikoTest`, which the desktop, iOS and both browsers run, and the pictures in `jvmTest`.
   Android's own drawing is seen on an emulator.
 - A name in backticks has no comma in a test that iOS runs, and one in `skikoTest` is written_like_this.
+- A test of `skikoTest` gives back what `screenTest` gave it: a browser waits for that. One with a body in braces says
+  `: TestResult`, which the desktop would not miss.
 - Mocks are Mokkery's.
 
 ## Checks

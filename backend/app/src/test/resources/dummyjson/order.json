@@ -1,0 +1,30 @@
+{
+  "id": 209,
+  "products": [
+    {
+      "id": 47,
+      "title": "Table Lamp",
+      "price": 49.99,
+      "quantity": 2,
+      "total": 99.98,
+      "discountPercentage": 7.09,
+      "discountedPrice": 93,
+      "thumbnail": "https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/thumbnail.webp"
+    },
+    {
+      "id": 49,
+      "title": "Black Aluminium Cup",
+      "price": 5.99,
+      "quantity": 1,
+      "total": 5.99,
+      "discountPercentage": 15.65,
+      "discountedPrice": 5,
+      "thumbnail": "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/thumbnail.webp"
+    }
+  ],
+  "total": 105.97,
+  "discountedTotal": 98,
+  "userId": 1,
+  "totalProducts": 2,
+  "totalQuantity": 3
+}

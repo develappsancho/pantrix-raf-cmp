@@ -15,7 +15,8 @@ Nothing is sold, and no real card, name or address is asked for.
 | :--- | :--- |
 | Discover, a product, its photo, its reviews and measures, putting it in the cart | Written, on the four platforms |
 | The backend, with what these pages ask for | Written |
-| The cart and the checkout, search and the list, signing in and the account, the orders, the stockroom | Not yet |
+| The cart, the checkout with its addresses, test cards and the bank's answers, an order that was placed | Written, on the four platforms |
+| Search and the list, signing in and the account, the orders, the stockroom | Not yet. A guest pays without signing in until then |
 | Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
 
 A page that is not written yet says so, and leads back to the shop.
@@ -117,8 +118,15 @@ that.
   previews in `views/`, its parts in `views/components/`.
 - **The device's copy.** Where the server is away (no connection, no answer in time, too many requests, an outage) the
   last answer stands in for it, and the page says so. Where the server answers with a failure, the failure is shown.
+- **Paying is a rehearsal.** The bank is an address that answers with the status it names: `http/200` says yes, and
+  `http/402` no. The card's form takes the numbers payment providers publish for tests and no other, and what is kept of a
+  card is its last four digits and its month. `4000 0000 0000 9995` is the one that is turned down. A payment is sent once:
+  one that brought no answer is told apart from one that never left the device.
+- **What stays on the device.** The cart, the addresses that were written, the cards the shop knows and the orders. The
+  server is told what is in the cart and in an order, and never where it goes.
 - **The window, not the device.** A page is laid out by the window it is in: a phone upright and on its side, a folding
-  phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's.
+  phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's. Where there is room the
+  checkout stands beside the cart, with what was written in it.
 - **Pointer and keyboard.** What is pressed says so under a pointer, and is reached by Tab.
 - **On the web every page has an address,** `#product?id=47`: it opens there, keeps its place as it is loaded again, and
   the browser's Back and Forward go through the pages. What stands there before the app has loaded is plain HTML, and a
@@ -135,6 +143,8 @@ that.
 | `GET /products/category/{category}` | The shop's products of one: `kitchen-accessories` or `home-decoration`. With `limit`, `skip`, `sortBy`, `order` and `select` |
 | `GET /products/{id}` | One product |
 | `PUT /carts/{id}` | The cart as it would be. Nothing is kept, as at DummyJSON |
+| `POST /carts/add` | An order. It is worked out and answered, and not kept |
+| `POST /http/{status}` | The status that is named: the shop's bank. What is sent along is not read, and stands in no log |
 | `GET /test` | That it is there |
 
 It has the shop's 35 products and no other, and names them in the language of `Accept-Language`. `RAF_PORT` and

@@ -15,7 +15,8 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | :--- | :--- |
 | Keşfet, ürün, fotoğrafı, yorumları ve ölçüleri, sepete koyma | Dört platformda yazıldı |
 | Bu sayfaların sorduklarıyla sunucu | Yazıldı |
-| Sepet ve ödeme, arama ve liste, giriş ve hesap, siparişler, depo | Henüz değil |
+| Sepet; adresleri, test kartları ve bankanın yanıtlarıyla ödeme; verilmiş sipariş | Dört platformda yazıldı |
+| Arama ve liste, giriş ve hesap, siparişler, depo | Henüz değil. O zamana kadar misafir giriş yapmadan öder |
 | Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
 
 Henüz yazılmamış bir sayfa bunu söyler ve mağazaya geri götürür.
@@ -115,8 +116,15 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
   `views/components/`'ta parçaları.
 - **Cihazdaki kopya.** Sunucuya ulaşılamadığında (bağlantı yok, zamanında yanıt yok, çok fazla istek, kesinti) yerine son
   yanıt geçer ve sayfa bunu söyler. Sunucu bir hatayla yanıt verirse hata gösterilir.
+- **Ödeme bir provadır.** Banka, adını taşıdığı durumla yanıt veren bir adrestir: `http/200` evet, `http/402` hayır der.
+  Kart formu, ödeme kuruluşlarının test için yayımladığı numaralardan başkasını almaz; karttan geriye son dört rakamı ve
+  ayı saklanır. Reddedilen kart `4000 0000 0000 9995`. Ödeme bir kez gönderilir; yanıtı gelmeyen ödeme, cihazdan hiç
+  çıkmayandan ayrılır.
+- **Cihazda kalanlar.** Sepet, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya sepette ve siparişte ne
+  olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
-  masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi.
+  masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi. Yer varsa ödeme, içinde yazılanla birlikte sepetin
+  yanında durur.
 - **Fare ve klavye.** Basılabilen şey imleç üstündeyken belli olur ve ona Tab ile ulaşılır.
 - **Web'de her sayfanın bir adresi var:** `#product?id=47`. Sayfa orada açılır, yenilenince yerini korur; tarayıcının Geri
   ve İleri'si sayfalar arasında gezer. Uygulama yüklenene kadar görünen düz HTML'dir; Raf'ı açamayan tarayıcıya da bu
@@ -133,6 +141,8 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | `GET /products/category/{category}` | Mağazanın o raftaki ürünleri: `kitchen-accessories` ya da `home-decoration`. `limit`, `skip`, `sortBy`, `order` ve `select` ile |
 | `GET /products/{id}` | Bir ürün |
 | `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
+| `POST /carts/add` | Bir sipariş. Hesaplanıp yanıtlanır, saklanmaz |
+| `POST /http/{status}` | Adında yazan durumu: mağazanın bankası. Gönderilen okunmaz ve hiçbir günlüğe girmez |
 | `GET /test` | Ayakta olduğunu |
 
 Mağazanın 35 ürününü bilir, başkasını bilmez; adlarını `Accept-Language`'daki dilde söyler. Nerede dinleyeceğini `RAF_PORT`

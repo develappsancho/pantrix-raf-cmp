@@ -50,6 +50,15 @@ class SharedFilesTest {
     }
 
     @Test
+    fun `the sample addresses are written in each language and the sample card is good`() = runTest {
+        val samples = ShopSamples.of(Res.readBytes("files/shared/shop.json").decodeToString())
+        val written = AppLanguage.entries.map { samples.addresses(it) }
+        written.forEach { addresses -> assertEquals(listOf("home", "work"), addresses.map { it.id }) }
+        assertEquals(6, written.flatten().map { it.line }.toSet().size)
+        assertEquals(listOf("1200"), samples.cards().map { it.lastFour })
+    }
+
+    @Test
     fun `DummyJSON's own answers are read`() = runTest {
         val lamp = assertNotNull(dummyJson<ProductAnswer>("product-47").toProduct(texts(), AppLanguage.English))
         assertEquals("Table lamp", lamp.name)

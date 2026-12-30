@@ -1,5 +1,6 @@
 package com.pantrixapp.raf.domain
 
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 // What the previews and the tests show. No page of the app names it, so it is in no app that is handed out.
@@ -68,11 +69,47 @@ val sampleShelf: List<Product> = listOf(
     sampleKitchen(77, "Peeler", cents = 599, stock = 35, aspect = 0.617f)
 )
 
+/** What stands in [sampleCart], as the shop has it. */
+val sampleBought: List<Product> = listOf(
+    sampleProduct(47),
+    sampleKitchen(49, "Black mug", cents = 599, stock = 75, aspect = 1.13f, tone = BayTone.Coral),
+    sampleKitchen(53, "Chopping board", cents = 1299, stock = 14, aspect = 1.648f, tone = BayTone.Sky)
+)
+
+/** A lamp, two mugs and a board. */
+val sampleCart: Cart = Cart(
+    listOf(
+        Cart.Line(ProductId(47), Money(4999), quantity = 1),
+        Cart.Line(ProductId(49), Money(599), quantity = 2),
+        Cart.Line(ProductId(53), Money(1299), quantity = 1)
+    )
+)
+
+val sampleHome: Address = Address("home", Address.Kind.Home, "Sample home", "12 Plane Street, flat 4")
+val sampleWork: Address = Address("work", Address.Kind.Work, "Sample work", "40 Mill Road, 3rd floor")
+
+val sampleCard: SavedCard = SavedCard("1200", "1200", CardExpiry(month = 8, year = 2029), BayTone.Butter)
+val sampleDeclinedCard: SavedCard =
+    SavedCard("0002", "0002", CardExpiry(month = 12, year = 2030), BayTone.Lilac, wasDeclined = true)
+
+/** The sample cart, bought on the 26th of December 2026, a Saturday. */
+val sampleOrder: Order = Order(
+    id = "RF-2612-01",
+    placedAt = Instant.parse("2026-12-26T08:00:00Z"),
+    arrivesOn = LocalDate(2026, 12, 30),
+    lines = sampleCart.lines,
+    bill = Bill(sampleCart),
+    address = sampleHome,
+    payment = Order.Payment.Card(lastFour = "0002")
+)
+
 private fun sampleKitchen(
     id: Int,
     name: String,
     shortName: String = name,
     cents: Int,
     stock: Int,
-    aspect: Float
-): Product = sampleProduct(id, name, shortName, ProductCategory.Kitchen, cents, stock = stock, aspect = aspect)
+    aspect: Float,
+    tone: BayTone = BayTone.Butter
+): Product =
+    sampleProduct(id, name, shortName, ProductCategory.Kitchen, cents, stock = stock, aspect = aspect, tone = tone)

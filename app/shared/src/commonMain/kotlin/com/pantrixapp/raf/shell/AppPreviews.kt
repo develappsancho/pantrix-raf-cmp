@@ -18,6 +18,8 @@ import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.domain.sampleCart
+import com.pantrixapp.raf.domain.sampleOrder
 
 // The whole app in each of the boards' windows, with its bars, over a shop in memory: these are the app itself, and can
 // be pressed in the interactive mode. The states of a screen are in its own previews.
@@ -49,8 +51,33 @@ private fun Reviews(@PreviewParameter(BoardWindows::class) window: BoardWindow) 
 
 @WindowPreviews
 @Composable
+private fun TheCart(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(Router(Place.Cart), boughtShop()) }
+
+@WindowPreviews
+@Composable
+private fun TheCheckout(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(cartRouter(Route.Checkout), boughtShop()) }
+
+@WindowPreviews
+@Composable
+private fun AnOrder(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(cartRouter(Route.Ordered(sampleOrder.id)), SampleShop(Cart())) }
+
+@WindowPreviews
+@Composable
+private fun TheCartInTheDark(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window, dark = true) { SampleApp(Router(Place.Cart), boughtShop()) }
+
+@WindowPreviews
+@Composable
+private fun TheCheckoutInTheDark(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window, dark = true) { SampleApp(cartRouter(Route.Checkout), boughtShop()) }
+
+@WindowPreviews
+@Composable
 private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
-    RafPreview(window) { SampleApp(Router(Place.Cart)) }
+    RafPreview(window) { SampleApp(Router(Place.Search)) }
 
 @PhonePreviews
 @Composable
@@ -69,7 +96,7 @@ private fun ArabicOnTheDesktop() =
 @Composable
 internal fun SampleApp(router: Router, shop: SampleShop = remember { SampleShop() }) {
     val cart by shop.watchCart().collectAsState(Cart())
-    AppPages(router, cart.count, SampleModels(shop))
+    AppPages(router, cart.count, viewModel(key = "checkout") { shop.checkout().shown() }, SampleModels(shop))
 }
 
 private class SampleModels(private val shop: SampleShop) : PageModels {
@@ -81,7 +108,19 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
 
     @Composable
     override fun reviews(id: ProductId) = viewModel { shop.reviews(id.number).shown() }
+
+    @Composable
+    override fun cart() = viewModel { shop.cart().shown() }
+
+    @Composable
+    override fun ordered(number: String) = viewModel { shop.ordered(number).shown() }
 }
+
+/** A shop with what the boards have in the cart. */
+@Composable
+private fun boughtShop() = remember { SampleShop(sampleCart) }
+
+internal fun cartRouter(vararg routes: Route) = Router(Place.Cart, mapOf(Place.Cart to routes.toList()))
 
 internal fun sampleRouter(vararg routes: Route) = Router(pages = mapOf(Place.Discover to routes.toList()))
 

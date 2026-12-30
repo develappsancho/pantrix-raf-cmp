@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.core.navigation)
             implementation(projects.core.network)
             implementation(projects.core.storage)
+            implementation(projects.feature.cart)
+            implementation(projects.feature.checkout)
             implementation(projects.feature.discover)
             implementation(projects.feature.product)
 

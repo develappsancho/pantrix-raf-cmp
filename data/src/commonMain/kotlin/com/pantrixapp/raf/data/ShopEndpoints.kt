@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -33,6 +34,22 @@ internal suspend fun HttpClient.tellCart(cart: CartRequest) {
     put("carts/1") {
         contentType(ContentType.Application.Json)
         setBody(cart)
+    }
+}
+
+/** The bank of a sample shop. The address answers with the status it names: 200 is a yes, and 402 a no. */
+internal suspend fun HttpClient.pay(status: Int, payment: PaymentRequest) {
+    post("http/$status") {
+        contentType(ContentType.Application.Json)
+        setBody(payment)
+    }
+}
+
+/** The server is told of an order, and keeps none. */
+internal suspend fun HttpClient.tellOrder(order: OrderRequest) {
+    post("carts/add") {
+        contentType(ContentType.Application.Json)
+        setBody(order)
     }
 }
 
@@ -68,6 +85,27 @@ internal data class CartRequest(val merge: Boolean, val products: List<CartLineR
 
 @Serializable
 internal data class CartLineRequest(val id: Int, val quantity: Int)
+
+/** @property userId The customer. The server wants one, and a guest buys as its first. */
+@Serializable
+internal data class OrderRequest(val userId: Int, val products: List<CartLineRequest>)
+
+/**
+ * What the bank is asked for.
+ *
+ * @property card The card that was written: one of the test cards. None for one the bank knows.
+ * @property savedCard The one it knows.
+ */
+@Serializable
+internal data class PaymentRequest(
+    @Serializable(with = CentsSerializer::class) val amount: Int,
+    val currency: String,
+    val card: CardRequest? = null,
+    val savedCard: String? = null
+)
+
+@Serializable
+internal data class CardRequest(val number: String, val expiry: String, val cvv: String)
 
 /** A price as the server writes it, `49.99`, read to the cent. */
 internal object CentsSerializer : KSerializer<Int> {

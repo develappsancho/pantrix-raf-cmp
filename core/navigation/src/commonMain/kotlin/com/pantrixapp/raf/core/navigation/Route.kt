@@ -27,6 +27,12 @@ sealed interface Route : NavKey {
     /** Whether the bar along the bottom of a phone gives its room to the page, which has buttons of its own there. */
     val hidesBottomBar: Boolean get() = false
 
+    /**
+     * Whether it does so on a table too, where the bar lies at the very bottom of the lower half and other pages keep
+     * it.
+     */
+    val hidesBarOnTable: Boolean get() = false
+
     /** The first page of a place. */
     @Serializable
     data class Root(val place: Place) : Route
@@ -50,6 +56,23 @@ sealed interface Route : NavKey {
     data class Reviews(val number: Int) : Route {
         val id: ProductId get() = ProductId(number)
         override val hidesBottomBar: Boolean get() = true
+    }
+
+    @Serializable
+    data object Checkout : Route {
+        override val hidesBottomBar: Boolean get() = true
+        override val hidesBarOnTable: Boolean get() = true
+    }
+
+    /**
+     * An order that has just been placed.
+     *
+     * @property number The order's number: `RF-2612-01`.
+     */
+    @Serializable
+    data class Ordered(val number: String) : Route {
+        override val hidesBottomBar: Boolean get() = true
+        override val hidesBarOnTable: Boolean get() = true
     }
 
     @Serializable

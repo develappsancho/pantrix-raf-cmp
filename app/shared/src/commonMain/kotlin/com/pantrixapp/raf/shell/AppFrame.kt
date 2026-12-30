@@ -40,11 +40,11 @@ internal fun AppFrame(
         navigation = { placement, insets ->
             HeavyCounts {
                 when (placement) {
-                    // On a table the bar lies at the very bottom, under every page.
-                    ScaffoldNavigationPlacement.Bottom ->
-                        if (!router.page.hidesBottomBar || PantrixTheme.window.posture.isTabletop) {
-                            AppBar(router, cartCount, insets)
-                        }
+                    ScaffoldNavigationPlacement.Bottom -> {
+                        val isOnTable = PantrixTheme.window.posture.isTabletop
+                        val isHidden = router.page.run { if (isOnTable) hidesBarOnTable else hidesBottomBar }
+                        if (!isHidden) AppBar(router, cartCount, insets)
+                    }
 
                     ScaffoldNavigationPlacement.Start -> AppSide(router, cartCount, insets)
 

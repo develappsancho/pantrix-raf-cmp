@@ -11,6 +11,9 @@ interface ProductRepository {
 
     /** A product as it was last given since the app was opened, or null where it was not yet. */
     fun known(id: ProductId): Product?
+
+    /** A product as a shelf last had it since the app was opened: without what its own page says of it. */
+    fun listed(id: ProductId): Product?
 }
 
 /** The cart of whoever is in the shop. The server is told of it and is not asked. */
@@ -25,6 +28,34 @@ interface CartRepository {
      * @return The cart since, and what [change] said.
      */
     suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer>
+}
+
+/** Where orders go. The addresses never leave the device. */
+interface AddressRepository {
+    /** The addresses as they are, and again each time they or the chosen one change. */
+    val books: Flow<AddressBook>
+
+    suspend fun choose(id: String)
+
+    /** Keeps a new address and chooses it. */
+    suspend fun add(draft: AddressDraft)
+}
+
+/** The cards the shop knows, and the bank behind them. */
+interface PaymentRepository {
+    suspend fun savedCards(): List<SavedCard>
+
+    /** Asks the bank for an amount. Of a card that was written, only a test card may get here. */
+    suspend fun pay(amount: Money, method: PaymentMethod): Outcome<Unit, PaymentFailure>
+}
+
+/** What was bought on this device. */
+interface OrderRepository {
+    /** Keeps an order, tells the server of it, and gives it its number. */
+    suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order
+
+    /** An order by its number, or null where there is none. */
+    suspend fun order(id: String): Order?
 }
 
 /** Who is in the shop. */

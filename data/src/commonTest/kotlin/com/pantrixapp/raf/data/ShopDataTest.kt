@@ -3,7 +3,6 @@ package com.pantrixapp.raf.data
 import app.cash.turbine.test
 import com.pantrixapp.raf.core.network.HttpClients
 import com.pantrixapp.raf.core.network.ShopServer
-import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.BayTone
 import com.pantrixapp.raf.domain.Fetched
@@ -34,8 +33,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -63,17 +60,6 @@ private const val TEXTS = """
 private const val HOME_PATH = "/products/category/home-decoration"
 private const val LAMP_PATH = "/products/47"
 
-private class MemoryStore : DocumentStore {
-    val kept = mutableMapOf<String, String>()
-
-    override suspend fun <Value : Any> read(name: String, serializer: KSerializer<Value>): Value? =
-        kept[name]?.let { Json.decodeFromString(serializer, it) }
-
-    override suspend fun <Value : Any> write(name: String, value: Value, serializer: KSerializer<Value>) {
-        kept[name] = Json.encodeToString(serializer, value)
-    }
-}
-
 /** The shop over a server in memory. */
 class ShopDataTest {
     private val copies = MemoryStore()
@@ -96,7 +82,7 @@ class ShopDataTest {
         store = own,
         language = language,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-        shared = { TEXTS }
+        shared = { name -> if (name == "products.json") TEXTS else SAMPLES }
     )
 
     private fun answer(path: String, body: String = "{}", code: Int = 200) {

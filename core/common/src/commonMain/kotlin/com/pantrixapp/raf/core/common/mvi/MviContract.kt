@@ -11,3 +11,6 @@ interface MviEffect
 
 /** The effects of a view model that sends none: there is no value of it. */
 sealed interface NoEffect : MviEffect
+
+/** The actions of a view model that is told of none: there is no value of it. */
+sealed interface NoAction : MviAction

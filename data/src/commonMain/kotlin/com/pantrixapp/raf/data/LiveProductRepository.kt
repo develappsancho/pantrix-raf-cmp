@@ -36,9 +36,14 @@ internal class LiveProductRepository(
     /** Each product as it was last given, with the language it is written in. */
     private val given = MutableStateFlow(emptyMap<ProductId, Pair<AppLanguage, Product>>())
 
+    /** The same of each product a shelf had. It says less of it than the product's own page. */
+    private val onShelves = MutableStateFlow(emptyMap<ProductId, Pair<AppLanguage, Product>>())
+
     override suspend fun products(category: ProductCategory): Outcome<Fetched<List<Product>>, ShopFailure> =
         fetch("products-${category.key}", { products(category.key) }) { page: ProductPageAnswer, language ->
-            page.products.mapNotNull { it.toProduct(texts.get(), language) }
+            page.products.mapNotNull { it.toProduct(texts.get(), language) }.also { products ->
+                onShelves.update { known -> known + products.associate { it.id to (language to it) } }
+            }
         }
 
     override suspend fun product(id: ProductId): Outcome<Fetched<Product>, ShopFailure> {
@@ -51,8 +56,13 @@ internal class LiveProductRepository(
         }
     }
 
-    override fun known(id: ProductId): Product? =
-        given.value[id]?.takeIf { (written, _) -> written == language() }?.second
+    override fun known(id: ProductId): Product? = given.value.spoken(id)
+
+    override fun listed(id: ProductId): Product? = onShelves.value.spoken(id)
+
+    /** A product that is written in the language the app speaks now. */
+    private fun Map<ProductId, Pair<AppLanguage, Product>>.spoken(id: ProductId): Product? =
+        this[id]?.takeIf { (written, _) -> written == language() }?.second
 
     /** Asks the server and keeps its answer, or gives the answer kept last where the server is away. */
     private suspend inline fun <reified Answer : Any, Value : Any> fetch(

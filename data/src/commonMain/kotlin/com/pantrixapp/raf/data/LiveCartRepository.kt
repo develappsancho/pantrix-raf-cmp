@@ -10,16 +10,8 @@ import com.pantrixapp.raf.domain.CartRepository
 import com.pantrixapp.raf.domain.Money
 import com.pantrixapp.raf.domain.ProductId
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 /**
@@ -31,32 +23,20 @@ internal class LiveCartRepository(
     private val store: DocumentStore,
     private val scope: CoroutineScope
 ) : CartRepository {
-    /** The cart, or null until it was read. */
-    private val cart = MutableStateFlow<Cart?>(null)
-    private val lock = Mutex()
+    private val kept = Kept({ store.read<KeptCart>(NAME)?.toCart() ?: Cart() }, { store.write(NAME, it.toKept()) })
 
-    override val carts: Flow<Cart> = flow {
-        lock.withLock { current() }
-        emitAll(cart.filterNotNull())
-    }
+    override val carts: Flow<Cart> = kept.values
 
     override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
-        // A page that is closed does not stop a change halfway.
-        withContext(NonCancellable) {
-            lock.withLock {
-                val before = current()
-                change(before).also { (after, _) ->
-                    if (after != before) {
-                        cart.value = after
-                        store.write(NAME, after.toKept())
-                        scope.launch { server.ask { tellCart(after.toRequest()) } }
-                    }
-                }
-            }
+        kept.change { before ->
+            val changed = change(before)
+            if (changed.cart != before) tell(changed.cart)
+            changed.cart to changed
         }
 
-    private suspend fun current(): Cart =
-        cart.value ?: (store.read<KeptCart>(NAME)?.toCart() ?: Cart()).also { cart.value = it }
+    private fun tell(cart: Cart) {
+        scope.launch { server.ask { tellCart(CartRequest(merge = false, products = cart.toLineRequests())) } }
+    }
 
     private companion object {
         const val NAME = "cart"
@@ -70,9 +50,12 @@ internal data class KeptCart(val lines: List<KeptLine>)
 @Serializable
 internal data class KeptLine(val id: Int, val cents: Int, val quantity: Int)
 
-private fun KeptCart.toCart() = Cart(lines.map { Cart.Line(ProductId(it.id), Money(it.cents), it.quantity) })
+internal fun KeptLine.toLine() = Cart.Line(ProductId(id), Money(cents), quantity)
 
-private fun Cart.toKept() = KeptCart(lines.map { KeptLine(it.id.number, it.price.cents, it.quantity) })
+internal fun Cart.Line.toKept() = KeptLine(id.number, price.cents, quantity)
 
-private fun Cart.toRequest() =
-    CartRequest(merge = false, products = lines.map { CartLineRequest(it.id.number, it.quantity) })
+internal fun Cart.toLineRequests() = lines.map { CartLineRequest(it.id.number, it.quantity) }
+
+private fun KeptCart.toCart() = Cart(lines.map { it.toLine() })
+
+private fun Cart.toKept() = KeptCart(lines.map { it.toKept() })

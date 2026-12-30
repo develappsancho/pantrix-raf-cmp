@@ -59,6 +59,12 @@ class ShopServerTest {
         assertEquals(NetworkAnswer.Failed(NetworkFailure.Unreachable), broken.ask())
         isConnected = false
         assertEquals(NetworkAnswer.Failed(NetworkFailure.Offline), broken.ask())
+        isConnected = true
+        val dropped = server {
+            isConnected = false
+            throw IOException("The connection was lost")
+        }
+        assertEquals(NetworkAnswer.Failed(NetworkFailure.Dropped), dropped.ask())
     }
 
     @Test

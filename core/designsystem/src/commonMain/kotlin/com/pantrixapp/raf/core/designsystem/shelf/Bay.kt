@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixapp.raf.core.designsystem.parts.text
@@ -63,19 +64,52 @@ fun Bay(
     ) {
         Box(Modifier.fillMaxSize()) {
             StandingProduct(product.photo, size, under = ShelfMeasures.Label, Modifier.fillMaxSize())
-            // The card says the two already. iOS would say them after its name once more: Pantrix UI finding 11.
-            val words = Modifier.clearAndSetSemantics {}
-            Column(words.padding(horizontal = PantrixTheme.spacing.md).padding(top = ShelfMeasures.Board)) {
-                PantrixText(
-                    if (isNarrow) product.shortName else product.name,
-                    style = type.strongFootnote,
-                    maxLines = 1
-                )
-                PantrixText(price, style = type.footnote, maxLines = 1)
+            BayLabel(if (isNarrow) product.shortName else product.name, price)
+        }
+    }
+}
+
+/**
+ * A product's name and price at the top of its bay.
+ *
+ * What it stands in says the two already. iOS would say them after its name once more: Pantrix UI finding 11.
+ */
+@Composable
+private fun BayLabel(name: String, price: String) {
+    val words = Modifier.clearAndSetSemantics {}
+    Column(words.padding(horizontal = PantrixTheme.spacing.md).padding(top = ShelfMeasures.Board)) {
+        PantrixText(name, style = type.strongFootnote, color = PantrixTheme.raf.onBay, maxLines = 1)
+        PantrixText(price, style = type.footnote, color = PantrixTheme.raf.onBay, maxLines = 1)
+    }
+}
+
+/**
+ * What has been bought, or is about to be, on a small shelf of its own.
+ *
+ * @param products What stands on it. Of more than three the first are shown.
+ * @param isNamed Whether each has its name and its price over it.
+ */
+@Composable
+fun BoughtShelf(products: List<Product>, modifier: Modifier = Modifier, isNamed: Boolean = false) {
+    val shown = products.take(BOUGHT)
+    val names = shown.joinToString { it.name }
+    Shelf(
+        columns = maxOf(1, shown.size),
+        rowWeights = listOf(1f),
+        modifier = modifier.clearAndSetSemantics { contentDescription = names }
+    ) {
+        shown.forEachIndexed { place, product ->
+            val ground = Modifier.background(PantrixTheme.raf[product.tone], PantrixTheme.shapes.md)
+            Box(Modifier.shelfSpot(ShelfSpot(place, 0)).then(ground)) {
+                val under = if (isNamed) ShelfMeasures.Label else PantrixTheme.spacing.md
+                StandingProduct(product.photo, StandingSize.Height(0.88f), under, Modifier.fillMaxSize())
+                if (isNamed) BayLabel(product.shortName, product.price.text())
             }
         }
     }
 }
+
+private const val BOUGHT = 3
 
 /**
  * A bay with nothing in it: what loads, and what is missing.
