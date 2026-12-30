@@ -4,11 +4,11 @@ A closed item is ticked and dated here, and never deleted.
 
 ## For the owner to say
 
-- [ ] **How Raf's three projects are kept the same.** Proposed: this project is the home of `products.json` and
-  `shop.json`, and a change to them begins here. `scripts/compare-siblings.py` reads the three beside each other, the two
-  files byte for byte and every word and tag this project has, and `scripts/check.sh` runs it. It writes nothing. Left to
-  say: whether Raf iOS and Raf Android are to have the same step in their own checks, and whether what differs is copied
-  by hand, as now, or by a script of this project.
+- [x] **How Raf's three projects are kept the same.** This project is the home of `products.json` and `shop.json`, and a
+  change to them begins here. `scripts/compare-siblings.py` reads the three beside each other: the two files byte for byte,
+  and every word and tag this project has. It writes nothing, and the check of each of the three runs it. Closed 2026-12-30
+  with the owner's yes.
+- [ ] What differs between the three is copied by hand. A script of this project could do it for the two files.
 - [ ] The keyboard's mark round a bay is the shop's yellow. The boards have it in the shop's green everywhere (MasaOdak),
   and draw no bay with it: green on the shelf's dark wood cannot be seen.
 - [ ] The app is called "Raf CMP" on a phone's home screen, where Raf iOS or Raf Android may stand beside it.

@@ -16,6 +16,15 @@ step() {
     fi
 }
 
+# Raf iOS or Raf Android, where it stands beside this folder.
+same_as() {
+    if [[ -d $2 ]]; then
+        step "the same as $1" python3 scripts/compare-siblings.py $3
+    else
+        print "skipped the same as $1: it is not at $2"
+    fi
+}
+
 # The backend shares no module with the app, and has a copy of its own of the products' words.
 same_products() {
     cmp data/src/commonMain/composeResources/files/shared/products.json \
@@ -30,7 +39,8 @@ ios_app() {
 
 step "words" python3 scripts/check-words.py
 step "the backend's copy of products.json" same_products
-step "the same as Raf iOS and Raf Android" python3 scripts/compare-siblings.py
+same_as "Raf iOS" ${RAF_IOS:-../pantrix-raf-ios} ios
+same_as "Raf Android" ${RAF_ANDROID:-../pantrix-raf-android} android
 step "format and detekt" ./gradlew -q --continue lintKotlin detekt
 
 if [[ ${1:-} != --read-only ]]; then

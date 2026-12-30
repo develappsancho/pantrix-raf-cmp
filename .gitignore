@@ -12,6 +12,9 @@ DerivedData/
 # Each developer's own machine: where the Android SDK is, and later the keys that must not be here.
 local.properties
 
+# What Python keeps of the scripts.
+__pycache__/
+
 # The IDEs' state.
 .idea/
 *.iml
