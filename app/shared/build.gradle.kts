@@ -1,0 +1,37 @@
+plugins {
+    alias(libs.plugins.raf.app.shared)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.domain)
+            implementation(projects.data)
+            implementation(projects.core.analytics)
+            implementation(projects.core.common)
+            implementation(projects.core.designsystem)
+            implementation(projects.core.navigation)
+            implementation(projects.core.network)
+            implementation(projects.core.storage)
+            implementation(projects.feature.discover)
+            implementation(projects.feature.product)
+
+            api(libs.koin.core)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.ui)
+            implementation(libs.androidx.navigationevent.compose)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
+            implementation(libs.koin.compose.viewmodel)
+        }
+        webMain.dependencies {
+            implementation(libs.navigation3.browser)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+            implementation(libs.koin.test)
+        }
+    }
+}

@@ -1,0 +1,139 @@
+package com.pantrixapp.raf.backend
+
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.core.io.ClassPathResource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpMethod
+import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.options
+import org.springframework.test.web.servlet.put
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ObjectNode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The server beside DummyJSON's own answers of 2026-12-30, in `dummyjson/`: what the app reads from the one it reads
+ * from the other.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+class RafBackendTest
+    @Autowired
+    constructor(private val mvc: MockMvc, private val mapper: JsonMapper) {
+        private fun ask(path: String, language: String? = null, status: Int = 200): JsonNode {
+            val answer = mvc.get(path) { if (language != null) header(HttpHeaders.ACCEPT_LANGUAGE, language) }
+                .andExpect { status { isEqualTo(status) } }
+                .andReturn()
+            return mapper.readTree(answer.response.contentAsByteArray)
+        }
+
+        private fun tellCart(id: Int, body: String, status: Int = 200): JsonNode {
+            val answer = mvc.put("/carts/$id") {
+                contentType = MediaType.APPLICATION_JSON
+                content = body
+            }.andExpect { status { isEqualTo(status) } }.andReturn()
+            return mapper.readTree(answer.response.contentAsByteArray)
+        }
+
+        private fun dummyJson(name: String): JsonNode =
+            mapper.readTree(ClassPathResource("dummyjson/$name.json").inputStream)
+
+        private fun ids(page: JsonNode): List<Int> = page["products"].values().map { it["id"].asInt() }
+
+        @Test
+        fun `a product is DummyJSON's own, but for what the shop calls it`() {
+            val ours = ask("/products/47").without("title", "description")
+            assertEquals(dummyJson("product-47").without("title", "description"), ours)
+        }
+
+        @Test
+        fun `a shelf has the fields that are asked for, and the product's number`() {
+            val ours = ask("/products/category/home-decoration?limit=0&select=category,price,rating,stock,images")
+            assertEquals(dummyJson("category-page"), ours)
+        }
+
+        @Test
+        fun `a cart is answered as DummyJSON answers it, and is not kept`() {
+            val asked = """{"merge":false,"products":[{"id":47,"quantity":2},{"id":71,"quantity":1}]}"""
+            val titles = { cart: JsonNode -> cart.apply { this["products"].forEach { it.without("title") } } }
+            assertEquals(titles(dummyJson("cart")), titles(tellCart(1, asked)))
+            assertEquals(0, tellCart(1, "{}")["totalQuantity"].asInt())
+        }
+
+        @Test
+        fun `the shop's 35 products are on its two shelves, and no other shelf has any`() {
+            assertEquals(30, ask("/products/category/kitchen-accessories")["products"].size())
+            assertEquals(5, ask("/products/category/home-decoration?limit=0")["total"].asInt())
+            assertEquals(emptyList<Int>(), ids(ask("/products/category/smartphones")))
+        }
+
+        @Test
+        fun `a product is named in the language that is asked for, and in English where the shop does not speak it`() {
+            fun name(language: String?) = ask("/products/47?select=title", language)["title"].asString()
+            assertEquals("Table lamp", name(null))
+            assertEquals("Abajur", name("tr-TR,tr;q=0.9,en;q=0.8"))
+            assertEquals("أباجورة", name("ar"))
+            assertEquals("Table lamp", name("de"))
+            assertEquals("Abajur", name("de,tr;q=0.5"))
+            assertEquals("Table lamp", name("not a language;;"))
+        }
+
+        @Test
+        fun `a list is ordered and parted as it is asked`() {
+            fun home(rest: String) = ids(ask("/products/category/home-decoration?$rest", "tr"))
+            assertEquals(listOf(46, 44, 45, 47, 43), home("sortBy=price"))
+            assertEquals(listOf(47, 45), home("sortBy=price&order=desc&skip=1&limit=2"))
+            assertEquals(listOf(43, 44, 45, 46, 47), home("sortBy=nothing&order=desc"))
+            assertEquals(emptyList<Int>(), home("skip=99"))
+            val last = ask("/products/category/home-decoration?skip=4&limit=2")
+            assertEquals(listOf(5, 4, 1), listOf("total", "skip", "limit").map { last[it].asInt() })
+        }
+
+        @Test
+        fun `what cannot be had is said in DummyJSON's words`() {
+            assertEquals(dummyJson("not-found"), ask("/products/9999", status = 404))
+            assertEquals("Product with id 'abc' not found", ask("/products/abc", status = 404)["message"].asString())
+            assertEquals("Cart with id '999' not found", tellCart(999, "{}", status = 404)["message"].asString())
+            val shelf = "/products/category/home-decoration"
+            assertEquals(
+                "Invalid 'limit' - should be a positive number",
+                ask("$shelf?limit=x", status = 400)["message"].asString()
+            )
+            assertEquals(
+                "Invalid 'order' - should be either 'asc' or 'desc'",
+                ask("$shelf?sortBy=price&order=up", status = 400)["message"].asString()
+            )
+            tellCart(1, """{"merge":fal""", status = 400)
+            ask("/nothing/here", status = 404)
+        }
+
+        @Test
+        fun `the web app is let in, and another site is not`() {
+            fun origin(asking: String) =
+                mvc.get("/products/47") { header(HttpHeaders.ORIGIN, asking) }.andReturn().response
+            assertEquals(
+                "http://localhost:8191",
+                origin("http://localhost:8191").getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)
+            )
+            assertEquals(403, origin("https://example.test").status)
+            mvc.options("/carts/1") {
+                header(HttpHeaders.ORIGIN, "http://localhost:8192")
+                header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.PUT.name())
+                header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type")
+            }.andExpect { status { isOk() } }
+        }
+
+        @Test
+        fun `it says that it is there`() {
+            assertEquals("ok", ask("/test")["status"].asString())
+        }
+
+        private fun JsonNode.without(vararg fields: String): JsonNode =
+            apply { (this as ObjectNode).remove(fields.toList()) }
+    }

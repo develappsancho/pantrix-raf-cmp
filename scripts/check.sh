@@ -1,0 +1,45 @@
+#!/bin/zsh
+# Everything a change has to pass. With --read-only, what needs no build of the app: the words, the files Raf's three
+# projects share, the format and detekt.
+set -u
+cd "${0:h}/.."
+failed=0
+
+step() {
+    local name=$1 start=$SECONDS; shift
+    if output=$("$@" 2>&1); then
+        print "ok      $name ($((SECONDS - start)) s)"
+    else
+        print "FAILED  $name"
+        print -r -- "$output" | grep -vE '^\s+at |^$|^kotlin-logging|^> Run with|^> Get more|^warning: could not open' | head -40
+        failed=1
+    fi
+}
+
+# The backend shares no module with the app, and has a copy of its own of the products' words.
+same_products() {
+    cmp data/src/commonMain/composeResources/files/shared/products.json \
+        backend/app/src/main/resources/shared/products.json
+}
+
+ios_app() {
+    # The simulator alone: a device asks for a team to sign with.
+    xcodebuild -quiet -project app/iosApp/iosApp.xcodeproj -scheme "Raf CMP" -configuration Debug \
+        -destination "generic/platform=iOS Simulator" -derivedDataPath build/xcode ARCHS=arm64 build
+}
+
+step "words" python3 scripts/check-words.py
+step "the backend's copy of products.json" same_products
+step "the same as Raf iOS and Raf Android" python3 scripts/compare-siblings.py
+step "format and detekt" ./gradlew -q --continue lintKotlin detekt
+
+if [[ ${1:-} != --read-only ]]; then
+    # On the desktop the tests draw every screen too, and lay it beside the picture that is kept of it.
+    step "backend" ./gradlew -q --continue :backend:app:test :backend:app:bootJar
+    step "tests on the desktop, and the pictures" ./gradlew -q --continue jvmTest verifyRoborazziJvm
+    step "Android app, and its lint" ./gradlew -q --continue :app:androidApp:assembleDebug :app:androidApp:lintDebug
+    step "tests in an iOS simulator" ./gradlew -q --continue iosSimulatorArm64Test
+    step "tests in a browser, JS and Wasm" ./gradlew -q --continue jsBrowserTest wasmJsBrowserTest
+    if [[ $OSTYPE == darwin* ]]; then step "iOS app" ios_app; fi
+fi
+exit $failed

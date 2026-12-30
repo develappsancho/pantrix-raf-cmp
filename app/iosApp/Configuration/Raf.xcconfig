@@ -1,0 +1,10 @@
+// The app's version, its name and its signing. A developer's own team stands in Configuration/Local.xcconfig, which git
+// ignores:
+//     DEVELOPMENT_TEAM = ABCDE12345
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+PRODUCT_NAME = Raf CMP
+PRODUCT_BUNDLE_IDENTIFIER = com.pantrixapp.raf.cmp
+// On the home screen, where Raf iOS may stand beside it.
+INFOPLIST_KEY_CFBundleDisplayName = Raf CMP
+#include? "Local.xcconfig"

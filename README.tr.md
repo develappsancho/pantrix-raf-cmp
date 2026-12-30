@@ -1,0 +1,157 @@
+# Raf CMP
+
+English: [README.md](README.md)
+
+Raf, ürünleri gerçekten rafta duran küçük bir ev eşyası mağazası. Örnek bir uygulama: içinde yapılan her şey, Pantrix'in
+SDK'ları üzerinden, kısa süre sonra Pantrix Konsol'da görülsün diye var. Bu, Compose Multiplatform ile yazılanı: Android,
+iOS, masaüstü ve web için tek kod, yanında da küçük bir sunucu. Raf iOS ve Raf Android aynı ekranları, sözleri, olayları ve
+etiketleri taşıyan ayrı projeler.
+
+Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
+
+## Ne durumda
+
+| Bölüm | Durum |
+| :--- | :--- |
+| Keşfet, ürün, fotoğrafı, yorumları ve ölçüleri, sepete koyma | Dört platformda yazıldı |
+| Bu sayfaların sorduklarıyla sunucu | Yazıldı |
+| Sepet ve ödeme, arama ve liste, giriş ve hesap, siparişler, depo | Henüz değil |
+| Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
+
+Henüz yazılmamış bir sayfa bunu söyler ve mağazaya geri götürür.
+
+## İlk derlemeden önce: bir GitHub anahtarı
+
+Pantrix UI, GitHub Packages'tan gelir; orası okumak için bile anahtar ister. Projeyi derleyecek kişi, tek yetkisi
+`read:packages` olan bir kişisel erişim anahtarı (classic) üretir ve onu projeye değil, `~/.gradle/gradle.properties`'e yazar:
+
+```properties
+GitHubPackagesUsername=<GitHub adınız>
+GitHubPackagesPassword=<anahtar>
+```
+
+Sunucu anahtar istemez: Pantrix olmadan derlenir.
+
+## Çalıştırma
+
+JDK 21, AGP 9.5'i açan Android Studio ve Android SDK 37.2; iOS için Xcode 27'li bir Mac.
+
+Önce sunucu. `localhost:8190`'da, yalnız bu bilgisayarı dinler:
+
+```bash
+./gradlew :backend:app:bootRun
+```
+
+ya da Docker'da:
+
+```bash
+docker compose -f backend/compose.yaml up -d --build
+```
+
+Sonra bir uygulama:
+
+| Uygulama | Nasıl | En az |
+| :--- | :--- | :--- |
+| Android | Emülatörde `./gradlew :app:androidApp:installDebug` | Android 11 (API 30) |
+| iOS | `app/iosApp/iosApp.xcodeproj`'u açın, "Raf CMP"yi ve bir simülatör seçin, çalıştırın | iOS 18 |
+| Masaüstü | `./gradlew :app:desktopApp:run` | macOS, Windows, Linux |
+| Web, Wasm | `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`, sonra `localhost:8191` | WasmGC'si olan bir tarayıcı |
+| Web, JS | `./gradlew :app:webApp:jsBrowserDevelopmentRun`, sonra `localhost:8192` | WebGL 2'si olan her tarayıcı |
+
+Kendi iPhone'unuz imza için bir ekip ister: git'in görmediği `app/iosApp/Configuration/Local.xcconfig`'e
+`DEVELOPMENT_TEAM = …` yazın.
+
+**Başka bir sunucu.** Uygulamalar, bir adresle derlenmedikçe bu bilgisayara sorar: `-Praf.server=https://…`. Sunucunun
+yolları ve yanıtları, herkese açık bir örnek veri API'si olan [DummyJSON](https://dummyjson.com)'ınkilerdir; adresi
+değiştirmek yeter, yerine DummyJSON geçer:
+
+```bash
+./gradlew :app:desktopApp:run -Praf.server=https://dummyjson.com
+```
+
+Android'in yayın derlemesi yalnız HTTPS konuşur; onu konuşan bir sunucu ister.
+
+## Neyle
+
+| Konu | |
+| :--- | :--- |
+| Dil ve araçlar | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21 |
+| Arayüz | Compose Multiplatform 1.13.0, Pantrix UI 1.1.0; Material yok |
+| Gezinme ve durum | Navigation 3 1.2.0, tarayıcıda navigation3-browser 1.1.0 ile; lifecycle 2.11.0, MVI |
+| Bağımlılıklar | Koin 4.2.2 |
+| Ağ ve fotoğraflar | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
+| Saklama | KSafe 3.3.2: dosyalar, tarayıcıda yerel depo; veritabanı yok |
+| Sunucu | Spring Boot 4.2.1; veritabanı yok, katalog bir dosya |
+| Testler | kotlin.test, Turbine, Mokkery, Ktor'un `MockEngine`'i, Pantrix UI'ın `testing`'i, Roborazzi |
+| Denetimler | kotlinter ile ktlint, Pantrix UI'ın uygulama kurallarıyla detekt, Android lint, Kover |
+
+Sürümler `gradle/libs.versions.toml`'da, sunucununkiler kendi dosyasında.
+
+## Nasıl kurulu
+
+Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız burada yanında yazanı görür; bunu Gradle tutar.
+
+| Modül | İçinde ne var | Neyi görür |
+| :--- | :--- | :--- |
+| `domain` | Ürünler, sepet, kullanım durumları, depoların arayüzleri. Yalnız Kotlin | Hiçbir şey |
+| `core/network`, `core/storage` | Ktor; KSafe | Hiçbir şey |
+| `core/analytics` | Neyin ölçülebileceği | Hiçbir şey |
+| `data` | Depoların kendisi: sunucu ve arkasında cihazdaki kopya | `domain`, ağ, saklama |
+| `core/common` | MVI'ın temeli | `domain` |
+| `core/designsystem` | Pantrix UI'ın bir ön ayarı olarak Raf'ın görünümü, raf, ekranların ortak parçaları, önizleme pencereleri | `domain`, Pantrix UI |
+| `core/navigation` | Nerelere gidilebileceği ve her sayfanın adresi | `domain` |
+| `feature/…` | Bir ekran: sözleşmesi, görünüm modeli, sayfası ve çizimi | `domain` ve `core`; başka bir özelliği asla |
+| `core/testing` | Testlerin neyle yazıldığı | Onu yalnız testler görür |
+| `app/shared` | Birleştirir: `di/` her arayüzün arkasındakini bağlar, `shell/`'de çubuklar ve gezinme var | Hepsini |
+| `app/androidApp`, `iosApp`, `desktopApp`, `webApp` | Her platformda bir pencere, başka bir şey değil | `app/shared` |
+| `backend` | Mağazanın sunucusu, ayrı bir Gradle derlemesi: uygulamayla hiçbir modülü paylaşmaz, yalnız kendi klasöründen derlenir | Hiçbir şey |
+
+`build-plugins`'te her modül türü için bir eklenti var; böylece modülün kendi betiği yalnız neye gerek duyduğunu söyler.
+
+- **MVI, Raf'ın öteki projelerindeki gibi.** Bir ekranın `State`, `Action` ve `Effect`'i olan bir `…Contract`'ı vardır.
+  `…ViewModel`'i, `core/common`'daki `MviViewModel`'dir: her eylem ona söylenir, o da durumu değiştirir ya da bir etki
+  gönderir. `…Page` ikisini `MviScreen` ile bağlar, `…Screen` bir durumu çizer, başka bir şey yapmaz.
+- **Bir sayfanın klasörü** `pages/<sayfa>/`: kökünde sözleşme, görünüm modeli ve sayfa, `views/`'da önizlemeleriyle ekran,
+  `views/components/`'ta parçaları.
+- **Cihazdaki kopya.** Sunucuya ulaşılamadığında (bağlantı yok, zamanında yanıt yok, çok fazla istek, kesinti) yerine son
+  yanıt geçer ve sayfa bunu söyler. Sunucu bir hatayla yanıt verirse hata gösterilir.
+- **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
+  masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi.
+- **Fare ve klavye.** Basılabilen şey imleç üstündeyken belli olur ve ona Tab ile ulaşılır.
+- **Web'de her sayfanın bir adresi var:** `#product?id=47`. Sayfa orada açılır, yenilenince yerini korur; tarayıcının Geri
+  ve İleri'si sayfalar arasında gezer. Uygulama yüklenene kadar görünen düz HTML'dir; Raf'ı açamayan tarayıcıya da bu
+  söylenir.
+- **Üç dil.** İngilizce, Türkçe ve sağdan sola Arapça. Uygulamanın sözleri her modülün `…Words.kt`'sinde: temanın dilini
+  izlerler ve tarayıcıda da ilk andan itibaren oradadırlar. Ürünlerin adları ve sözleri `products.json`'da, örnek müşteriler
+  ve adresler `shop.json`'da; ikisi de `data/src/commonMain/composeResources/files/shared`'da. Raf'ın projelerinde aynı
+  dosyalardır ve evleri bu projedir.
+
+## Sunucu
+
+| Yol | Ne yanıtlar |
+| :--- | :--- |
+| `GET /products/category/{category}` | Mağazanın o raftaki ürünleri: `kitchen-accessories` ya da `home-decoration`. `limit`, `skip`, `sortBy`, `order` ve `select` ile |
+| `GET /products/{id}` | Bir ürün |
+| `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
+| `GET /test` | Ayakta olduğunu |
+
+Mağazanın 35 ürününü bilir, başkasını bilmez; adlarını `Accept-Language`'daki dilde söyler. Nerede dinleyeceğini `RAF_PORT`
+ve `RAF_ADDRESS`, tarayıcının hangi adreslerden sorabileceğini `RAF_ORIGINS` söyler: başka bir şey denmedikçe bu
+bilgisayarın her portu. Fotoğraflar DummyJSON'ın kendi adresinden gelir.
+
+## Bir değişikliği denetleme
+
+```bash
+scripts/check.sh
+```
+
+Üç dildeki sözleri okur; bu klasörün yanında duruyorlarsa Raf iOS ve Raf Android ile ortak olanları karşılaştırır; biçime ve
+Pantrix UI'ın kurallarına bakar; sunucuyu sınar; uygulamanın testlerini masaüstünde, iOS simülatöründe ve Chrome'da
+çalıştırır; her ekranı saklanan resmiyle karşılaştırır ve uygulamaları derler. `scripts/check.sh --read-only` biçimden sonra
+durur. Değişmesi istenen bir resim `./gradlew recordRoborazziJvm` ile yeniden saklanır.
+
+## Lisanslar
+
+Yazı tipleri Bricolage Grotesque, Figtree ve Readex Pro; her biri SIL Open Font License ile. Lisansları uygulamayla
+birlikte gider: `core/designsystem/src/commonMain/composeResources/files/licences`. Ürünlerin verisi DummyJSON'ın, MIT
+Lisansı ile. Fotoğrafları DummyJSON'ın adresinden gösterilir ve burada tutulmaz, çünkü lisansları belirtilmemiş.

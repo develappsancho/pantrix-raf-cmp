@@ -1,0 +1,50 @@
+# On top of detekt's own defaults: what Compose is written like, and Pantrix UI's rules for an app.
+complexity:
+  LongMethod:
+    ignoreAnnotated: [ 'Composable' ]
+    excludes: &tests [ '**/commonTest/**', '**/skikoTest/**', '**/jvmTest/**', '**/core/testing/**' ]
+  LongParameterList:
+    ignoreDefaultParameters: true
+    ignoreAnnotated: [ 'Composable' ]
+    excludes: *tests
+  # A view model is one `when` over its actions, and a function of its own for each that does more than a line.
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    ignorePrivate: true
+    ignoreOverridden: true
+    ignoreAnnotatedFunctions: [ 'Composable', 'Preview', 'PhonePreviews', 'WindowPreviews' ]
+    # A module's words are one interface: a sentence with a number in it is a function.
+    thresholdInInterfaces: 40
+    excludes: *tests
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: [ 'Composable' ]
+    excludes: *tests
+  MatchingDeclarationName:
+    active: false
+
+style:
+  MagicNumber:
+    active: false
+  UnusedPrivateMember:
+    ignoreAnnotated: [ 'Preview', 'PhonePreviews', 'WindowPreviews' ]
+  # detekt cannot see that the body of a `js(…)` uses the parameter.
+  UnusedParameter:
+    excludes: [ '**/webMain/**' ]
+  ForbiddenComment:
+    active: true
+  ReturnCount:
+    max: 4
+
+PantrixUIRule:
+  active: true
+  NoMaterialImport:
+    active: true
+  FixedSideLayout:
+    active: true
+  ImageWithoutDescription:
+    active: true
+  UntaggedControl:
+    active: true

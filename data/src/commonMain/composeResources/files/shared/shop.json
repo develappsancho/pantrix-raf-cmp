@@ -1,0 +1,71 @@
+{
+  "addresses": [
+    {
+      "id": "home",
+      "kind": "home",
+      "name": { "en": "Sample home", "tr": "Örnek ev", "ar": "منزل تجريبي" },
+      "line": { "en": "12 Plane Street, flat 4", "tr": "Çınar Sokak 12, daire 4", "ar": "شارع الدلب 12، شقة 4" }
+    },
+    {
+      "id": "work",
+      "kind": "work",
+      "name": { "en": "Sample work", "tr": "Örnek iş", "ar": "عمل تجريبي" },
+      "line": { "en": "40 Mill Road, 3rd floor", "tr": "Değirmen Caddesi 40, kat 3", "ar": "طريق الطاحونة 40، الطابق 3" }
+    }
+  ],
+  "cards": [
+    { "id": "1200", "lastFour": "1200", "expiry": "0829", "tone": "butter" }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Emily Johnson",
+      "kind": "frequent",
+      "tone": "sage",
+      "orders": [
+        {
+          "daysAgo": 1,
+          "address": "home",
+          "lastFour": "1200",
+          "lines": [
+            { "id": 47, "cents": 4999, "quantity": 1 },
+            { "id": 49, "cents": 599, "quantity": 2 },
+            { "id": 53, "cents": 1299, "quantity": 1 }
+          ]
+        },
+        {
+          "daysAgo": 9,
+          "address": "home",
+          "lastFour": "1200",
+          "lines": [{ "id": 71, "cents": 3999, "quantity": 1 }, { "id": 73, "cents": 1999, "quantity": 1 }]
+        },
+        {
+          "daysAgo": 20,
+          "address": "work",
+          "lines": [
+            { "id": 46, "cents": 1499, "quantity": 1 },
+            { "id": 77, "cents": 599, "quantity": 1 },
+            { "id": 60, "cents": 1099, "quantity": 1 }
+          ]
+        }
+      ]
+    },
+    { "id": 2, "name": "Michael Williams", "kind": "new", "tone": "sky" },
+    {
+      "id": 3,
+      "name": "Sophia Brown",
+      "kind": "leaver",
+      "tone": "coral",
+      "cart": [{ "id": 52, "cents": 2999, "quantity": 1 }, { "id": 65, "cents": 1299, "quantity": 2 }]
+    },
+    {
+      "id": 4,
+      "name": "James Davis",
+      "kind": "away",
+      "tone": "lilac",
+      "orders": [
+        { "daysAgo": 210, "address": "home", "lines": [{ "id": 45, "cents": 3999, "quantity": 1 }] }
+      ]
+    }
+  ]
+}

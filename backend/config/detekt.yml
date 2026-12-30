@@ -1,0 +1,15 @@
+# On top of detekt's own defaults.
+naming:
+  FunctionNaming:
+    excludes: [ '**/test/**' ]
+  MatchingDeclarationName:
+    active: false
+
+style:
+  MagicNumber:
+    active: false
+
+performance:
+  # Spring's own way to begin.
+  SpreadOperator:
+    active: false

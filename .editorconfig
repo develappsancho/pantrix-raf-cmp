@@ -1,0 +1,46 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+max_line_length = 120
+# A composable is named as what it draws.
+ktlint_function_naming_ignore_when_annotated_with = Composable, Preview
+
+# No comma after the last of a list: these two turn the two rules under them round, which ask for one otherwise.
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+ktlint_standard_trailing-comma-on-call-site = enabled
+ktlint_standard_trailing-comma-on-declaration-site = enabled
+
+# Compose is written as Android Studio writes it: `modifier = Modifier` stays on its line, and a signature or a body
+# that fits its line is left there.
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_when-entry-bracing = disabled
+
+ktlint_standard_no-unused-imports = enabled
+
+[*.{yml,yaml,json,xml,toml,html,css,js}]
+indent_size = 2
+
+# The same file in Raf's three projects, kept as it came.
+[**/files/shared/*.json]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[*.{pbxproj,plist,xcscheme}]
+indent_style = tab
+
+[*.md]
+trim_trailing_whitespace = false

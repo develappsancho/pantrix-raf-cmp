@@ -1,0 +1,14 @@
+# docker compose -f backend/compose.yaml up -d --build
+name: raf-cmp
+services:
+  backend:
+    build: .
+    image: raf-backend
+    container_name: raf-cmp-backend
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      # Where the web app is opened from. Left out, any port of this computer is let in.
+      RAF_ORIGINS: ${RAF_ORIGINS:-http://localhost:[*],http://127.0.0.1:[*]}
+    ports:
+      - "127.0.0.1:${RAF_PORT:-8190}:8190"

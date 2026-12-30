@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: raf-backend
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  # This computer alone, unless it is said otherwise: a phone on the same network needs 0.0.0.0.
+  address: ${RAF_ADDRESS:127.0.0.1}
+  port: ${RAF_PORT:8190}
+  compression:
+    enabled: true
+    mime-types: application/json
+
+raf:
+  # The addresses a browser may ask from: `http://localhost:[*]` is any port of this computer.
+  origins: ${RAF_ORIGINS:http://localhost:[*],http://127.0.0.1:[*]}

@@ -1,0 +1,78 @@
+package com.pantrixapp.raf.domain
+
+import kotlin.time.Instant
+
+// What the previews and the tests show. No page of the app names it, so it is in no app that is handed out.
+
+/** A product for a test or a preview: the one that is asked for, and nothing said about the rest. */
+fun sampleProduct(
+    id: Int = 47,
+    name: String = "Table lamp",
+    shortName: String = name,
+    category: ProductCategory = ProductCategory.Home,
+    cents: Int = 4999,
+    rating: Double = 3.55,
+    stock: Int = 9,
+    aspect: Float = 0.417f,
+    tone: BayTone = BayTone.Butter,
+    reviews: List<Review> = emptyList(),
+    facts: ProductFacts = ProductFacts()
+): Product = Product(
+    id = ProductId(id),
+    name = name,
+    shortName = shortName,
+    summary = "A carved base and a fabric shade give your reading corner a warm light. The bulb is not included.",
+    category = category,
+    price = Money(cents),
+    rating = rating,
+    stock = stock,
+    photo = ProductPhoto(large = "https://cdn.example.test/$id.webp", aspect = aspect),
+    tone = tone,
+    reviews = reviews,
+    facts = facts
+)
+
+/** The lamp as its page gets it: with what was written about it, and its measures. */
+fun sampleLamp(stock: Int = 9): Product {
+    val day = Instant.parse("2025-04-30T12:00:00Z")
+    return sampleProduct(
+        stock = stock,
+        reviews = listOf(
+            Review("Benjamin Foster", 5, "Excellent quality!", day),
+            Review("Sophia Jones", 3, "Would not recommend!", day),
+            Review("Natalie Harris", 5, "Awesome product!", day)
+        ),
+        facts = ProductFacts(
+            width = 8.98,
+            height = 13.41,
+            depth = 5.65,
+            weight = 4.0,
+            warranty = Warranty.Months(3),
+            returns = Returns.Days(90)
+        )
+    )
+}
+
+/** The products of the weekly shelf, in its order. */
+val sampleShelf: List<Product> = listOf(
+    sampleProduct(47),
+    sampleProduct(46, "Plant pot", cents = 1499, stock = 59, aspect = 1.046f),
+    sampleKitchen(49, "Black mug", cents = 599, stock = 75, aspect = 1.13f),
+    sampleKitchen(71, "Pot", cents = 3999, stock = 40, aspect = 1.625f),
+    sampleKitchen(60, "Grater", cents = 1099, stock = 84, aspect = 0.539f),
+    sampleKitchen(54, "Citrus squeezer", "Squeezer", cents = 899, stock = 22, aspect = 1.241f),
+    sampleKitchen(73, "Spice rack", cents = 1999, stock = 79, aspect = 0.671f),
+    sampleProduct(45, "Plant on a stand", "Plant", cents = 3999, stock = 28, aspect = 0.479f),
+    sampleKitchen(52, "Carbon steel wok", cents = 2999, stock = 40, aspect = 2.951f),
+    sampleKitchen(65, "Lunch box", cents = 1299, stock = 94, aspect = 0.485f),
+    sampleKitchen(77, "Peeler", cents = 599, stock = 35, aspect = 0.617f)
+)
+
+private fun sampleKitchen(
+    id: Int,
+    name: String,
+    shortName: String = name,
+    cents: Int,
+    stock: Int,
+    aspect: Float
+): Product = sampleProduct(id, name, shortName, ProductCategory.Kitchen, cents, stock = stock, aspect = aspect)

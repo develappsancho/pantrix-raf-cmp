@@ -1,0 +1,691 @@
+{
+  "popular": [47, 71, 54, 73, 52, 65, 62, 61, 77, 60, 49, 53, 70, 64, 68, 75, 46, 45, 66, 51, 74, 59, 56, 58, 69, 48, 72, 50, 57, 63, 55, 67, 76, 44, 43],
+  "products": [
+    {
+      "id": 43,
+      "tone": "lilac",
+      "aspect": 0.57,
+      "name": {
+        "en": "Wall swing",
+        "tr": "Duvar salıncağı",
+        "ar": "أرجوحة زينة"
+      },
+      "summary": {
+        "en": "A small ornamental swing with a wooden seat and braided ropes. Made to be looked at, not sat on.",
+        "tr": "Ahşap oturağı ve örgü ipleriyle küçük bir süs salıncağı. Oturmak için değil, bakmak için.",
+        "ar": "أرجوحة زينة صغيرة بمقعد خشبي وحبال مجدولة. للعرض وليست للجلوس."
+      }
+    },
+    {
+      "id": 44,
+      "tone": "butter",
+      "aspect": 0.96,
+      "name": {
+        "en": "Family tree frame",
+        "tr": "Aile ağacı çerçeve",
+        "ar": "إطار شجرة العائلة"
+      },
+      "summary": {
+        "en": "Room for several photos on its branches. Stands on a desk or a shelf.",
+        "tr": "Dallarında birden çok fotoğrafa yer var. Masada da rafta da durur.",
+        "ar": "يتسع لعدة صور على أغصانه. يقف على المكتب أو الرف."
+      }
+    },
+    {
+      "id": 45,
+      "tone": "sage",
+      "aspect": 0.479,
+      "name": {
+        "en": "Plant on a stand",
+        "tr": "Ayaklı saksı",
+        "ar": "أصيص بحامل"
+      },
+      "shortName": {
+        "en": "Plant",
+        "tr": "Ayaklı saksı",
+        "ar": "نبتة"
+      },
+      "alsoCalled": {
+        "en": "planter flower",
+        "tr": "çiçek bitki saksısı",
+        "ar": "نبات زهور"
+      },
+      "summary": {
+        "en": "Its artificial plant asks for no water, and the metal stand lifts it to eye level.",
+        "tr": "Yapay bitkisi su istemez, metal ayağı onu göz hizasına çıkarır.",
+        "ar": "نبتته الصناعية لا تحتاج إلى ماء، وحامله المعدني يرفعها إلى مستوى النظر."
+      }
+    },
+    {
+      "id": 46,
+      "tone": "sky",
+      "aspect": 1.046,
+      "name": {
+        "en": "Plant pot",
+        "tr": "Saksı",
+        "ar": "أصيص"
+      },
+      "alsoCalled": {
+        "en": "planter flower",
+        "tr": "çiçek bitki",
+        "ar": "نبات زهور"
+      },
+      "summary": {
+        "en": "A plain pot with a matt finish, for indoors or the balcony. The plant is not included.",
+        "tr": "Mat yüzeyli, sade bir saksı. İçeride de balkonda da durur, bitkisi içinden çıkmaz.",
+        "ar": "أصيص بسيط بسطح غير لامع، للداخل أو الشرفة. النبتة غير مرفقة."
+      }
+    },
+    {
+      "id": 47,
+      "tone": "butter",
+      "aspect": 0.417,
+      "name": {
+        "en": "Table lamp",
+        "tr": "Abajur",
+        "ar": "أباجورة"
+      },
+      "alsoCalled": {
+        "en": "light lampshade",
+        "tr": "lamba aydınlatma",
+        "ar": "مصباح إضاءة"
+      },
+      "summary": {
+        "en": "A carved base and a fabric shade give your reading corner a warm light. The bulb is not included.",
+        "tr": "Oymalı gövdesi ve kumaş şapkasıyla okuma köşesine sıcak bir ışık verir. Ampulü içinden çıkmaz.",
+        "ar": "بقاعدة منحوتة وغطاء من القماش تمنح ركن القراءة ضوءًا دافئًا. المصباح غير مرفق."
+      }
+    },
+    {
+      "id": 48,
+      "tone": "butter",
+      "aspect": 1.794,
+      "name": {
+        "en": "Bamboo spatula",
+        "tr": "Bambu spatula",
+        "ar": "ملعقة تقليب خيزران"
+      },
+      "summary": {
+        "en": "Turns, stirs and serves without scratching the pan.",
+        "tr": "Tavayı çizmeden çevirir, karıştırır, servis eder.",
+        "ar": "تقلب وتحرك وتقدم الطعام من دون خدش المقلاة."
+      }
+    },
+    {
+      "id": 49,
+      "tone": "coral",
+      "aspect": 1.13,
+      "name": {
+        "en": "Black mug",
+        "tr": "Siyah kupa",
+        "ar": "كوب أسود"
+      },
+      "alsoCalled": {
+        "en": "cup",
+        "tr": "bardak fincan",
+        "ar": "فنجان"
+      },
+      "summary": {
+        "en": "A light aluminium body, for hot drinks and cold ones.",
+        "tr": "Alüminyum gövdesi hafiftir, sıcak da soğuk da içilir.",
+        "ar": "هيكل خفيف من الألومنيوم، للمشروبات الساخنة والباردة."
+      }
+    },
+    {
+      "id": 50,
+      "tone": "sage",
+      "aspect": 2.422,
+      "name": {
+        "en": "Black whisk",
+        "tr": "Siyah çırpıcı",
+        "ar": "خفاقة سوداء"
+      },
+      "summary": {
+        "en": "Beats eggs and sauces smooth, with a thick handle that is easy on the hand.",
+        "tr": "Yumurtayı ve sosu pürüzsüz çırpar, kalın sapı eli yormaz.",
+        "ar": "تخفق البيض والصلصات حتى تنعم، بمقبض سميك مريح لليد."
+      }
+    },
+    {
+      "id": 51,
+      "tone": "sky",
+      "aspect": 0.499,
+      "name": {
+        "en": "Blender",
+        "tr": "Blender",
+        "ar": "خلاط"
+      },
+      "summary": {
+        "en": "A jug blender for smoothies and soups that takes little room on the counter.",
+        "tr": "Smoothie ve çorba için hazneli bir blender. Tezgâhta az yer tutar.",
+        "ar": "خلاط بإبريق للعصائر والشوربة، لا يشغل مساحة كبيرة."
+      }
+    },
+    {
+      "id": 52,
+      "tone": "butter",
+      "aspect": 2.951,
+      "name": {
+        "en": "Carbon steel wok",
+        "tr": "Karbon çelik wok",
+        "ar": "ووك فولاذي"
+      },
+      "shortName": {
+        "en": "Wok",
+        "tr": "Wok",
+        "ar": "ووك"
+      },
+      "alsoCalled": {
+        "en": "pan",
+        "tr": "tava",
+        "ar": "مقلاة"
+      },
+      "summary": {
+        "en": "Spreads heat fast, for stir-frying vegetables and meat over a high flame.",
+        "tr": "Isıyı hızla yayar; yüksek ateşte sebze ve et sotelemek için.",
+        "ar": "يوزع الحرارة بسرعة، لتقليب الخضار واللحم على نار عالية."
+      }
+    },
+    {
+      "id": 53,
+      "tone": "sky",
+      "aspect": 1.648,
+      "name": {
+        "en": "Chopping board",
+        "tr": "Kesme tahtası",
+        "ar": "لوح تقطيع"
+      },
+      "summary": {
+        "en": "A wide board with a handle. Wash it by hand and dry it after use.",
+        "tr": "Geniş yüzeyli, saplı bir tahta. Kullandıktan sonra elde yıka, kurula.",
+        "ar": "لوح عريض بمقبض. اغسله باليد وجففه بعد الاستعمال."
+      }
+    },
+    {
+      "id": 54,
+      "tone": "coral",
+      "aspect": 1.241,
+      "name": {
+        "en": "Citrus squeezer",
+        "tr": "Narenciye sıkacağı",
+        "ar": "عصّارة حمضيات"
+      },
+      "shortName": {
+        "en": "Squeezer",
+        "tr": "Sıkacak",
+        "ar": "عصّارة"
+      },
+      "summary": {
+        "en": "Squeezes lemons and oranges, keeps the pips on top and the juice in its bowl.",
+        "tr": "Limonu, portakalı sıkar; çekirdeği üstte, suyu haznesinde kalır.",
+        "ar": "تعصر الليمون والبرتقال، وتبقي البذور فوق والعصير في الوعاء."
+      }
+    },
+    {
+      "id": 55,
+      "tone": "lilac",
+      "aspect": 1.551,
+      "name": {
+        "en": "Egg slicer",
+        "tr": "Yumurta dilimleyici",
+        "ar": "قطّاعة بيض"
+      },
+      "summary": {
+        "en": "Cuts a boiled egg into even slices in one press.",
+        "tr": "Haşlanmış yumurtayı tek basışta eşit dilimlere böler.",
+        "ar": "تقطع البيضة المسلوقة إلى شرائح متساوية بضغطة واحدة."
+      }
+    },
+    {
+      "id": 56,
+      "tone": "sage",
+      "aspect": 2.247,
+      "name": {
+        "en": "Electric stove",
+        "tr": "Elektrikli ocak",
+        "ar": "موقد كهربائي"
+      },
+      "summary": {
+        "en": "A portable single stove, an extra ring for a small kitchen or the table.",
+        "tr": "Taşınabilir tek ocak. Küçük mutfakta ya da masada ek göz olur.",
+        "ar": "موقد محمول بعين واحدة، عين إضافية للمطبخ الصغير أو المائدة."
+      }
+    },
+    {
+      "id": 57,
+      "tone": "coral",
+      "aspect": 1.381,
+      "name": {
+        "en": "Fine strainer",
+        "tr": "İnce süzgeç",
+        "ar": "مصفاة ناعمة"
+      },
+      "alsoCalled": {
+        "en": "sieve",
+        "tr": "elek",
+        "ar": "غربال"
+      },
+      "summary": {
+        "en": "Sifts flour and strains tea and sauces. The fine mesh catches small grains too.",
+        "tr": "Unu eler, çayı ve sosu süzer. Sık teli küçük taneyi de tutar.",
+        "ar": "تنخل الطحين وتصفي الشاي والصلصات. شبكتها الناعمة تمسك الحبيبات الصغيرة."
+      }
+    },
+    {
+      "id": 58,
+      "tone": "sky",
+      "aspect": 2.012,
+      "name": {
+        "en": "Fork",
+        "tr": "Çatal",
+        "ar": "شوكة"
+      },
+      "summary": {
+        "en": "A plain fork for the everyday table.",
+        "tr": "Her günkü sofra için sade bir çatal.",
+        "ar": "شوكة بسيطة لمائدة كل يوم."
+      }
+    },
+    {
+      "id": 59,
+      "tone": "lilac",
+      "aspect": 0.772,
+      "name": {
+        "en": "Glass",
+        "tr": "Bardak",
+        "ar": "كأس"
+      },
+      "summary": {
+        "en": "Clear glass for water, juice and everything cold.",
+        "tr": "Duru camdan; su, ayran, meyve suyu için.",
+        "ar": "زجاج صافٍ للماء والعصير وكل بارد."
+      }
+    },
+    {
+      "id": 60,
+      "tone": "lilac",
+      "aspect": 0.539,
+      "name": {
+        "en": "Grater",
+        "tr": "Rende",
+        "ar": "مبشرة"
+      },
+      "summary": {
+        "en": "Four sides with different cuts for cheese, carrots and lemon zest, held from the top.",
+        "tr": "Dört yüzü ayrı kesimde: peynir, havuç, limon kabuğu. Üstünden tutulur.",
+        "ar": "أربعة وجوه بقطع مختلفة للجبن والجزر وقشر الليمون، تُمسك من الأعلى."
+      }
+    },
+    {
+      "id": 61,
+      "tone": "butter",
+      "aspect": 1.52,
+      "name": {
+        "en": "Hand blender",
+        "tr": "El blenderı",
+        "ar": "خلاط يدوي"
+      },
+      "alsoCalled": {
+        "en": "mixer",
+        "tr": "mikser",
+        "ar": "خفاق"
+      },
+      "summary": {
+        "en": "Blends soup in the pot and sauces in the bowl. The arm rinses clean.",
+        "tr": "Çorbayı tencerede, sosu kabında ezer. Kolu kolayca durulanır.",
+        "ar": "يهرس الشوربة في القدر والصلصة في الوعاء. ذراعه سهلة الشطف."
+      }
+    },
+    {
+      "id": 62,
+      "tone": "sage",
+      "aspect": 1.672,
+      "name": {
+        "en": "Ice cube tray",
+        "tr": "Buz kalıbı",
+        "ar": "قالب ثلج"
+      },
+      "alsoCalled": {
+        "en": "ice",
+        "tr": "buzluk",
+        "ar": "ثلاجة"
+      },
+      "summary": {
+        "en": "A flexible tray: bend it and the cubes come out.",
+        "tr": "Esnek gövdesi sayesinde buzlar bükünce çıkar.",
+        "ar": "قالب مرن، اثنه فتخرج المكعبات."
+      }
+    },
+    {
+      "id": 63,
+      "tone": "coral",
+      "aspect": 1.465,
+      "name": {
+        "en": "Kitchen sieve",
+        "tr": "Mutfak süzgeci",
+        "ar": "مصفاة مطبخ"
+      },
+      "alsoCalled": {
+        "en": "strainer",
+        "tr": "elek",
+        "ar": "غربال"
+      },
+      "summary": {
+        "en": "Drains pasta and vegetables, and sifts flour.",
+        "tr": "Makarnayı ve sebzeyi süzer, unu eler.",
+        "ar": "تصفي المعكرونة والخضار وتنخل الطحين."
+      }
+    },
+    {
+      "id": 64,
+      "tone": "coral",
+      "aspect": 1.072,
+      "name": {
+        "en": "Knife",
+        "tr": "Bıçak",
+        "ar": "سكين"
+      },
+      "summary": {
+        "en": "A wide-bladed chef's knife for chopping and slicing.",
+        "tr": "Doğramak ve dilimlemek için geniş ağızlı bir şef bıçağı.",
+        "ar": "سكين طاهٍ بنصل عريض للفرم والتقطيع."
+      }
+    },
+    {
+      "id": 65,
+      "tone": "lilac",
+      "aspect": 0.485,
+      "name": {
+        "en": "Lunch box",
+        "tr": "Sefertası",
+        "ar": "حافظة طعام"
+      },
+      "alsoCalled": {
+        "en": "food container",
+        "tr": "beslenme kutusu saklama kabı",
+        "ar": "علبة غداء"
+      },
+      "summary": {
+        "en": "Stacked boxes that lock together, so that dishes stay apart.",
+        "tr": "Üst üste kilitlenen kaplarında yemekler birbirine karışmaz.",
+        "ar": "علب متراكبة تُقفل معًا فلا تختلط الأطعمة."
+      }
+    },
+    {
+      "id": 66,
+      "tone": "sky",
+      "aspect": 1.754,
+      "name": {
+        "en": "Microwave oven",
+        "tr": "Mikrodalga",
+        "ar": "ميكروويف"
+      },
+      "alsoCalled": {
+        "en": "oven",
+        "tr": "fırın",
+        "ar": "فرن"
+      },
+      "summary": {
+        "en": "Warms, defrosts and cooks fast. Fits a small kitchen.",
+        "tr": "Isıtır, çözer, hızlıca pişirir. Küçük mutfağa sığar.",
+        "ar": "يسخن ويذيب ويطبخ بسرعة. يناسب المطبخ الصغير."
+      }
+    },
+    {
+      "id": 67,
+      "tone": "butter",
+      "aspect": 0.328,
+      "name": {
+        "en": "Mug tree",
+        "tr": "Kupa askısı",
+        "ar": "حامل أكواب"
+      },
+      "summary": {
+        "en": "Hangs your mugs on its branches and frees a shelf in the cupboard.",
+        "tr": "Kupaları tezgâhta dallarına asar, dolapta yer açar.",
+        "ar": "يعلق الأكواب على أغصانه ويوفر مكانًا في الخزانة."
+      }
+    },
+    {
+      "id": 68,
+      "tone": "sky",
+      "aspect": 2.392,
+      "name": {
+        "en": "Pan",
+        "tr": "Tava",
+        "ar": "مقلاة"
+      },
+      "summary": {
+        "en": "A non-stick pan for every day.",
+        "tr": "Yapışmaz tabanlı, her gün kullanılacak bir tava.",
+        "ar": "مقلاة غير لاصقة لكل يوم."
+      }
+    },
+    {
+      "id": 69,
+      "tone": "sage",
+      "aspect": 1.789,
+      "name": {
+        "en": "Plate",
+        "tr": "Tabak",
+        "ar": "طبق"
+      },
+      "summary": {
+        "en": "A plain, flat dinner plate.",
+        "tr": "Sade, yassı bir servis tabağı.",
+        "ar": "طبق تقديم بسيط ومسطح."
+      }
+    },
+    {
+      "id": 70,
+      "tone": "sage",
+      "aspect": 2.041,
+      "name": {
+        "en": "Red tongs",
+        "tr": "Kırmızı maşa",
+        "ar": "ملقط أحمر"
+      },
+      "summary": {
+        "en": "A firm grip at the grill or the pan, with tips that do not scratch.",
+        "tr": "Izgarada ve tavada sıkı tutar, silikon ucu yüzeyi çizmez.",
+        "ar": "قبضة ثابتة على الشواية والمقلاة، بأطراف لا تخدش."
+      }
+    },
+    {
+      "id": 71,
+      "tone": "sage",
+      "aspect": 1.625,
+      "name": {
+        "en": "Pot",
+        "tr": "Tencere",
+        "ar": "قدر"
+      },
+      "summary": {
+        "en": "See how dinner is doing through the glass lid, without lifting it.",
+        "tr": "Cam kapağından yemeğe kapağı açmadan bakarsın.",
+        "ar": "راقب الطعام من خلال الغطاء الزجاجي من دون رفعه."
+      }
+    },
+    {
+      "id": 72,
+      "tone": "butter",
+      "aspect": 1.926,
+      "name": {
+        "en": "Slotted turner",
+        "tr": "Delikli spatula",
+        "ar": "مقلبة مثقبة"
+      },
+      "summary": {
+        "en": "Drains the oil as you turn what is frying.",
+        "tr": "Kızartmayı çevirirken yağını süzer.",
+        "ar": "تصفي الزيت وأنت تقلب المقليات."
+      }
+    },
+    {
+      "id": 73,
+      "tone": "sky",
+      "aspect": 0.671,
+      "name": {
+        "en": "Spice rack",
+        "tr": "Baharatlık",
+        "ar": "حامل توابل"
+      },
+      "alsoCalled": {
+        "en": "salt pepper shaker",
+        "tr": "tuzluk biberlik",
+        "ar": "ملح فلفل"
+      },
+      "summary": {
+        "en": "Keeps your spices together and within reach.",
+        "tr": "Baharatların bir arada, elinin altında durur.",
+        "ar": "يبقي التوابل معًا وفي متناول يدك."
+      }
+    },
+    {
+      "id": 74,
+      "tone": "lilac",
+      "aspect": 1.979,
+      "name": {
+        "en": "Spoon",
+        "tr": "Kaşık",
+        "ar": "ملعقة"
+      },
+      "summary": {
+        "en": "For stirring, serving and tasting.",
+        "tr": "Karıştırmak, servis etmek ve tadına bakmak için.",
+        "ar": "للتحريك والتقديم والتذوق."
+      }
+    },
+    {
+      "id": 75,
+      "tone": "butter",
+      "aspect": 2.2,
+      "name": {
+        "en": "Tray",
+        "tr": "Tepsi",
+        "ar": "صينية"
+      },
+      "summary": {
+        "en": "Carries tea, coffee or breakfast in one go.",
+        "tr": "Çayı, kahveyi, kahvaltıyı tek seferde taşır.",
+        "ar": "تحمل الشاي والقهوة والفطور دفعة واحدة."
+      }
+    },
+    {
+      "id": 76,
+      "tone": "coral",
+      "aspect": 2.33,
+      "name": {
+        "en": "Rolling pin",
+        "tr": "Merdane",
+        "ar": "شوبك"
+      },
+      "summary": {
+        "en": "Rolls dough to an even thickness, with handles that are easy to hold.",
+        "tr": "Hamuru eşit kalınlıkta açar, saplarından rahat tutulur.",
+        "ar": "يفرد العجين بسماكة متساوية، بمقبضين مريحين."
+      }
+    },
+    {
+      "id": 77,
+      "tone": "sky",
+      "aspect": 0.617,
+      "name": {
+        "en": "Peeler",
+        "tr": "Soyacak",
+        "ar": "مقشرة"
+      },
+      "summary": {
+        "en": "Takes a thin peel off potatoes and carrots.",
+        "tr": "Patatesin, havucun kabuğunu ince alır.",
+        "ar": "تزيل قشر البطاطا والجزر برقة."
+      }
+    }
+  ],
+  "reviewWords": {
+    "Would not buy again!": {
+      "tr": "Bir daha almam.",
+      "ar": "لن أشتريه مجددًا."
+    },
+    "Poor quality!": {
+      "tr": "Kalitesi kötü.",
+      "ar": "جودة سيئة."
+    },
+    "Very unhappy with my purchase!": {
+      "tr": "Aldığıma pişmanım.",
+      "ar": "غير راضٍ إطلاقًا عن الشراء."
+    },
+    "Highly impressed!": {
+      "tr": "Çok etkilendim!",
+      "ar": "أدهشني كثيرًا!"
+    },
+    "Excellent quality!": {
+      "tr": "Kalitesi çok iyi!",
+      "ar": "جودة ممتازة!"
+    },
+    "Very dissatisfied!": {
+      "tr": "Hiç memnun kalmadım.",
+      "ar": "غير راضٍ أبدًا."
+    },
+    "Very happy with my purchase!": {
+      "tr": "İyi ki almışım!",
+      "ar": "سعيد جدًا بالشراء!"
+    },
+    "Very pleased!": {
+      "tr": "Çok memnunum!",
+      "ar": "مسرور جدًا!"
+    },
+    "Fast shipping!": {
+      "tr": "Kargosu hızlıydı!",
+      "ar": "شحن سريع!"
+    },
+    "Very satisfied!": {
+      "tr": "Çok memnun kaldım!",
+      "ar": "راضٍ جدًا!"
+    },
+    "Would not recommend!": {
+      "tr": "Kimseye önermem.",
+      "ar": "لا أنصح به."
+    },
+    "Awesome product!": {
+      "tr": "Harika bir ürün!",
+      "ar": "منتج رائع!"
+    },
+    "Highly recommended!": {
+      "tr": "Kesinlikle öneririm!",
+      "ar": "أنصح به بشدة!"
+    },
+    "Very disappointed!": {
+      "tr": "Hayal kırıklığı oldu.",
+      "ar": "خيبة أمل كبيرة."
+    },
+    "Great value for money!": {
+      "tr": "Fiyatına göre çok iyi!",
+      "ar": "قيمة ممتازة مقابل السعر!"
+    },
+    "Not worth the price!": {
+      "tr": "Bu paraya değmez.",
+      "ar": "لا يستحق السعر."
+    },
+    "Waste of money!": {
+      "tr": "Paraya yazık.",
+      "ar": "هدر للمال."
+    },
+    "Would buy again!": {
+      "tr": "Yine alırım!",
+      "ar": "سأشتريه مجددًا!"
+    },
+    "Great product!": {
+      "tr": "Çok iyi bir ürün!",
+      "ar": "منتج ممتاز!"
+    },
+    "Not as described!": {
+      "tr": "Anlatıldığı gibi değil.",
+      "ar": "ليس كما وُصف."
+    },
+    "Disappointing product!": {
+      "tr": "Beklediğim gibi çıkmadı.",
+      "ar": "منتج مخيب للآمال."
+    }
+  }
+}

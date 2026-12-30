@@ -1,0 +1,159 @@
+# Raf CMP
+
+Türkçesi: [README.tr.md](README.tr.md)
+
+Raf ("shelf" in Turkish and Arabic) is a small home goods shop whose products really stand on shelves. It is a sample
+app: whatever is done in it is to be seen in Pantrix Console shortly after, through Pantrix's SDKs. This is the one written
+in Compose Multiplatform: one code for Android, iOS, the desktop and the web, and a small backend beside it. Raf iOS and Raf
+Android are projects of their own, with the same screens, words, events and tags.
+
+Nothing is sold, and no real card, name or address is asked for.
+
+## Where it stands
+
+| Part | State |
+| :--- | :--- |
+| Discover, a product, its photo, its reviews and measures, putting it in the cart | Written, on the four platforms |
+| The backend, with what these pages ask for | Written |
+| The cart and the checkout, search and the list, signing in and the account, the orders, the stockroom | Not yet |
+| Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
+
+A page that is not written yet says so, and leads back to the shop.
+
+## Before the first build: a token of GitHub's
+
+Pantrix UI comes from GitHub Packages, which asks for a token even to read. Whoever builds this project makes a personal
+access token (classic) with the one right `read:packages`, and puts it in `~/.gradle/gradle.properties`, never in the
+project:
+
+```properties
+GitHubPackagesUsername=<your GitHub name>
+GitHubPackagesPassword=<the token>
+```
+
+The backend needs none: it is built without Pantrix.
+
+## Running it
+
+JDK 21, Android Studio with AGP 9.5 and Android's SDK 37.2; for iOS a Mac with Xcode 27.
+
+The backend first. It listens on `localhost:8190`, to this computer alone:
+
+```bash
+./gradlew :backend:app:bootRun
+```
+
+or, in Docker:
+
+```bash
+docker compose -f backend/compose.yaml up -d --build
+```
+
+Then an app:
+
+| App | How | From |
+| :--- | :--- | :--- |
+| Android | `./gradlew :app:androidApp:installDebug`, on an emulator | Android 11 (API 30) |
+| iOS | Open `app/iosApp/iosApp.xcodeproj`, choose "Raf CMP" and a simulator, run | iOS 18 |
+| Desktop | `./gradlew :app:desktopApp:run` | macOS, Windows, Linux |
+| Web, Wasm | `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`, then `localhost:8191` | A browser with WasmGC |
+| Web, JS | `./gradlew :app:webApp:jsBrowserDevelopmentRun`, then `localhost:8192` | Any browser with WebGL 2 |
+
+An iPhone of your own asks for a team to sign with: `DEVELOPMENT_TEAM = …` in `app/iosApp/Configuration/Local.xcconfig`,
+which git ignores.
+
+**Another server.** The apps ask this computer unless they are built with an address: `-Praf.server=https://…`. The
+backend's paths and answers are [DummyJSON](https://dummyjson.com)'s, a public API of sample data, so that DummyJSON stands
+in for it by the address alone:
+
+```bash
+./gradlew :app:desktopApp:run -Praf.server=https://dummyjson.com
+```
+
+A release build of Android speaks HTTPS alone, and so asks a server that does.
+
+## With what
+
+| About | |
+| :--- | :--- |
+| Language and tools | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21 |
+| UI | Compose Multiplatform 1.13.0, Pantrix UI 1.1.0; no Material |
+| Navigation and state | Navigation 3 1.2.0, in the browser with navigation3-browser 1.1.0; lifecycle 2.11.0, MVI |
+| Dependencies | Koin 4.2.2 |
+| Network and photos | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
+| Storage | KSafe 3.3.2: files, and a browser's local storage; no database |
+| Backend | Spring Boot 4.2.1, with no database: the catalogue is a file |
+| Tests | kotlin.test, Turbine, Mokkery, Ktor's `MockEngine`, Pantrix UI's `testing`, Roborazzi |
+| Checks | ktlint by kotlinter, detekt with Pantrix UI's rules for an app, Android lint, Kover |
+
+The versions are in `gradle/libs.versions.toml`, and the backend's in its own.
+
+## How it is built
+
+A module for each layer and each part of the shop. A module sees only what stands beside it here, and Gradle holds it to
+that.
+
+| Module | What is in it | What it sees |
+| :--- | :--- | :--- |
+| `domain` | The products, the cart, the use cases, the repositories' interfaces. Kotlin alone | Nothing |
+| `core/network`, `core/storage` | Ktor; KSafe | Nothing |
+| `core/analytics` | What may be measured | Nothing |
+| `data` | The repositories: the server, and the device's copy behind it | `domain`, network, storage |
+| `core/common` | The base of MVI | `domain` |
+| `core/designsystem` | Raf's look as one preset of Pantrix UI, the shelf, the parts screens share, the previews' windows | `domain`, Pantrix UI |
+| `core/navigation` | Where one can go, and the address of each page | `domain` |
+| `feature/…` | A screen: its contract, its view model, its page and its drawing | `domain` and `core`; never another feature |
+| `core/testing` | What the tests are written with | Tests alone see it |
+| `app/shared` | Puts it together: `di/` binds what stands behind each interface, `shell/` has the bars and the navigation | All |
+| `app/androidApp`, `iosApp`, `desktopApp`, `webApp` | A window on each platform, and nothing else | `app/shared` |
+| `backend` | The shop's server, a Gradle build of its own: it shares no module with the app, and can be built from its folder alone | Nothing |
+
+`build-plugins` has a plugin for each kind of module, so that a module's own script says what it needs and no more.
+
+- **MVI, as in Raf's other projects.** A screen has a `…Contract` with its `State`, `Action` and `Effect`. Its
+  `…ViewModel` is a `MviViewModel` of `core/common`: it is told each action, and changes the state or sends an effect. Its
+  `…Page` connects the two with `MviScreen`, and its `…Screen` draws a state and nothing else.
+- **A page's folder** is `pages/<page>/`: the contract, the view model and the page at its root, the screen with its
+  previews in `views/`, its parts in `views/components/`.
+- **The device's copy.** Where the server is away (no connection, no answer in time, too many requests, an outage) the
+  last answer stands in for it, and the page says so. Where the server answers with a failure, the failure is shown.
+- **The window, not the device.** A page is laid out by the window it is in: a phone upright and on its side, a folding
+  phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's.
+- **Pointer and keyboard.** What is pressed says so under a pointer, and is reached by Tab.
+- **On the web every page has an address,** `#product?id=47`: it opens there, keeps its place as it is loaded again, and
+  the browser's Back and Forward go through the pages. What stands there before the app has loaded is plain HTML, and a
+  browser that cannot open Raf is told so.
+- **Three languages.** English, Turkish and Arabic, from the right. The app's words are each module's `…Words.kt`: they
+  follow the theme's language, and are there at the first moment in a browser too. The products' names and words are in
+  `products.json`, and the sample customers and addresses in `shop.json`, both in
+  `data/src/commonMain/composeResources/files/shared`. They are the same files in Raf's projects, and this one is their home.
+
+## The backend
+
+| Path | What it answers |
+| :--- | :--- |
+| `GET /products/category/{category}` | The shop's products of one: `kitchen-accessories` or `home-decoration`. With `limit`, `skip`, `sortBy`, `order` and `select` |
+| `GET /products/{id}` | One product |
+| `PUT /carts/{id}` | The cart as it would be. Nothing is kept, as at DummyJSON |
+| `GET /test` | That it is there |
+
+It has the shop's 35 products and no other, and names them in the language of `Accept-Language`. `RAF_PORT` and
+`RAF_ADDRESS` say where it listens, and `RAF_ORIGINS` which addresses a browser may ask from: any port of this computer,
+unless it is said otherwise. The photos come from DummyJSON's own address.
+
+## Checking a change
+
+```bash
+scripts/check.sh
+```
+
+It reads the words in three languages, lays what is shared beside Raf iOS and Raf Android where they stand next to this
+folder, reads the format and Pantrix UI's rules, tests the backend, runs the app's tests on the desktop, in an iOS simulator
+and in Chrome, lays every screen beside the picture that is kept of it, and builds the apps. `scripts/check.sh --read-only`
+stops after the format. A picture that was meant to change is kept anew with `./gradlew recordRoborazziJvm`.
+
+## Licences
+
+The typefaces are Bricolage Grotesque, Figtree and Readex Pro, each under the SIL Open Font License, which goes with the
+app in `core/designsystem/src/commonMain/composeResources/files/licences`. The products' data is DummyJSON's, under the MIT
+License. Their photos are shown from DummyJSON's address and are not kept here, since their licence is not stated.

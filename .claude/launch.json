@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["-q", ":backend:app:bootRun"],
+      "port": 8190
+    },
+    {
+      "name": "web-wasm",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["-q", ":app:webApp:wasmJsBrowserDevelopmentRun"],
+      "port": 8191
+    },
+    {
+      "name": "web-js",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["-q", ":app:webApp:jsBrowserDevelopmentRun"],
+      "port": 8192
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What Android shows before the first moment is drawn: Raf's ground alone. -->
+    <style name="App_Theme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_ground</item>
+    </style>
+</resources>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Raf</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <!-- The app's typefaces, fetched while its code is. Without crossorigin a browser fetches each of them twice. -->
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin
+        href="composeResources/com.pantrixapp.raf.core.designsystem.generated.resources/font/figtree.ttf">
+  <link rel="preload" as="fetch" type="font/ttf" crossorigin
+        href="composeResources/com.pantrixapp.raf.core.designsystem.generated.resources/font/bricolage_grotesque.ttf">
+</head>
+<body>
+<!-- The box the app is drawn in. -->
+<div id="app"></div>
+
+<!-- The first load: it stays until the app's first moment can be drawn, and Main.kt takes it away. The photos are
+     DummyJSON's, shown from its address as the app shows them; without them the bays are empty. -->
+<div id="loading" role="status" aria-busy="true">
+  <div class="shelf">
+    <div class="bay butter"><i class="photo lamp"></i></div>
+    <div class="bay coral"><i class="photo mug"></i></div>
+    <div class="bay"></div>
+  </div>
+  <svg class="logo" viewBox="0 0 118 76" role="img" aria-label="Raf">
+    <g fill="none" stroke="var(--ink)" stroke-width="11">
+      <path d="M12 58V22M12 40c0-9 6-13.5 15-13.5"/>
+      <circle cx="52" cy="41" r="13.5"/>
+      <path d="M65.5 22v36M88 58V17.5c0-8 4.5-11 13-11M78 27h23"/>
+    </g>
+    <path d="M4 69h110" fill="none" stroke="var(--pine)" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+  <div class="way">
+    <div class="line"><div class="done"></div></div>
+    <span data-words="loading">Setting the shelf</span>
+  </div>
+</div>
+
+<!-- A browser that cannot draw the app. -->
+<div id="old" hidden>
+  <div class="shelf low" aria-hidden="true">
+    <div class="bay"></div>
+    <div class="bay">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/>
+        <path d="M4 12h16M12 4c2.5 2.3 3.5 5 3.5 8s-1 5.7-3.5 8c-2.5-2.3-3.5-5-3.5-8s1-5.7 3.5-8z"/>
+      </svg>
+    </div>
+    <div class="bay"></div>
+  </div>
+  <div class="why">
+    <h1 data-words="old">This browser cannot open Raf</h1>
+    <p data-words="oldWords">Update your browser, or try Raf on your phone. The app is on Android and iPhone too.</p>
+  </div>
+</div>
+
+<script src="begin.js"></script>
+<script src="webApp.js"></script>
+</body>
+</html>

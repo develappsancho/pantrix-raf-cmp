@@ -1,0 +1,29 @@
+# What Gradle, Kotlin, Xcode and the IDEs build.
+build/
+.gradle/
+.kotlin/
+kotlin-js-store/
+node_modules/
+*.apk
+*.aab
+*.xcarchive
+DerivedData/
+
+# Each developer's own machine: where the Android SDK is, and later the keys that must not be here.
+local.properties
+
+# The IDEs' state.
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Each developer's own settings of Claude Code.
+.claude/settings.local.json
+
+# Each developer's own team of the iOS app.
+app/iosApp/Configuration/Local.xcconfig

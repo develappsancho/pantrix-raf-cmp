@@ -1,0 +1,64 @@
+{
+  "products": [
+    {
+      "id": 43,
+      "category": "home-decoration",
+      "price": 59.99,
+      "rating": 3.16,
+      "stock": 47,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/1.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/2.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/3.webp"
+      ]
+    },
+    {
+      "id": 44,
+      "category": "home-decoration",
+      "price": 29.99,
+      "rating": 4.53,
+      "stock": 77,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"
+      ]
+    },
+    {
+      "id": 45,
+      "category": "home-decoration",
+      "price": 39.99,
+      "rating": 4.67,
+      "stock": 28,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/1.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/2.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/3.webp"
+      ]
+    },
+    {
+      "id": 46,
+      "category": "home-decoration",
+      "price": 14.99,
+      "rating": 3.01,
+      "stock": 59,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/1.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/2.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/3.webp",
+        "https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/4.webp"
+      ]
+    },
+    {
+      "id": 47,
+      "category": "home-decoration",
+      "price": 49.99,
+      "rating": 3.55,
+      "stock": 9,
+      "images": [
+        "https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp"
+      ]
+    }
+  ],
+  "total": 5,
+  "skip": 0,
+  "limit": 5
+}
