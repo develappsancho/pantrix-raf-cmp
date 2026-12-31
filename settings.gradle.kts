@@ -1,6 +1,7 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "RafCmp"
 
+@Suppress("UnstableApiUsage")
 pluginManagement {
     includeBuild("build-plugins")
     repositories {
