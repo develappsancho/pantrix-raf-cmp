@@ -2,7 +2,6 @@ package com.pantrixapp.raf.core.navigation
 
 import androidx.compose.runtime.saveable.SaverScope
 import com.pantrixapp.raf.domain.ProductCategory
-import com.pantrixapp.raf.domain.ProductId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -80,9 +79,9 @@ class RouterTest {
     fun `a page is closed with what is over it and nothing where it is not open`() {
         router.open(lamp)
         router.open(Route.Reviews(47))
-        router.close(Place.Discover, Route.Checkout)
+        router.close { it == Route.Checkout }
         assertEquals(3, router[Place.Discover].size)
-        router.close(Place.Discover, lamp)
+        router.close { it == lamp }
         assertEquals(Route.Root(Place.Discover), router.page)
     }
 
@@ -109,14 +108,14 @@ class RouterTest {
     @Test
     fun `a product stands beside its list or on a page of its own as the window has room`() {
         router.open(kitchen)
-        router.lookAt(ProductId(71), kitchen, isBeside = false)
+        router.lookAt(Route.Product(71), isBeside = false)
         assertEquals(Route.Product(71), router.page)
-        router.moveProducts(isBeside = true)
+        router.moveLooked(isBeside = true) { it is Route.Catalog }
         assertEquals(kitchen, router.page)
-        assertEquals(ProductId(71), router.lookedAt[kitchen])
-        router.lookAt(ProductId(54), kitchen, isBeside = true)
+        assertEquals<Route?>(Route.Product(71), router.lookedAt[kitchen])
+        router.lookAt(Route.Product(54), isBeside = true)
         assertEquals(kitchen, router.page)
-        router.moveProducts(isBeside = false)
+        router.moveLooked(isBeside = false) { it is Route.Catalog }
         assertEquals(listOf(Route.Root(Place.Discover), kitchen, Route.Product(54)), router[Place.Discover])
     }
 
@@ -125,9 +124,50 @@ class RouterTest {
         router.open(kitchen)
         router.select(Place.Cart)
         router.open(lamp)
-        listOf(true, false).forEach { router.moveProducts(it) }
+        listOf(true, false).forEach { isBeside -> router.moveLooked(isBeside) { it is Route.Catalog } }
         assertEquals(lamp, router.page)
         assertEquals(kitchen, router[Place.Discover].last())
+    }
+
+    @Test
+    fun `an order stands beside the others in the same way and what else is open over them does not`() {
+        val orders = Route.Root(Place.Orders)
+        val order = Route.Order("RF-2612-01")
+        router.select(Place.Orders)
+        router.lookAt(order, isBeside = false)
+        router.moveLooked(isBeside = true) { it == orders }
+        assertEquals(orders, router.page)
+        // The shelves have no room of their own for it, and are not moved.
+        router.moveLooked(isBeside = false) { it is Route.Catalog }
+        assertEquals(orders, router.page)
+        router.moveLooked(isBeside = false) { it == orders }
+        assertEquals(order, router.page)
+        router.back()
+        router.open(Route.Stockroom)
+        router.moveLooked(isBeside = true) { it == orders }
+        assertEquals(Route.Stockroom, router.page)
+    }
+
+    @Test
+    fun `a second press on an order is not taken for a list of its own`() {
+        val order = Route.Order("RF-2612-01")
+        router.select(Place.Orders)
+        repeat(2) { router.lookAt(order, isBeside = false) }
+        assertEquals(mapOf<Route, Route>(Route.Root(Place.Orders) to order), router.lookedAt.toMap())
+        assertEquals(2, router[Place.Orders].size)
+    }
+
+    @Test
+    fun `what was a customer's is closed and forgotten`() {
+        router.select(Place.Orders)
+        router.lookAt(Route.Order("RF-2612-01"), isBeside = false)
+        router.show(Place.Cart, Route.Checkout)
+        router.select(Place.Discover)
+        router.open(kitchen)
+        router.lookAt(lamp, isBeside = true)
+        router.close { it.isCustomers }
+        assertEquals(listOf(1, 1, 2), listOf(Place.Orders, Place.Cart, Place.Discover).map { router[it].size })
+        assertEquals(mapOf<Route, Route>(kitchen to lamp), router.lookedAt.toMap())
     }
 
     @Test
@@ -141,13 +181,13 @@ class RouterTest {
         router.search()
         router.select(Place.Discover)
         router.open(kitchen)
-        router.lookAt(lamp.id, kitchen, isBeside = false)
+        router.lookAt(lamp, isBeside = false)
         router.select(Place.Orders)
         val kept = with(Router.Saver) { SaverScope { true }.save(router) }
         val restored = assertNotNull(Router.Saver.restore(assertNotNull(kept)))
         assertEquals(Place.Orders, restored.place)
         assertEquals(router[Place.Discover], restored[Place.Discover])
-        assertEquals(lamp.id, restored.lookedAt[kitchen])
+        assertEquals<Route?>(lamp, restored.lookedAt[kitchen])
         // Made again, in another language too, it is no call to type.
         assertFalse(restored.isAskedToType)
     }

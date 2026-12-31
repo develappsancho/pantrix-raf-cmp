@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
@@ -108,7 +110,7 @@ class AppTest {
     fun from_another_place_the_way_back_leads_to_where_the_shop_begins() = app {
         runOnIdle { router.select(Place.Orders) }
         waitUntilShown()
-        onNodeWithText("This shelf is not up yet.").assertIsDisplayed()
+        onPantrixNode("Chip", "filter_all", "orders").assertIsSelected()
         runOnIdle { router.back() }
         waitUntilShown()
         onNodeWithText("This week's shelf").assertIsDisplayed()
@@ -241,6 +243,66 @@ class AppTest {
         }
 
     @Test
+    fun the_order_that_was_placed_is_followed_among_the_others() = bought {
+        press("Button", "checkout", scope = "cart")
+        press("Button", "to_card", scope = "checkout")
+        press("Button", "pay", scope = "checkout")
+        press("Button", "follow", scope = "ordered")
+        assertEquals(Route.Order("RF-2612-01"), router.page)
+        onNodeWithText("Off the shelf").assertIsDisplayed()
+        press("IconButton", "back", scope = "order")
+        assertEquals(Route.Root(Place.Orders), router.page)
+        assertEquals(1, router[Place.Cart].size)
+        press("Card", "order_RF-1812-03", scope = "orders")
+        assertEquals(Route.Order("RF-1812-03"), router.page)
+        onNodeWithText("Delivered").assertIsDisplayed()
+    }
+
+    @Test
+    fun as_the_window_gets_room_the_order_goes_beside_the_others_and_back(): TestResult {
+        var window by mutableStateOf(BoardWindow.DuoClosed)
+        val shop = SampleShop(Cart())
+        router.select(Place.Orders)
+        return screenTest(BoardWindow.DuoOpen, content = { RafPreview(window) { SampleApp(router, shop) } }) {
+            press("Card", "order_RF-1812-03", scope = "orders")
+            assertEquals(Route.Order("RF-1812-03"), router.page)
+            window = BoardWindow.DuoOpen
+            waitUntilShown()
+            assertEquals(Route.Root(Place.Orders), router.page)
+            onPantrixNode("Card", "order_RF-1812-03", "orders").assertIsSelected()
+            press("Card", "order_RF-2612-01", scope = "orders")
+            onNodeWithText("At your door on Wednesday").assertIsDisplayed()
+            window = BoardWindow.DuoClosed
+            waitUntilShown()
+            assertEquals(Route.Order("RF-2612-01"), router.page)
+        }
+    }
+
+    @Test
+    fun a_phone_that_is_opened_while_a_page_comes_in_has_the_others_in_their_place(): TestResult {
+        var window by mutableStateOf(BoardWindow.DuoClosed)
+        val shop = SampleShop(Cart())
+        router.select(Place.Orders)
+        return screenTest(BoardWindow.DuoOpen, content = { RafPreview(window) { SampleApp(router, shop) } }) {
+            val order = onPantrixNode("Card", "order_RF-1812-03", "orders")
+            mainClock.autoAdvance = false
+            order.performClick()
+            mainClock.advanceTimeBy(200)
+            window = BoardWindow.DuoOpen
+            mainClock.autoAdvance = true
+            waitUntilShown()
+            // After the places at the side, 84 wide, and the page's margin.
+            assertEquals(108.dp, order.getBoundsInRoot().left)
+        }
+    }
+
+    @Test
+    fun an_order_that_is_someone_elses_leads_to_the_orders(): TestResult {
+        router.show(pagesAt("#order?id=RF-0101-07"))
+        return app { assertEquals(Route.Root(Place.Orders), router.page) }
+    }
+
+    @Test
     fun as_the_window_gets_room_the_checkout_goes_beside_the_cart_with_what_was_written_and_back(): TestResult {
         var window by mutableStateOf(BoardWindow.FoldClosed)
         val shop = SampleShop(sampleCart)
@@ -296,16 +358,25 @@ class AppTest {
     }
 
     @Test
-    fun whoever_signs_out_has_left_the_checkout_too(): TestResult {
+    fun whoever_signs_out_has_left_the_checkout_and_the_orders_too(): TestResult {
         val shop = SampleShop(sampleCart)
         router.show(Place.Cart, Route.Checkout)
+        router.show(Place.Orders, Route.Order("RF-2612-01"))
         router.select(Place.Account)
         return screenTest(content = { SampleApp(router, shop) }) {
             onPantrixNode("ListItem", "sign_out", "account").performScrollTo()
             press("ListItem", "sign_out", scope = "account")
             press("Button", "sign_out_yes", scope = "account")
             onNodeWithText("You are looking round as a guest").assertIsDisplayed()
-            runOnIdle { router.select(Place.Cart) }
+            assertEquals(listOf(1, 1), listOf(Place.Cart, Place.Orders).map { router[it].size })
+        }
+    }
+
+    @Test
+    fun a_guest_who_opens_the_checkouts_address_is_asked_first_who_the_order_is_for(): TestResult {
+        val shop = SampleShop(sampleCart, customer = null)
+        router.show(pagesAt("#checkout"))
+        return screenTest(content = { SampleApp(router, shop) }) {
             assertEquals(Route.Root(Place.Cart), router.page)
         }
     }

@@ -19,6 +19,8 @@ import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
+import com.pantrixapp.raf.feature.orders.pages.order.OrderViewModel
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
@@ -66,6 +68,8 @@ class ModulesTest {
         assertNotNull(koin.get<CartViewModel>())
         assertNotNull(koin.get<CheckoutViewModel>())
         assertNotNull(koin.get<OrderedViewModel> { parametersOf("RF-2612-01") })
+        assertNotNull(koin.get<OrdersViewModel>())
+        assertNotNull(koin.get<OrderViewModel> { parametersOf("RF-2612-01") })
         assertNotNull(koin.get<SignInViewModel>())
         assertNotNull(koin.get<AccountViewModel>())
         assertNotNull(koin.get<CardsViewModel>())

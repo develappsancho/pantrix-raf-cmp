@@ -1,6 +1,8 @@
 package com.pantrixapp.raf.domain
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
 // What the previews and the tests show. No page of the app names it, so it is in no app that is handed out.
@@ -105,6 +107,39 @@ val sampleOrder: Order = Order(
     payment = Order.Payment.Card(lastFour = "0002")
 )
 
+/** A time of December 2026 where the device is. */
+fun sampleTime(day: Int, hour: Int = 10, minute: Int = 0): Instant =
+    LocalDateTime(2026, 12, day, hour, minute).toInstant(deviceZone())
+
+/**
+ * The orders as the boards have them: one on its way on the 26th of December, and two that came. The last has one
+ * product more than on its board: the page shows three, and how many more there are.
+ */
+val sampleOrders: List<Order> = listOf(
+    sampleOrderOf("RF-2612-01", sampleTime(26, 8, 42), listOf(47 to 4999, 49 to 599, 53 to 1299), twice = 49),
+    sampleOrderOf("RF-1812-03", sampleTime(18, 15, 5), listOf(71 to 3999, 73 to 1999)),
+    sampleOrderOf(
+        "RF-0712-02",
+        sampleTime(7, 20, 30),
+        listOf(46 to 1499, 77 to 599, 60 to 1099, 54 to 899),
+        payment = Order.Payment.OnDelivery
+    )
+)
+
+/** @param twice The product there are two of. */
+private fun sampleOrderOf(
+    id: String,
+    placedAt: Instant,
+    lines: List<Pair<Int, Int>>,
+    twice: Int? = null,
+    payment: Order.Payment = Order.Payment.Card(lastFour = "1200")
+): Order {
+    val cart = Cart(
+        lines.map { (product, cents) -> Cart.Line(ProductId(product), Money(cents), if (product == twice) 2 else 1) }
+    )
+    return Order(id, placedAt, Order.arrival(placedAt), cart.lines, Bill(cart), sampleHome, payment)
+}
+
 private fun sampleKitchen(
     id: Int,
     name: String,
@@ -160,3 +195,7 @@ val sampleCatalog: List<Product> = listOf(sampleProduct(47)) + listOf(
         rank = place + 1
     )
 }
+
+/** The products of [sampleOrders]. */
+val sampleOrdered: Map<ProductId, Product> = (sampleShelf + sampleCatalog + sampleBought).associateBy { it.id }
+    .filterKeys { id -> sampleOrders.any { order -> order.lines.any { it.id == id } } }

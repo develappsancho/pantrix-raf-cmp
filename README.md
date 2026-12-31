@@ -18,7 +18,8 @@ Nothing is sold, and no real card, name or address is asked for.
 | The cart, the checkout with its addresses, test cards and the bank's answers, an order that was placed | Written, on the four platforms |
 | Search, the list with its orders and its filter, a product beside the list | Written, on the four platforms |
 | Signing in as a sample customer, which the cart asks a guest for; the account, with consent, saved cards, language and appearance | Written, on the four platforms |
-| The orders, the stockroom | Not yet |
+| The orders, each with its way to the door and what was in it, one beside the others where there is room | Written, on the four platforms |
+| The stockroom | Not yet |
 | The question for consent at the first opening, "report a problem" | Not yet: they come with the SDK. Until then the consent is off, and is given in the account |
 | Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
 
@@ -135,6 +136,9 @@ that.
   cart goes along to whoever signs in.
 - **The language** changes at once. On Android from 13 on and on iOS it is the one the system keeps for the app, in its
   settings too; elsewhere the app keeps it itself. So does it hold whether it is light or dark, before anything is drawn.
+- **An order's way** is told by the clock, since no one brings an order of a sample shop: off the shelf within half an
+  hour, out in the morning of its day, and at the door after noon. The hours are counted to 12 or to 24 as the device has
+  it.
 - **What stays on the device.** The customer, the cart, the last searches, the addresses that were written, the cards the
   shop knows and the orders. The server is told who signs in, what is looked for and what is in the cart and in an order,
   and never where it goes.
@@ -184,6 +188,7 @@ stops after the format. A picture that was meant to change is kept anew with `./
 
 ## Licences
 
-The typefaces are Bricolage Grotesque, Figtree and Readex Pro, each under the SIL Open Font License, which goes with the
-app in `core/designsystem/src/commonMain/composeResources/files/licences`. The products' data is DummyJSON's, under the MIT
-License. Their photos are shown from DummyJSON's address and are not kept here, since their licence is not stated.
+The typefaces are Bricolage Grotesque, Figtree, Readex Pro and the basic letters of JetBrains Mono, each under the SIL
+Open Font License, which goes with the app in `core/designsystem/src/commonMain/composeResources/files/licences`. The
+products' data is DummyJSON's, under the MIT License. Their photos are shown from DummyJSON's address and are not kept
+here, since their licence is not stated.

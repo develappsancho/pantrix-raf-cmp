@@ -33,9 +33,17 @@ sealed interface Route : NavKey {
      */
     val hidesBarOnTable: Boolean get() = false
 
+    /** Whether the page is about what one customer has done, and is no one else's to see. */
+    val isCustomers: Boolean get() = false
+
+    /** Whether this page lists another one, which stands beside it where the window has room for both. */
+    fun lists(page: Route): Boolean = false
+
     /** The first page of a place. */
     @Serializable
-    data class Root(val place: Place) : Route
+    data class Root(val place: Place) : Route {
+        override fun lists(page: Route): Boolean = place == Place.Orders && page is Order
+    }
 
     /**
      * The products of one category.
@@ -43,7 +51,9 @@ sealed interface Route : NavKey {
      * @property category The shelf, or null for all of them.
      */
     @Serializable
-    data class Catalog(val category: ProductCategory?) : Route
+    data class Catalog(val category: ProductCategory?) : Route {
+        override fun lists(page: Route): Boolean = page is Product
+    }
 
     @Serializable
     data class Product(val number: Int) : Route {
@@ -62,6 +72,7 @@ sealed interface Route : NavKey {
     data object Checkout : Route {
         override val hidesBottomBar: Boolean get() = true
         override val hidesBarOnTable: Boolean get() = true
+        override val isCustomers: Boolean get() = true
     }
 
     /**
@@ -73,6 +84,18 @@ sealed interface Route : NavKey {
     data class Ordered(val number: String) : Route {
         override val hidesBottomBar: Boolean get() = true
         override val hidesBarOnTable: Boolean get() = true
+        override val isCustomers: Boolean get() = true
+    }
+
+    /**
+     * An order, and how far it has come.
+     *
+     * @property number The one a person knows it by.
+     */
+    @Serializable
+    data class Order(val number: String) : Route {
+        override val hidesBottomBar: Boolean get() = true
+        override val isCustomers: Boolean get() = true
     }
 
     @Serializable

@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.feature.catalog)
             implementation(projects.feature.checkout)
             implementation(projects.feature.discover)
+            implementation(projects.feature.orders)
             implementation(projects.feature.product)
             implementation(projects.feature.search)
             implementation(projects.feature.signin)

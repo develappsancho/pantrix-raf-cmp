@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.shell
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Density
 import com.pantrixapp.raf.core.designsystem.preview.BoardWindow
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
@@ -8,6 +9,7 @@ import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.core.testing.keepPicture
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.sampleCart
+import com.pantrixapp.raf.feature.orders.pages.orders.views.OrdersArrangement
 import kotlin.test.Test
 
 /** The whole app with its bars, over a shop in memory, in every window of the boards. */
@@ -63,6 +65,21 @@ class AppPicturesTest {
     }
 
     @Test
+    fun `the orders and one of them with the bar of each window`() {
+        BoardWindow.entries.forEach { window ->
+            keepPicture("app-orders-${window.fileName}", window) { SampleApp(Router(Place.Orders)) }
+            // Where there is room for both, one of them is in the picture above.
+            if (!OrdersArrangement.of(window.window(Density(1f))).showsOrder) {
+                keepPicture("app-order-${window.fileName}", window) { SampleApp(ordersRouter()) }
+            }
+        }
+        keepPicture("app-orders-desktop-dark", BoardWindow.Desktop, dark = true) { SampleApp(Router(Place.Orders)) }
+        keepPicture("app-orders-desktop-ar", BoardWindow.Desktop, language = AppLanguage.Arabic) {
+            SampleApp(Router(Place.Orders))
+        }
+    }
+
+    @Test
     fun `the sign-in and the account and a guest's cart with the bar of each window`() {
         BoardWindow.entries.forEach { window ->
             keepPicture("app-signin-${window.fileName}", window) {
@@ -82,7 +99,7 @@ class AppPicturesTest {
     @Test
     fun `a page that is not written yet`() {
         listOf(BoardWindow.Phone, BoardWindow.Desktop).forEach { window ->
-            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(Router(Place.Orders)) }
+            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(sampleRouter(Route.Stockroom)) }
         }
     }
 }

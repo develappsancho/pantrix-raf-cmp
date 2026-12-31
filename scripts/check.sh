@@ -49,7 +49,8 @@ if [[ ${1:-} != --read-only ]]; then
     step "tests on the desktop, and the pictures" ./gradlew -q --continue jvmTest verifyRoborazziJvm
     step "Android app, and its lint" ./gradlew -q --continue :app:androidApp:assembleDebug :app:androidApp:lintDebug
     step "tests in an iOS simulator" ./gradlew -q --continue iosSimulatorArm64Test
-    step "tests in a browser, JS and Wasm" ./gradlew -q --continue jsBrowserTest wasmJsBrowserTest
+    # Four at a time: a dozen of Chrome together fell over halfway, and took no less time.
+    step "tests in a browser, JS and Wasm" ./gradlew -q --continue --max-workers=4 jsBrowserTest wasmJsBrowserTest
     if [[ $OSTYPE == darwin* ]]; then step "iOS app" ios_app; fi
 fi
 exit $failed

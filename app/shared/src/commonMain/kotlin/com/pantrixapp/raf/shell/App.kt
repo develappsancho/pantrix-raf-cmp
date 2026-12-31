@@ -9,12 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pantrixapp.raf.core.designsystem.parts.title
 import com.pantrixapp.raf.core.designsystem.theme.RafTheme
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.core.navigation.rememberRouter
+import com.pantrixapp.raf.device.countsTo24Hours
 import com.pantrixapp.raf.device.isDark
 import com.pantrixapp.raf.domain.LanguageRepository
 import com.pantrixapp.raf.domain.PreferencesRepository
@@ -35,6 +35,10 @@ import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedPage
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverContract
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverPage
+import com.pantrixapp.raf.feature.orders.pages.order.OrderPage
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersContract
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersPage
+import com.pantrixapp.raf.feature.orders.pages.orders.views.OrdersArrangement
 import com.pantrixapp.raf.feature.product.pages.product.ProductContract
 import com.pantrixapp.raf.feature.product.pages.product.ProductPage
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsPage
@@ -65,6 +69,7 @@ fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
     RafTheme(
         darkTheme = appearance.isDark ?: isSystemInDarkTheme(),
         locale = remember(language) { PantrixLocale.forLanguageTag(language.tag) },
+        countsTo24Hours = countsTo24Hours(),
         diagnostics = if (isDeveloped) PantrixDiagnostics.Log else PantrixDiagnostics.Off
     ) {
         val router = rememberRouter(addressBar.begin)
@@ -91,11 +96,29 @@ internal fun AppPages(
     models: PageModels = KoinModels
 ) {
     CheckoutEffects(checkout, router::follow)
-    // Whoever signs out leaves the checkout: a guest is asked first who the order is for.
-    LaunchedEffect(state.isGuest) { if (state.isGuest) router.close(Place.Cart, Route.Checkout) }
+    CloseWhatWasAnothers(state, router)
     MovePanes(router, checkout)
     AppFrame(router, state) { route -> Page(route, router, checkout, models) }
 }
+
+/**
+ * Whoever signs out, or comes in as someone else, leaves the checkout and the orders of the one before: they are no one
+ * else's to see. It is not done as the app is made again, before it is known who is in it.
+ */
+@Composable
+private fun CloseWhatWasAnothers(state: AppState, router: Router) {
+    var last by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.customer?.id, state.isGuest) {
+        val now = state.customer?.id ?: if (state.isGuest) GUEST else return@LaunchedEffect
+        if (last != null && last != now) router.close { it.isCustomers }
+        // A guest is asked first who the order is for, also where a browser was given the checkout's address.
+        if (state.isGuest) router.close { it == Route.Checkout }
+        last = now
+    }
+}
+
+/** No customer's number. */
+private const val GUEST = 0
 
 /** The page of a route. This is the one place that knows every feature. */
 @Composable
@@ -111,12 +134,20 @@ private fun Page(route: Route, router: Router, checkout: CheckoutViewModel, mode
 
         Route.Checkout -> CheckoutPage(checkout)
 
-        is Route.Ordered -> OrderedPage(
-            models.ordered(route.number),
-            onFollow = { router.leave(Place.Orders) },
-            onShop = { router.leave(Place.Discover) },
-            onNotHere = { router.close(Place.Cart, route) }
-        )
+        is Route.Ordered -> {
+            val isBeside = OrdersArrangement.of(PantrixTheme.window).showsOrder
+            OrderedPage(
+                models.ordered(route.number),
+                onFollow = {
+                    router.leave(Place.Orders)
+                    router.lookAt(Route.Order(route.number), isBeside)
+                },
+                onShop = { router.leave(Place.Discover) },
+                onNotHere = { router.close { it == route } }
+            )
+        }
+
+        is Route.Order -> OrderPage(models.order(route.number), onBack = router::back)
 
         Route.SignIn -> SignInPage(models.signIn(), onOpen = router::follow)
 
@@ -146,8 +177,7 @@ private fun RootPage(place: Place, router: Router, checkout: CheckoutViewModel, 
             CardsPage(models.cards(), isBesideAccount = true)
         }
 
-        Place.Orders ->
-            UnwrittenPage(place.title(), onBack = { router.select(Place.Discover) })
+        Place.Orders -> TheOrders(router, models)
     }
 }
 
@@ -157,11 +187,11 @@ private fun ListPage(route: Route.Catalog, router: Router, models: PageModels) {
     val isBeside = CatalogArrangement.of(PantrixTheme.window).showsProduct
     CatalogPage(
         models.catalog(route.category),
-        chosen = router.lookedAt[route],
+        chosen = (router.lookedAt[route] as? Route.Product)?.id,
         onOpen = { effect ->
             when (effect) {
                 CatalogContract.Effect.Back -> router.back()
-                is CatalogContract.Effect.Product -> router.lookAt(effect.id, route, isBeside)
+                is CatalogContract.Effect.Product -> router.lookAt(Route.Product(effect.id.number), isBeside)
                 CatalogContract.Effect.Search -> router.search()
                 CatalogContract.Effect.Stockroom -> router.open(Route.Stockroom)
             }
@@ -174,15 +204,38 @@ private fun ListPage(route: Route.Catalog, router: Router, models: PageModels) {
     }
 }
 
+/** The orders, with the one that was looked at last beside them where there is room for both. */
+@Composable
+private fun TheOrders(router: Router, models: PageModels) {
+    val isBeside = OrdersArrangement.of(PantrixTheme.window).showsOrder
+    OrdersPage(
+        models.orders(),
+        chosen = (router.lookedAt[Route.Root(Place.Orders)] as? Route.Order)?.number,
+        onOpen = { effect ->
+            when (effect) {
+                is OrdersContract.Effect.One -> router.lookAt(Route.Order(effect.id), isBeside)
+                OrdersContract.Effect.Shop -> router.select(Place.Discover)
+                OrdersContract.Effect.Stockroom -> router.open(Route.Stockroom)
+            }
+        }
+    ) { id -> OrderPage(models.order(id), isBesideOrders = true) }
+}
+
 /**
- * Takes the checkout and the product of a list from their pages to their places beside the cart and the list, as the
- * window gets room for both, and back to pages of their own where the person was looking at them.
+ * Takes the checkout, the product of a list and one of the orders from their pages to their places beside the cart, the
+ * list and the orders, as the window gets room for both, and back to pages of their own where the person was looking at
+ * them.
  */
 @Composable
 private fun MovePanes(router: Router, checkout: CheckoutViewModel) {
     val window = PantrixTheme.window
     AsItChanges(CartArrangement.of(window).showsCheckout) { router.moveCheckout(it, checkout) }
-    AsItChanges(CatalogArrangement.of(window).showsProduct, router::moveProducts)
+    AsItChanges(CatalogArrangement.of(window).showsProduct) { isBeside ->
+        router.moveLooked(isBeside) { it is Route.Catalog }
+    }
+    AsItChanges(OrdersArrangement.of(window).showsOrder) { isBeside ->
+        router.moveLooked(isBeside) { it == Route.Root(Place.Orders) }
+    }
 }
 
 /**
@@ -202,7 +255,7 @@ private fun AsItChanges(isBeside: Boolean, move: (Boolean) -> Unit) {
 /** Where the person is in the checkout is asked as the window changes, and not followed. */
 private fun Router.moveCheckout(isBeside: Boolean, checkout: CheckoutViewModel) {
     if (isBeside) {
-        close(Place.Cart, Route.Checkout)
+        close { it == Route.Checkout }
     } else if (checkout.state.value.hasWayBack && this[Place.Cart].size == 1) {
         show(Place.Cart, Route.Checkout)
     }
@@ -259,5 +312,5 @@ internal fun Router.follow(effect: AccountContract.Effect) = when (effect) {
 internal fun Router.follow(effect: CheckoutContract.Effect) = when (effect) {
     is CheckoutContract.Effect.Ordered -> show(Place.Cart, Route.Ordered(effect.id))
     CheckoutContract.Effect.Orders -> leave(Place.Orders)
-    CheckoutContract.Effect.Cart -> close(Place.Cart, Route.Checkout)
+    CheckoutContract.Effect.Cart -> close { it == Route.Checkout }
 }

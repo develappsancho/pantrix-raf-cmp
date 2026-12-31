@@ -9,6 +9,8 @@ import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
+import com.pantrixapp.raf.feature.orders.pages.order.OrderViewModel
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
@@ -42,6 +44,13 @@ internal interface PageModels {
     fun ordered(number: String): OrderedViewModel
 
     @Composable
+    fun orders(): OrdersViewModel
+
+    /** The orders have one for each that is looked at beside them. */
+    @Composable
+    fun order(number: String): OrderViewModel
+
+    @Composable
     fun signIn(): SignInViewModel
 
     @Composable
@@ -73,6 +82,12 @@ internal object KoinModels : PageModels {
 
     @Composable
     override fun ordered(number: String): OrderedViewModel = koinViewModel { parametersOf(number) }
+
+    @Composable
+    override fun orders(): OrdersViewModel = koinViewModel()
+
+    @Composable
+    override fun order(number: String): OrderViewModel = koinViewModel(key = "order $number") { parametersOf(number) }
 
     @Composable
     override fun signIn(): SignInViewModel = koinViewModel()

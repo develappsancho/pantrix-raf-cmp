@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.shell
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -70,9 +71,9 @@ private fun Pages(router: Router, page: @Composable (Route) -> Unit) {
     val slow = PantrixTheme.motion.slow
     NavDisplay(
         entries = under + entries.getValue(router.place),
-        transitionSpec = { slideOver(AnimatedContentTransitionScope.SlideDirection.Start, slow, quick) },
-        popTransitionSpec = { slideOver(AnimatedContentTransitionScope.SlideDirection.End, slow, quick) },
-        predictivePopTransitionSpec = { slideOver(AnimatedContentTransitionScope.SlideDirection.End, slow, quick) },
+        transitionSpec = { comeOver(slow, quick) },
+        popTransitionSpec = { goFromOver(slow, quick) },
+        predictivePopTransitionSpec = { goFromOver(slow, quick) },
         onBack = router::back
     )
 }
@@ -97,15 +98,21 @@ private fun rememberPages(router: Router, place: Place, page: @Composable (Route
     )
 }
 
-/** The next page comes in from its side by an eighth of the width, as the one before it fades. */
-private fun AnimatedContentTransitionScope<*>.slideOver(
-    towards: AnimatedContentTransitionScope.SlideDirection,
-    slow: Int,
-    quick: Int
-): ContentTransform {
-    val comes = slideIntoContainer(towards, tween(slow)) { it / SHARE } + fadeIn(tween(quick))
-    val goes = slideOutOfContainer(towards, tween(slow)) { it / SHARE } + fadeOut(tween(quick))
-    return comes togetherWith goes
+/**
+ * The next page comes in from its side by an eighth of the width, as the one before it fades.
+ *
+ * The one before stays where it is. Compose leaves a page off its place that was sliding out as its window changed size
+ * and it was called back: a folding phone that is opened while a page comes in does just that.
+ */
+private fun AnimatedContentTransitionScope<*>.comeOver(slow: Int, quick: Int): ContentTransform {
+    val comes = slideIntoContainer(SlideDirection.Start, tween(slow)) { it / SHARE } + fadeIn(tween(quick))
+    return comes togetherWith fadeOut(tween(quick))
+}
+
+/** The same the other way: the page on top goes to where it came from. */
+private fun AnimatedContentTransitionScope<*>.goFromOver(slow: Int, quick: Int): ContentTransform {
+    val goes = slideOutOfContainer(SlideDirection.End, tween(slow)) { it / SHARE } + fadeOut(tween(quick))
+    return fadeIn(tween(quick)) togetherWith goes
 }
 
 private const val SHARE = 8

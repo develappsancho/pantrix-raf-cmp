@@ -50,6 +50,10 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] Under "As the system" the account says "Follows the device", and both siblings "Follows the phone": a computer is none.
 - [ ] No board draws signing in in a wide window. Here it is one column in the middle of the desktop's and the web's, and two
   halves elsewhere, as in Raf Android.
+- [ ] In a wide window the orders keep the filter of a phone, which DuoAcikSiparis and MasaSiparis leave out: nothing else
+  would tell those on their way from those that came. So it is in the three projects; the owner says which it is to be.
+- [ ] An order's number is in JetBrains Mono, as drawn, which a browser needs with the app. Both siblings have the system's
+  own typeface there. An hour has a colon in Turkish, 08:42, as the system writes it in the siblings; the boards have a dot.
 - [ ] Raf iOS has two sentences of a card's faults with their number in them, "it has 16 digits" and the test card's, and
   both siblings have the system write a day. They read the same, and are in the comparison's list of what is known.
 
@@ -66,7 +70,8 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] The question for consent at the first opening is drawn (Onay) and not written, and no step names it yet. It is of use
   once there is an SDK to be allowed. Until then the consent is off, and is given in the account. So it is in the three
   projects.
-- [ ] "Report a problem" is drawn in the account and is not there: it is the SDK's own feedback, which comes with it.
+- [ ] "Report a problem" is drawn in the account, and "Write about this order" on an order's page, and neither is there:
+  they are the SDK's own feedback, which comes with it. So it is in the three projects.
 - [ ] Whoever signs out while the bank is still asked has the order placed among a guest's, and not among theirs. So it is in
   the three projects.
 - [ ] The words of a sample customer's first orders are in the language they were first looked at in: their addresses are kept
@@ -74,7 +79,8 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] A server that is started again knows none of the keys it gave before: whoever was signed in is a guest again as the
   account is opened. DummyJSON does not have it so. A secret that outlives the server would have to be handed to it.
 - [ ] The app's version is in `gradle.properties` and, for iOS, in `app/iosApp/Configuration/Raf.xcconfig` once more.
-- [ ] "Follow the order" and "Look at your orders" lead to the place of the orders, which is not written yet.
+- [x] "Follow the order" and "Look at your orders" lead to the place of the orders, which is not written yet. Closed
+  2026-12-31 with it: "Follow the order" opens the order itself, among the others or beside them.
 - [ ] In a browser, Back leaves the checkout without the question that is asked of the page's own way back. Nothing is lost:
   what was written is there again with Forward, until the page is loaded anew.
 - [ ] In a browser's tab that was drawn twice a second, behind other windows, digits typed with spaces between them were
@@ -93,6 +99,10 @@ This project follows the board. The first four are in Raf Android's list too.
 - [x] The customer's name at the foot of a wide window's sidebar is drawn and not there: no one can sign in yet. Closed
   2026-12-31 with the page one signs in on.
 - [ ] The red dot on the stockroom's button, drawn while something is set to go wrong, comes with the stockroom.
+- [ ] Compose leaves a page off its place that was sliding out as its window changed size and it was called back. An
+  iPhone Duo that was opened while an order's page came in had the orders half under the places at the side. Here the
+  page under another slides no more, it fades alone. Raf Android slides it in the same way, and was not looked at. Seen
+  2026-12-31.
 - [ ] On the desktop a library prints that it found no SLF4J logger. It is harmless.
 - [ ] The desktop's own window was opened and asked the server, and was not looked at: macOS does not let the tool that
   wrote it see the screen. Its pages are drawn by the tests, in the same Skia. Seen 2026-12-30.

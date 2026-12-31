@@ -1,5 +1,11 @@
 package com.pantrixapp.raf.device
 
+import androidx.compose.runtime.Composable
+
+/** Whether the device counts the hours of a day to 24. */
+@Composable
+internal expect fun countsTo24Hours(): Boolean
+
 /** Where the backend of this computer is, seen from the platform. */
 internal expect val developmentServer: String
 

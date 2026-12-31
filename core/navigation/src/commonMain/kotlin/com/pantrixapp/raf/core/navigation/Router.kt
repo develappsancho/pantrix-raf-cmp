@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.pantrixapp.raf.domain.ProductId
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -24,10 +23,10 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
         private set
 
     private val opened = mutableStateMapOf<Place, List<Route>>().apply { putAll(pages) }
-    private val looked = mutableStateMapOf<Route.Catalog, ProductId>()
+    private val looked = mutableStateMapOf<Route, Route>()
 
-    /** The product of each list that was looked at last. */
-    val lookedAt: Map<Route.Catalog, ProductId> get() = looked
+    /** What was looked at last from each list: a product of a shelf, an order of the orders. */
+    val lookedAt: Map<Route, Route> get() = looked
 
     /** Whether someone went to the search to type, and the field has not taken the keyboard for it yet. */
     var isAskedToType: Boolean by mutableStateOf(false)
@@ -65,30 +64,33 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
     }
 
     /**
-     * Looks at a product of a list.
+     * Looks at something from the list that is open.
      *
      * @param isBeside Whether it stands beside the list. Where there is no room for both it has a page of its own.
      */
-    fun lookAt(id: ProductId, list: Route.Catalog, isBeside: Boolean) {
-        looked[list] = id
-        if (!isBeside) open(Route.Product(id.number))
+    fun lookAt(page: Route, isBeside: Boolean) {
+        // The second press of an impatient finger comes while the page is open already.
+        if (this.page.lists(page)) looked[this.page] = page
+        if (!isBeside) open(page)
     }
 
     /**
-     * Takes the product that is looked at from its page to its place beside the list, as the window gets room for both,
-     * and back to a page of its own. It is the same product as a folding phone is opened and closed.
+     * Takes what is looked at from its page to its place beside its list, as the window gets room for both, and back to
+     * a page of its own. It is the same one as a folding phone is opened and closed.
+     *
+     * @param isIt Which lists have room for it, or have it no more.
      */
-    fun moveProducts(isBeside: Boolean) = Place.entries.forEach { place ->
-        val pages = opened[place].orEmpty()
-        val top = pages.lastOrNull()
+    fun moveLooked(isBeside: Boolean, isIt: (list: Route) -> Boolean) = Place.entries.forEach { place ->
+        val pages = this[place]
+        val top = pages.last()
         if (isBeside) {
-            val list = pages.dropLast(1).lastOrNull()
-            if (top is Route.Product && list is Route.Catalog) {
-                looked[list] = top.id
-                opened[place] = pages.dropLast(1)
+            val list = pages.dropLast(1).lastOrNull() ?: return@forEach
+            if (isIt(list) && list.lists(top)) {
+                looked[list] = top
+                opened[place] = opened[place].orEmpty().dropLast(1)
             }
-        } else if (top is Route.Catalog) {
-            looked[top]?.let { opened[place] = pages + Route.Product(it.number) }
+        } else if (isIt(top)) {
+            looked[top]?.let { opened[place] = opened[place].orEmpty() + it }
         }
     }
 
@@ -108,9 +110,10 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
         opened[place] = listOf(route)
     }
 
-    /** Closes a page of a place and those over it, where it is open. */
-    fun close(place: Place, route: Route) {
-        opened[place] = opened[place].orEmpty().takeWhile { it != route }
+    /** Closes some pages and those over them, wherever they are open, and forgets that they were looked at. */
+    fun close(isIt: (Route) -> Boolean) {
+        Place.entries.forEach { place -> opened[place] = opened[place].orEmpty().takeWhile { !isIt(it) } }
+        looked.filterValues(isIt).keys.forEach(looked::remove)
     }
 
     /** Closes the open pages and goes to a place's first one. */
@@ -132,19 +135,19 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
     private data class Kept(val place: Place, val pages: Map<Place, List<Route>>, val looked: List<Looked>)
 
     @Serializable
-    private data class Looked(val list: Route.Catalog, val product: Int)
+    private data class Looked(val list: Route, val page: Route)
 
     companion object {
         /** Keeps where the person is while Android makes the app again. */
         val Saver: Saver<Router, String> = Saver(
             save = { router ->
-                val looked = router.looked.map { (list, product) -> Looked(list, product.number) }
+                val looked = router.looked.map { (list, page) -> Looked(list, page) }
                 Json.encodeToString(Kept(router.place, router.opened.toMap(), looked))
             },
             restore = { text ->
                 val kept = Json.decodeFromString<Kept>(text)
                 Router(kept.place, kept.pages).apply {
-                    kept.looked.forEach { looked[it.list] = ProductId(it.product) }
+                    kept.looked.forEach { looked[it.list] = it.page }
                 }
             }
         )

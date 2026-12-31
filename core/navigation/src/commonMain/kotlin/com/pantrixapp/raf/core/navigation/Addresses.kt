@@ -14,6 +14,7 @@ val Route.address: String
         is Route.Reviews -> "#$REVIEWS?$ID=$number"
         Route.Checkout -> "#$CHECKOUT"
         is Route.Ordered -> "#$ORDERED?$ID=$number"
+        is Route.Order -> "#$ORDER?$ID=$number"
         Route.SignIn -> "#$SIGN_IN"
         Route.Cards -> "#$CARDS"
         Route.Stockroom -> "#$STOCKROOM"
@@ -31,6 +32,7 @@ fun routeAt(address: String): Route? {
         REVIEWS -> number?.let(Route::Reviews)
         CHECKOUT -> Route.Checkout
         ORDERED -> asked[ID]?.takeIf { it.isNotEmpty() }?.let(Route::Ordered)
+        ORDER -> asked[ID]?.takeIf { it.isNotEmpty() }?.let(Route::Order)
         SIGN_IN -> Route.SignIn
         CARDS -> Route.Cards
         STOCKROOM -> Route.Stockroom
@@ -48,6 +50,7 @@ fun pagesAt(address: String): List<Route> {
         null, begin -> listOf(begin)
         is Route.Reviews -> listOf(begin, Route.Product(route.number), route)
         Route.Checkout, is Route.Ordered -> listOf(begin, Route.Root(Place.Cart), route)
+        is Route.Order -> listOf(begin, Route.Root(Place.Orders), route)
         Route.Cards -> listOf(begin, Route.Root(Place.Account), route)
         else -> listOf(begin, route)
     }
@@ -58,6 +61,7 @@ private const val PRODUCT = "product"
 private const val REVIEWS = "reviews"
 private const val CHECKOUT = "checkout"
 private const val ORDERED = "ordered"
+private const val ORDER = "order"
 private const val SIGN_IN = "signin"
 private const val CARDS = "cards"
 private const val STOCKROOM = "stockroom"

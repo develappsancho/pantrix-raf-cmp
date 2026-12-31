@@ -18,7 +18,8 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Sepet; adresleri, test kartları ve bankanın yanıtlarıyla ödeme; verilmiş sipariş | Dört platformda yazıldı |
 | Arama; sıralaması ve süzgeciyle liste; listenin yanında ürün | Dört platformda yazıldı |
 | Örnek müşteri olarak giriş (sepet misafirden ister); izni, kayıtlı kartları, dili ve görünümüyle hesap | Dört platformda yazıldı |
-| Siparişler, depo | Henüz değil |
+| Siparişler; her birinin kapıya kadar yolu ve içindekiler, yer olan pencerede öbürlerinin yanında | Dört platformda yazıldı |
+| Depo | Henüz değil |
 | İlk açılışta izin sorusu, "sorun bildir" | Henüz değil: SDK ile gelecekler. O zamana kadar izin kapalıdır ve hesaptan verilir |
 | Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
 
@@ -133,6 +134,8 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
   koyduğu, kim girerse onunla gider.
 - **Dil** hemen değişir. Android 13'ten sonra ve iOS'ta sistemin uygulama için tuttuğu dildir, sistem ayarlarında da
   görünür; başka yerde uygulama kendisi tutar. Açık mı koyu mu olduğu da hiçbir şey çizilmeden önce bilinir.
+- **Siparişin yolunu** saat söyler, çünkü örnek bir mağazanın siparişini kimse getirmez: yarım saatte raftan çıkar, gününün
+  sabahı dağıtıma çıkar, öğleden sonra kapıdadır. Saatler cihazda nasılsa öyle, 12 ya da 24 üzerinden yazılır.
 - **Cihazda kalanlar.** Müşteri, sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya
   kimin girdiği, ne arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
@@ -181,6 +184,6 @@ durur. Değişmesi istenen bir resim `./gradlew recordRoborazziJvm` ile yeniden 
 
 ## Lisanslar
 
-Yazı tipleri Bricolage Grotesque, Figtree ve Readex Pro; her biri SIL Open Font License ile. Lisansları uygulamayla
-birlikte gider: `core/designsystem/src/commonMain/composeResources/files/licences`. Ürünlerin verisi DummyJSON'ın, MIT
-Lisansı ile. Fotoğrafları DummyJSON'ın adresinden gösterilir ve burada tutulmaz, çünkü lisansları belirtilmemiş.
+Yazı tipleri Bricolage Grotesque, Figtree, Readex Pro ve JetBrains Mono'nun temel harfleri; her biri SIL Open Font License ile.
+Lisansları uygulamayla birlikte gider: `core/designsystem/src/commonMain/composeResources/files/licences`. Ürünlerin verisi
+DummyJSON'ın, MIT Lisansı ile. Fotoğrafları DummyJSON'ın adresinden gösterilir ve burada tutulmaz, çünkü lisansları belirtilmemiş.

@@ -61,7 +61,9 @@ import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleLamp
 import com.pantrixapp.raf.domain.sampleOffers
 import com.pantrixapp.raf.domain.sampleOrder
+import com.pantrixapp.raf.domain.sampleOrders
 import com.pantrixapp.raf.domain.sampleShelf
+import com.pantrixapp.raf.domain.sampleTime
 import com.pantrixapp.raf.domain.sampleWork
 import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
 import com.pantrixapp.raf.feature.account.pages.cards.CardsViewModel
@@ -70,6 +72,8 @@ import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
+import com.pantrixapp.raf.feature.orders.pages.order.OrderViewModel
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
@@ -79,6 +83,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** The whole shop in memory, with what the previews and the app's own tests show: no server, no file. */
 internal class SampleShop(
@@ -163,17 +168,17 @@ internal class SampleShop(
     }
 
     private val orders = object : OrderRepository {
-        private var placed: Order? = null
-        override val orders: Flow<List<Order>> = flowOf(List(ORDERS) { sampleOrder.copy(id = "RF-2612-0$it") })
+        private val held = MutableStateFlow(if (customer == null) emptyList() else sampleOrders)
+        override val orders: Flow<List<Order>> = held
 
         override suspend fun countOf(customer: Customer): Int =
             sampleOffers.first { it.customer.id == customer.id }.orderCount
 
         override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order =
             sampleOrder.copy(lines = cart.lines, bill = Bill(cart), address = address, payment = payment)
-                .also { placed = it }
+                .also { order -> held.update { orders -> listOf(order) + orders.filter { it.id != order.id } } }
 
-        override suspend fun order(id: String): Order? = (placed ?: sampleOrder).takeIf { it.id == id }
+        override suspend fun order(id: String): Order? = held.value.firstOrNull { it.id == id }
     }
 
     private val searches = object : RecentSearchRepository {
@@ -235,6 +240,15 @@ internal class SampleShop(
 
     fun ordered(number: String) = OrderedViewModel(number, LoadOrder(orders), LoadOrderedProducts(products))
 
+    /** On the day the boards were drawn for. */
+    private val today = object : Clock {
+        override fun now(): Instant = sampleTime(day = 26)
+    }
+
+    fun orders() = OrdersViewModel(WatchOrders(orders), LoadCatalog(products), today)
+
+    fun order(number: String) = OrderViewModel(number, LoadOrder(orders), LoadOrderedProducts(products), today)
+
     fun signIn() = SignInViewModel(LoadCustomers(session, orders), Session(session))
 
     fun account() = AccountViewModel(
@@ -248,8 +262,4 @@ internal class SampleShop(
     )
 
     fun cards() = CardsViewModel(savedCards, Clock.System)
-
-    private companion object {
-        const val ORDERS = 3
-    }
 }

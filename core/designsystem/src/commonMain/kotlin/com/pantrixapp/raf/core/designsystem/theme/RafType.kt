@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.sp
 import com.pantrixapp.raf.core.designsystem.generated.resources.Res
 import com.pantrixapp.raf.core.designsystem.generated.resources.bricolage_grotesque
 import com.pantrixapp.raf.core.designsystem.generated.resources.figtree
+import com.pantrixapp.raf.core.designsystem.generated.resources.jetbrains_mono
 import com.pantrixapp.raf.core.designsystem.generated.resources.readex_pro
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixui.foundation.theme.PantrixTheme
@@ -26,10 +27,16 @@ internal fun rememberRafTypography(language: AppLanguage): PantrixTypography {
     val isArabic = language == AppLanguage.Arabic
     val text = rememberPantrixFontFamily(if (isArabic) ReadexPro else Figtree)
     val heading = rememberPantrixFontFamily(if (isArabic) ReadexPro else Bricolage)
-    return remember(isArabic, text, heading) { rafTypography(isArabic, text, heading) }
+    val code = rememberPantrixFontFamily(JetBrainsMono)
+    return remember(isArabic, text, heading, code) { rafTypography(isArabic, text, heading, code) }
 }
 
-private fun rafTypography(isArabic: Boolean, text: FontFamily, heading: FontFamily): PantrixTypography {
+private fun rafTypography(
+    isArabic: Boolean,
+    text: FontFamily,
+    heading: FontFamily,
+    code: FontFamily
+): PantrixTypography {
     fun title(size: Int, arabic: Int, line: Int, spacing: Double) = TextStyle(
         fontFamily = heading,
         fontWeight = if (isArabic) FontWeight.SemiBold else FontWeight.Bold,
@@ -58,7 +65,7 @@ private fun rafTypography(isArabic: Boolean, text: FontFamily, heading: FontFami
         footnote = words(13, line = 18),
         caption = words(11, line = 14, weight = FontWeight.SemiBold),
         code = TextStyle(
-            fontFamily = FontFamily.Monospace,
+            fontFamily = code,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
             lineHeight = 18.sp
@@ -107,9 +114,12 @@ private val ReadexPro = variable(Res.font.readex_pro)
 private val Figtree = variable(Res.font.figtree, fallbacks = ReadexPro.fonts)
 private val Bricolage = variable(Res.font.bricolage_grotesque, fallbacks = ReadexPro.fonts)
 
+/** An order's number, in the letters and digits it can have: a browser has no such typeface of its own. */
+private val JetBrainsMono = PantrixTypeface(listOf(PantrixFont(Res.font.jetbrains_mono, FontWeight.Medium)))
+
 /** The typefaces of a language, for a browser to wait for: it draws no letter before its typeface has come. */
 fun rafTypefaces(language: AppLanguage): List<PantrixTypeface> =
-    if (language == AppLanguage.Arabic) listOf(ReadexPro) else listOf(Figtree, Bricolage)
+    (if (language == AppLanguage.Arabic) listOf(ReadexPro) else listOf(Figtree, Bricolage)) + JetBrainsMono
 
 /**
  * A variable font, one file for every weight.

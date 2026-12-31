@@ -3,7 +3,10 @@ package com.pantrixapp.raf.core.designsystem.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,6 +54,7 @@ import com.pantrixui.foundation.token.typography.TypeRole
  * @param locale The language and the ways of writing of the person: the device's unless it is said. The app speaks
  *   English where it has no words in it, and its numbers are written as in English then: a number beside a word is
  *   written in the word's language.
+ * @param countsTo24Hours Whether the hours of a day are counted to 24: as the language has it unless it is said.
  * @param analytics Who hears of each press.
  * @param diagnostics Who hears of what a running screen shows wrong.
  */
@@ -58,6 +62,7 @@ import com.pantrixui.foundation.token.typography.TypeRole
 fun RafTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     locale: PantrixLocale = systemPantrixLocale(),
+    countsTo24Hours: Boolean = AppLanguage.of(locale.languageTag) == AppLanguage.Turkish,
     analytics: PantrixAnalytics = LocalPantrixAnalytics.current,
     diagnostics: PantrixDiagnostics = LocalPantrixDiagnostics.current,
     content: @Composable () -> Unit
@@ -80,10 +85,12 @@ fun RafTheme(
         styles = Styles,
         locale = spoken,
         analytics = analytics,
-        diagnostics = diagnostics,
-        content = content
-    )
+        diagnostics = diagnostics
+    ) { CompositionLocalProvider(LocalCountsTo24Hours provides countsTo24Hours, content = content) }
 }
+
+/** Whether the hours of a day are counted to 24. It is the device's to say, and no language's. */
+val LocalCountsTo24Hours: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { true }
 
 private val Spacing = PantrixSpacing(xl = 20.dp, xxl = 24.dp)
 

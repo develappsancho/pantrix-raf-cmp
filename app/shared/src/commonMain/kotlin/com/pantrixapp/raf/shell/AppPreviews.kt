@@ -22,6 +22,7 @@ import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.sampleCart
 import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleOrder
+import com.pantrixapp.raf.domain.sampleOrders
 
 // The whole app in each of the boards' windows, with its bars, over a shop in memory: these are the app itself, and can
 // be pressed in the interactive mode. The states of a screen are in its own previews.
@@ -118,8 +119,23 @@ private fun TheCards(@PreviewParameter(BoardWindows::class) window: BoardWindow)
 
 @WindowPreviews
 @Composable
-private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+private fun TheOrders(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
     RafPreview(window) { SampleApp(Router(Place.Orders)) }
+
+@WindowPreviews
+@Composable
+private fun TheOrdersInTheDark(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window, dark = true) { SampleApp(Router(Place.Orders)) }
+
+@WindowPreviews
+@Composable
+private fun OneOrder(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(ordersRouter()) }
+
+@WindowPreviews
+@Composable
+private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(sampleRouter(Route.Stockroom)) }
 
 @PhonePreviews
 @Composable
@@ -170,6 +186,12 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
     override fun ordered(number: String) = viewModel { shop.ordered(number).shown() }
 
     @Composable
+    override fun orders() = viewModel { shop.orders().shown() }
+
+    @Composable
+    override fun order(number: String) = viewModel(key = number) { shop.order(number).shown() }
+
+    @Composable
     override fun signIn() = viewModel { shop.signIn().shown() }
 
     @Composable
@@ -184,6 +206,9 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
 private fun boughtShop() = remember { SampleShop(sampleCart) }
 
 internal fun cartRouter(vararg routes: Route) = Router(Place.Cart, mapOf(Place.Cart to routes.toList()))
+
+internal fun ordersRouter() =
+    Router(Place.Orders, mapOf(Place.Orders to listOf(Route.Order(sampleOrders.first().id))))
 
 internal fun sampleRouter(vararg routes: Route) = Router(pages = mapOf(Place.Discover to routes.toList()))
 

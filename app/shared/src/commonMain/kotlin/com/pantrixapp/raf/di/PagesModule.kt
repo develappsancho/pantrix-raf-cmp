@@ -10,6 +10,8 @@ import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
 import com.pantrixapp.raf.feature.checkout.pages.ordered.OrderedViewModel
 import com.pantrixapp.raf.feature.discover.pages.discover.DiscoverViewModel
+import com.pantrixapp.raf.feature.orders.pages.order.OrderViewModel
+import com.pantrixapp.raf.feature.orders.pages.orders.OrdersViewModel
 import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
@@ -34,4 +36,6 @@ internal val pagesModule = module {
     viewModel { AccountViewModel(get(), get(), get(), get(), get(), get(), AppVersion(BUILT_VERSION)) }
     viewModel { CardsViewModel(get(), Clock.System) }
     viewModel { (number: String) -> OrderedViewModel(number, get(), get()) }
+    viewModel { OrdersViewModel(get(), get(), Clock.System) }
+    viewModel { (number: String) -> OrderViewModel(number, get(), get(), Clock.System) }
 }

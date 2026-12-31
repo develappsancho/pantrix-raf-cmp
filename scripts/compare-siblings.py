@@ -37,10 +37,12 @@ OWN = (
 KNOWN = {
     "Raf Android": {
         "core/designsystem: day": "Raf Android has the system write a day",
+        "feature/orders: date": "Raf Android has the system write a day",
         "feature/account: asSystemWords": "a computer is no phone",
     },
     "Raf iOS": {
         "core/designsystem: day": "Raf iOS has the system write a day",
+        "feature/orders: date": "Raf iOS has the system write a day",
         "feature/account: asSystemWords": "a computer is no phone",
         "core/designsystem: cardTooShort": "Raf iOS has the 16 in the sentence",
         "core/designsystem: cardNoTest": "Raf iOS has the test card's number in the sentence",
