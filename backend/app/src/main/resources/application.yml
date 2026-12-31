@@ -1,6 +1,10 @@
 spring:
   application:
     name: raf-backend
+  # An answer that is held back holds no thread of the few a server has.
+  threads:
+    virtual:
+      enabled: true
   web:
     resources:
       add-mappings: false

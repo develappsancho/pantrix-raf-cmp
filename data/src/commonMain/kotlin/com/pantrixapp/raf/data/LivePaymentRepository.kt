@@ -91,8 +91,10 @@ internal class LivePaymentRepository(
         }
     }
 
-    private companion object {
-        const val NAME = "cards"
+    companion object {
+        private const val NAME = "cards"
+
+        /** The statuses the bank's two addresses answer with: a yes, and a no. */
         const val ACCEPTED = 200
         const val DECLINED = 402
     }

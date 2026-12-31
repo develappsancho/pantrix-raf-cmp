@@ -26,6 +26,7 @@ import kotlinx.serialization.Serializable
  *
  * @param store Where the customer is kept.
  * @param secrets Where the server's keys are, so that no one else reads them.
+ * @param life Tells how long a sign-in holds, in minutes. It is renewed after that.
  * @param handOver Goes over to what another customer has on this device, or a guest.
  */
 internal class LiveSessionRepository(
@@ -33,6 +34,7 @@ internal class LiveSessionRepository(
     private val store: DocumentStore,
     private val secrets: DocumentStore,
     private val samples: Once<ShopSamples>,
+    private val life: suspend () -> Int,
     private val handOver: suspend (Customer?) -> Unit
 ) : SessionRepository {
     private val kept = Kept(
@@ -57,7 +59,7 @@ internal class LiveSessionRepository(
             is NetworkAnswer.Success -> answer.answer
             is NetworkAnswer.Failed -> return Outcome.Failed(answer.failure.toShopFailure())
         }
-        val request = SignInRequest(account.username, account.password, LIFE_MINUTES)
+        val request = SignInRequest(account.username, account.password, life())
         when (val answer = server.ask { signIn(request) }) {
             is NetworkAnswer.Success -> enter(customer.copy(username = account.username), answer.answer)
             is NetworkAnswer.Failed -> return Outcome.Failed(answer.failure.toShopFailure())
@@ -74,8 +76,10 @@ internal class LiveSessionRepository(
         if (answer == NetworkAnswer.Failed(NetworkFailure.Status(UNAUTHORIZED))) renew(keys)
     }
 
+    override suspend fun renew(): Unit = door.withLock { secrets.read<Keys>(KEYS)?.let { renew(it) } }
+
     private suspend fun renew(keys: Keys) {
-        when (val answer = server.ask { renew(RenewRequest(keys.refresh, LIFE_MINUTES)) }) {
+        when (val answer = server.ask { renew(RenewRequest(keys.refresh, life())) }) {
             is NetworkAnswer.Success -> withContext(NonCancellable) { secrets.write(KEYS, answer.answer.toKeys()) }
             is NetworkAnswer.Failed -> if (answer.failure.isRefusal) leave()
         }
@@ -107,7 +111,6 @@ internal class LiveSessionRepository(
     private companion object {
         const val CUSTOMER = "customer"
         const val KEYS = "session"
-        const val LIFE_MINUTES = 60
         const val UNAUTHORIZED = 401
         val REFUSALS = 400..499
     }

@@ -210,6 +210,9 @@ class Session(private val session: SessionRepository) {
 
     /** Asks whether the sign-in still holds. Where it could not be renewed the shop has a guest in it again. */
     suspend fun confirm() = session.confirm()
+
+    /** Gives whoever is in the shop new keys, for as long as a sign-in holds now. */
+    suspend fun renew() = session.renew()
 }
 
 /** The orders of whoever is in the shop, as they are and as they change. */

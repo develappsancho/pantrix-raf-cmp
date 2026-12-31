@@ -39,9 +39,13 @@ internal val shopModule = module {
     single<LanguageRepository> { DeviceLanguages(get()) }
     single {
         val languages = get<LanguageRepository>()
-        ShopData(get(), ShopStores(get(Copies), get(Own), get(Secrets)), { languages.spoken }, scope = get())
+        val stores = ShopStores(get(Copies), get(Own), get(Secrets))
+        ShopData(get(), stores, { languages.spoken }, scope = get(), faults = get())
     }
     single { get<ShopData>().preferences }
+    single { get<ShopData>().scenarios }
+    single { get<ShopData>().server }
+    single { get<ShopData>().stage }
 
     factory { LoadWeeklyShelf(get<ShopData>().products) }
     factory { LoadCatalog(get<ShopData>().products) }

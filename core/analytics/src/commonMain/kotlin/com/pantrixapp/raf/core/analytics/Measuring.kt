@@ -39,7 +39,12 @@ interface CustomerTracking {
 data class KnownCustomer(val id: String, val properties: Map<String, String>) {
     /** @param username What the shop's server calls the customer. */
     constructor(username: String, kind: String, language: String) :
-        this("raf-$username", mapOf("kind" to kind, "language" to language))
+        this(idOf(username), mapOf("kind" to kind, "language" to language))
+
+    companion object {
+        /** The name a customer is found by in Pantrix Console, out of the one the shop's server has for them. */
+        fun idOf(username: String): String = "raf-$username"
+    }
 }
 
 /** Whether the app ended by itself the last time it ran. */

@@ -17,6 +17,7 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The server beside DummyJSON's own answers of 2026-12-30, in `dummyjson/`: what the app reads from the one it reads
@@ -163,6 +164,25 @@ class RafBackendTest
             assertEquals(503, bank(503)["status"].asInt())
             assertEquals("Status code '999' is not supported", send("/http/999", payment, 500)["message"].asString())
             assertEquals("Status code 'abc' is invalid", send("/http/abc", payment, 500)["message"].asString())
+        }
+
+        @Test
+        fun `any question may be answered with a status that is asked for`() {
+            assertEquals(send("/http/500", "{}", 500), ask("/http/500", status = 500))
+        }
+
+        @Test
+        fun `an answer is held back for as long as it is asked to be, and no longer than DummyJSON does`() {
+            val began = System.nanoTime()
+            assertEquals(47, ask("/products/47?select=id&delay=120")["id"].asInt())
+            assertTrue(System.nanoTime() - began >= 120_000_000)
+            listOf("0", "", "1.5").forEach { assertEquals(47, ask("/products/47?delay=$it")["id"].asInt()) }
+
+            fun refused(delay: String) = ask("/products/47?delay=$delay", status = 400)["message"].asString()
+            assertEquals("Delay should be less than 5 seconds (5000 milliseconds)", refused("5001"))
+            listOf("abc", "-5").forEach {
+                assertEquals("Delay should be a positive number in milliseconds", refused(it))
+            }
         }
 
         @Test

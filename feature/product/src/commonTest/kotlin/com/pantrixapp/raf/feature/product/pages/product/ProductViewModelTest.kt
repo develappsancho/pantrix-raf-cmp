@@ -17,6 +17,7 @@ import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.ShopFailure
+import com.pantrixapp.raf.domain.StageMark
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.sampleProduct
 import com.pantrixapp.raf.feature.product.pages.product.ProductContract.Action
@@ -58,8 +59,10 @@ class ProductViewModelTest {
         }
     }
 
+    private val marks = mutableListOf<StageMark>()
+
     private fun viewModel(cart: CartRepository = this.cart) =
-        ProductViewModel(lamp.number, LoadProduct(products), AddToCart(cart), WatchCart(cart), events)
+        ProductViewModel(lamp.number, LoadProduct(products), AddToCart(cart), WatchCart(cart), events, marks::add)
 
     private fun loaded(stock: Int = 9, cart: CartRepository = this.cart): ProductViewModel {
         everySuspend { products.product(lamp) } returns Outcome.Success(Fetched(sampleProduct(stock = stock)))
@@ -157,5 +160,15 @@ class ProductViewModelTest {
         viewModel.onAction(Action.Open(Effect.Cart))
         assertNull(viewModel.state.value.added)
         assertEquals(listOf<Effect>(Effect.Cart), recording.effects)
+    }
+
+    @Test
+    fun `it is told that the photo was opened as it is shown`() = runViewModelTest {
+        val viewModel = loaded()
+        assertEquals(emptyList(), marks)
+        viewModel.onAction(Action.OpenPhoto)
+        assertTrue(viewModel.state.value.showsPhoto)
+        viewModel.onAction(Action.ClosePhoto)
+        assertEquals(listOf(StageMark.PhotoOpened), marks)
     }
 }

@@ -143,9 +143,22 @@ class RouterTest {
         router.moveLooked(isBeside = false) { it == orders }
         assertEquals(order, router.page)
         router.back()
-        router.open(Route.Stockroom)
+        router.open(Route.Cards)
         router.moveLooked(isBeside = true) { it == orders }
-        assertEquals(Route.Stockroom, router.page)
+        assertEquals(Route.Cards, router.page)
+    }
+
+    @Test
+    fun `the stockroom stands over the page that is open and the way back closes it first`() {
+        router.open(lamp)
+        router.open(Route.Stockroom)
+        assertEquals(lamp, router.page)
+        assertEquals(listOf(Route.Root(Place.Discover), lamp, Route.Stockroom), router.trail)
+        router.back()
+        assertFalse(router.showsStockroom)
+        assertEquals(lamp, router.page)
+        router.back()
+        assertEquals(Route.Root(Place.Discover), router.page)
     }
 
     @Test
@@ -183,11 +196,15 @@ class RouterTest {
         router.open(kitchen)
         router.lookAt(lamp, isBeside = false)
         router.select(Place.Orders)
+        router.visitShop()
+        router.open(Route.Stockroom)
         val kept = with(Router.Saver) { SaverScope { true }.save(router) }
         val restored = assertNotNull(Router.Saver.restore(assertNotNull(kept)))
         assertEquals(Place.Orders, restored.place)
         assertEquals(router[Place.Discover], restored[Place.Discover])
         assertEquals<Route?>(lamp, restored.lookedAt[kitchen])
+        assertTrue(restored.showsStockroom)
+        assertEquals(1, restored.visit)
         // Made again, in another language too, it is no call to type.
         assertFalse(restored.isAskedToType)
     }

@@ -19,11 +19,9 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Arama; sıralaması ve süzgeciyle liste; listenin yanında ürün | Dört platformda yazıldı |
 | Örnek müşteri olarak giriş (sepet misafirden ister); izni, kayıtlı kartları, dili ve görünümüyle hesap | Dört platformda yazıldı |
 | Siparişler; her birinin kapıya kadar yolu ve içindekiler, yer olan pencerede öbürlerinin yanında | Dört platformda yazıldı |
-| Depo | Henüz değil |
+| Depo: sunumu yapanın neyin ters gideceğini kurduğu yer; mağazada olan yedi senaryo, konsolda aranacak ad, kendi sunucun | Dört platformda yazıldı. SDK'nın denetleyicisine giden düğmesi SDK ile gelecek |
 | İlk açılışta izin sorusu, "sorun bildir" | Henüz değil: SDK ile gelecekler. O zamana kadar izin kapalıdır ve hesaptan verilir |
 | Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
-
-Henüz yazılmamış bir sayfa bunu söyler ve mağazaya geri götürür.
 
 ## İlk derlemeden önce: bir GitHub anahtarı
 
@@ -39,7 +37,8 @@ Sunucu anahtar istemez: Pantrix olmadan derlenir.
 
 ## Çalıştırma
 
-JDK 21, AGP 9.5'i açan Android Studio ve Android SDK 37.2; iOS için Xcode 27'li bir Mac.
+JDK 21, AGP 9.5'i açan Android Studio ve Android SDK 37.2; C ile yazılmış tek bir işlev için onun NDK 28.2.13676358 ve
+CMake 3.22.1'i, ki SDK'nın lisansları kabul edildiyse Gradle indirir; iOS için Xcode 27'li bir Mac.
 
 Önce sunucu. `localhost:8190`'da, yalnız bu bilgisayarı dinler:
 
@@ -80,7 +79,7 @@ Android'in yayın derlemesi yalnız HTTPS konuşur; onu konuşan bir sunucu iste
 
 | Konu | |
 | :--- | :--- |
-| Dil ve araçlar | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21 |
+| Dil ve araçlar | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21, NDK 28.2 |
 | Arayüz | Compose Multiplatform 1.13.0, Pantrix UI 1.1.0; Material yok |
 | Gezinme ve durum | Navigation 3 1.2.0, tarayıcıda navigation3-browser 1.1.0 ile; lifecycle 2.11.0, MVI |
 | Bağımlılıklar | Koin 4.2.2 |
@@ -101,7 +100,8 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | `domain` | Ürünler, sepet, kullanım durumları, depoların arayüzleri. Yalnız Kotlin | Hiçbir şey |
 | `core/network`, `core/storage` | Ktor; KSafe | Hiçbir şey |
 | `core/analytics` | Neyin ölçülebileceği | Hiçbir şey |
-| `data` | Depoların kendisi: sunucu ve arkasında cihazdaki kopya | `domain`, ağ, saklama |
+| `core/photo` | Native çökme senaryosu için C ile tek bir işlev | Hiçbir şey |
+| `data` | Depoların kendisi: sunucu ve arkasında cihazdaki kopya; deponun mağazada yaptırdıkları | `domain`, ağ, saklama |
 | `core/common` | MVI'ın temeli | `domain` |
 | `core/designsystem` | Pantrix UI'ın bir ön ayarı olarak Raf'ın görünümü, raf, ekranların ortak parçaları, önizleme pencereleri | `domain`, Pantrix UI |
 | `core/navigation` | Nerelere gidilebileceği ve her sayfanın adresi | `domain` |
@@ -136,6 +136,14 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
   görünür; başka yerde uygulama kendisi tutar. Açık mı koyu mu olduğu da hiçbir şey çizilmeden önce bilinir.
 - **Siparişin yolunu** saat söyler, çünkü örnek bir mağazanın siparişini kimse getirmez: yarım saatte raftan çıkar, gününün
   sabahı dağıtıma çıkar, öğleden sonra kapıdadır. Saatler cihazda nasılsa öyle, 12 ya da 24 üzerinden yazılır.
+- **Depo.** Neyin ters gideceği orada kurulur ve mağazada, kendi yerinde olur. Ekranların bundan haberi yoktur: her
+  senaryonun `StagedScenarios.kt`'de bir türü vardır; ya sunucudan isteneni değiştirir ya da mağaza bir yere geldiğini
+  `Stage`'e söyleyince orada iş görür. Sunucunun hataları gerçektir, DummyJSON'un kendi `?delay=` ve `/http/`'si. Yeni
+  bir senaryo orada yeni bir tür, `Scenario`'da bir satır ve sözleridir. Kurulan, sonraki açılışta da kuruludur; deponun
+  düğmesindeki nokta bunu söyler. Depo mağazanın üstünde durur ve tarayıcıda bir adresi vardır: `#stockroom`.
+- **Çökme gerçektir.** Uygulamayı kimsenin yakalamadığı bir hata ya da C kodu kapatır: Android'de `libraf_photo`, iOS
+  uygulamasında aynı dosya, masaüstünde Java'nın kendi C kodu, tarayıcıda WebAssembly. Tarayıcıda sayfa olduğu yerde
+  durur ve yeniden yüklenince mağazanın ilk sayfasından başlar.
 - **Cihazda kalanlar.** Müşteri, sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya
   kimin girdiği, ne arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
@@ -164,7 +172,8 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | `POST /auth/refresh` | Yeni bir anahtar çiftini |
 | `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
 | `POST /carts/add` | Bir sipariş. Hesaplanıp yanıtlanır, saklanmaz |
-| `POST /http/{status}` | Adında yazan durumu: mağazanın bankası. Gönderilen okunmaz ve hiçbir günlüğe girmez |
+| `/http/{status}` | Adında yazan durumu: mağazanın bankası ve deponun aramayı düşürdüğü adres. Gönderilen okunmaz ve hiçhiçbir günlüğe girmez |
+| Hepsiyle `?delay=` | Aynı yanıtı o kadar milisaniye sonra, en çok 5000 |
 | `GET /test` | Ayakta olduğunu |
 
 Mağazanın 35 ürününü bilir, başkasını bilmez; adlarını `Accept-Language`'daki dilde söyler. Nerede dinleyeceğini `RAF_PORT`
@@ -187,3 +196,10 @@ durur. Değişmesi istenen bir resim `./gradlew recordRoborazziJvm` ile yeniden 
 Yazı tipleri Bricolage Grotesque, Figtree, Readex Pro ve JetBrains Mono'nun temel harfleri; her biri SIL Open Font License ile.
 Lisansları uygulamayla birlikte gider: `core/designsystem/src/commonMain/composeResources/files/licences`. Ürünlerin verisi
 DummyJSON'ın, MIT Lisansı ile. Fotoğrafları DummyJSON'ın adresinden gösterilir ve burada tutulmaz, çünkü lisansları belirtilmemiş.
+
+Depodaki Android ve Apple işaretlerinin çizgileri [Simple Icons](https://simpleicons.org)'tan, CC0 1.0; işaretlerin
+kendileri sahiplerinindir. Neyin hangi platformda öyle olduğunu söylerler; sahiplerinin Raf'la bir ilgisi olduğunu değil.
+Android robotu, Google'ın oluşturup paylaştığı çalışmadan çoğaltılmış ya da değiştirilmiştir ve
+[Creative Commons 3.0 Atıf Lisansı](https://creativecommons.org/licenses/by/3.0/)'ndaki koşullarla kullanılır. Android,
+Google LLC'nin ticari markasıdır. Apple ve Apple logosu, Apple Inc.'in ABD'de ve başka ülke ve bölgelerde tescilli ticari
+markalarıdır.

@@ -27,9 +27,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pantrixapp.raf.core.designsystem.parts.CustomerMark
+import com.pantrixapp.raf.core.designsystem.parts.LocalStockroomAlert
 import com.pantrixapp.raf.core.designsystem.parts.RafLogo
+import com.pantrixapp.raf.core.designsystem.parts.StockroomAlert
 import com.pantrixapp.raf.core.designsystem.parts.StockroomButton
 import com.pantrixapp.raf.core.designsystem.parts.StockroomCapsule
+import com.pantrixapp.raf.core.designsystem.parts.color
 import com.pantrixapp.raf.core.designsystem.theme.RafIcons
 import com.pantrixapp.raf.core.designsystem.theme.heavier
 import com.pantrixapp.raf.core.designsystem.theme.raf
@@ -40,6 +43,7 @@ import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.domain.Customer
+import com.pantrixui.components.elements.badge.BadgeColors
 import com.pantrixui.components.elements.badge.ItemBadge
 import com.pantrixui.components.elements.divider.PantrixHorizontalDivider
 import com.pantrixui.components.elements.text.PantrixText
@@ -185,7 +189,14 @@ private fun Sidebar(router: Router, state: AppState, insets: PaddingValues) {
         ),
         header = { RafLogo(Modifier.padding(start = 28.dp, top = 26.dp, bottom = 18.dp), height = 34.dp) },
         // The stockroom is no place of its own: it opens over the one that is open.
-        footerItems = listOf(SidebarItem(STOCKROOM, appWords.current.stockroom, RafIcons.Sliders)),
+        footerItems = listOf(
+            SidebarItem(
+                STOCKROOM,
+                appWords.current.stockroom,
+                RafIcons.Sliders,
+                badge = LocalStockroomAlert.current?.let { alertBadge(it) }
+            )
+        ),
         footer = state.customer?.let { customer -> { SignedIn(customer) } },
         insets = insets,
         textStyle = type.strongBody,
@@ -240,6 +251,13 @@ private fun badgeOf(place: Place, cartCount: Int): ItemBadge? {
         colors = PantrixTheme.raf.count
     )
 }
+
+/** A dot, as on the stockroom's button on a page. */
+@Composable
+private fun alertBadge(alert: StockroomAlert) = ItemBadge(
+    contentDescription = appWords.current.set,
+    colors = BadgeColors(container = alert.color, content = PantrixTheme.colors.surface)
+)
 
 @Composable
 private fun navigationColors() = NavigationColors(

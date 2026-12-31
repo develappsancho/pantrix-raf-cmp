@@ -39,6 +39,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
  * @param fault What is wrong with it, or null.
  * @param digits How many digits it takes, and nothing but digits; or null for words.
  * @param isSecret Whether what is typed is shown as dots.
+ * @param isAddress Whether it is an address on the web, which no keyboard is to write for the person.
  * @param isLast Whether no field comes after it: the keyboard's button closes the keyboard then.
  */
 @Composable
@@ -52,6 +53,7 @@ fun RafField(
     fault: String? = null,
     digits: Int? = null,
     isSecret: Boolean = false,
+    isAddress: Boolean = false,
     isLast: Boolean = false
 ) = RafField(
     label = label,
@@ -64,6 +66,7 @@ fun RafField(
     fault = fault,
     digits = digits,
     isSecret = isSecret,
+    isAddress = isAddress,
     isLast = isLast
 )
 
@@ -80,6 +83,7 @@ internal fun RafField(
     fault: String? = null,
     digits: Int? = null,
     isSecret: Boolean = false,
+    isAddress: Boolean = false,
     isLast: Boolean = false
 ) {
     val text = rememberFieldText(value, onValueChange)
@@ -117,10 +121,14 @@ internal fun RafField(
             placeholder = placeholder,
             supportingText = fault,
             error = fault != null,
-            keyboardOptions = if (digits == null) {
-                KeyboardOptions(KeyboardCapitalization.Sentences, autoCorrectEnabled = false, imeAction = action)
-            } else {
-                numberKeyboardOptions(action)
+            keyboardOptions = when {
+                digits != null -> numberKeyboardOptions(action)
+
+                isAddress ->
+                    KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = action)
+
+                else ->
+                    KeyboardOptions(KeyboardCapitalization.Sentences, autoCorrectEnabled = false, imeAction = action)
             },
             inputTransformation = input,
             outputTransformation = shown,

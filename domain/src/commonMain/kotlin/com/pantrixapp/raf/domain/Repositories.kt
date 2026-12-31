@@ -115,6 +115,9 @@ interface SessionRepository {
      * ends.
      */
     suspend fun confirm()
+
+    /** Has the server give new keys now, for as long as a sign-in holds since. */
+    suspend fun renew()
 }
 
 /** What the person has set in the app. */

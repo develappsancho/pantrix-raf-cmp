@@ -3,6 +3,7 @@ package com.pantrixapp.raf.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -31,15 +32,29 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
     /** Whether someone went to the search to type, and the field has not taken the keyboard for it yet. */
     var isAskedToType: Boolean by mutableStateOf(false)
 
+    /** Whether the stockroom is open. It is no page of a place: it stands over the shop, wherever the person is. */
+    var showsStockroom: Boolean by mutableStateOf(false)
+        private set
+
+    /**
+     * How many times the person was led from the stockroom to where something happens. The pages begin anew each time:
+     * the one that is gone to may be open already, and it happens as it opens.
+     */
+    var visit: Int by mutableIntStateOf(0)
+        private set
+
     /** The pages of a place, its first one at the bottom. */
     operator fun get(place: Place): List<Route> = listOf(Route.Root(place)) + opened[place].orEmpty()
 
     /**
      * The pages the way back leads through, the one that is shown last. From another place's first page it leads to
-     * where the shop begins.
+     * where the shop begins. The stockroom is the last step where it is open.
      */
     val trail: List<Route>
-        get() = (if (place == Place.Discover) emptyList() else this[Place.Discover]) + this[place]
+        get() {
+            val under = if (place == Place.Discover) emptyList() else this[Place.Discover]
+            return under + this[place] + if (showsStockroom) listOf(Route.Stockroom) else emptyList()
+        }
 
     /** The page that is shown. */
     val page: Route get() = this[place].last()
@@ -95,14 +110,29 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
     }
 
     fun open(route: Route) {
+        if (route == Route.Stockroom) {
+            showsStockroom = true
+            return
+        }
         // The second press of an impatient finger opens nothing more.
         if (page != route) opened[place] = opened[place].orEmpty() + route
     }
 
     /** Closes the page on top. From a place's first page the way back leads to where the shop begins. */
     fun back() {
+        if (showsStockroom) return closeStockroom()
         val pages = opened[place].orEmpty()
         if (pages.isEmpty()) place = Place.Discover else opened[place] = pages.dropLast(1)
+    }
+
+    fun closeStockroom() {
+        showsStockroom = false
+    }
+
+    /** Leaves the stockroom to see something happen in the shop: its pages begin anew. */
+    fun visitShop() {
+        closeStockroom()
+        visit++
     }
 
     /** Shows a page over a place's first one, in the room of those that are open there. */
@@ -125,6 +155,11 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
 
     /** Shows a [trail] as it was, or one an address has begun. The other places keep their pages. */
     fun show(trail: List<Route>) {
+        showsStockroom = trail.lastOrNull() == Route.Stockroom
+        showPages(trail - Route.Stockroom)
+    }
+
+    private fun showPages(trail: List<Route>) {
         val first = trail.indexOfLast { it is Route.Root }
         place = (trail.getOrNull(first) as? Route.Root)?.place ?: Place.Discover
         opened[place] = trail.drop(first + 1)
@@ -132,7 +167,13 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
     }
 
     @Serializable
-    private data class Kept(val place: Place, val pages: Map<Place, List<Route>>, val looked: List<Looked>)
+    private data class Kept(
+        val place: Place,
+        val pages: Map<Place, List<Route>>,
+        val looked: List<Looked>,
+        val showsStockroom: Boolean,
+        val visit: Int
+    )
 
     @Serializable
     private data class Looked(val list: Route, val page: Route)
@@ -142,12 +183,15 @@ class Router(place: Place = Place.Discover, pages: Map<Place, List<Route>> = emp
         val Saver: Saver<Router, String> = Saver(
             save = { router ->
                 val looked = router.looked.map { (list, page) -> Looked(list, page) }
-                Json.encodeToString(Kept(router.place, router.opened.toMap(), looked))
+                val kept = Kept(router.place, router.opened.toMap(), looked, router.showsStockroom, router.visit)
+                Json.encodeToString(kept)
             },
             restore = { text ->
                 val kept = Json.decodeFromString<Kept>(text)
                 Router(kept.place, kept.pages).apply {
                     kept.looked.forEach { looked[it.list] = it.page }
+                    showsStockroom = kept.showsStockroom
+                    visit = kept.visit
                 }
             }
         )

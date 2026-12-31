@@ -31,6 +31,15 @@ data class RafColors(val isDark: Boolean) {
     /** The dot of something that is set to go wrong. */
     val alarm: Color get() = Color(0xFFD8382C)
 
+    /** The lamps of the stockroom, which is always dark: what is well, what only takes time, what goes wrong, off. */
+    val lampWell: Color get() = Color(0xFF3ECF8E)
+    val lampSlow: Color get() = Color(0xFFFFB020)
+    val lampWrong: Color get() = Color(0xFFFF6A5C)
+    val lampOff: Color get() = Color(0xFF46554D)
+
+    /** The green of Android's robot. */
+    val android: Color get() = Color(0xFF3DDC84)
+
     /** What is written on a bay. Its tones are light in the dark theme too. */
     val onBay: Color get() = Color(0xFF0B1712)
 

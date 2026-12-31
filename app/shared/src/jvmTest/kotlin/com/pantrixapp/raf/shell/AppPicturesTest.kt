@@ -97,9 +97,17 @@ class AppPicturesTest {
     }
 
     @Test
-    fun `a page that is not written yet`() {
-        listOf(BoardWindow.Phone, BoardWindow.Desktop).forEach { window ->
-            keepPicture("app-unwritten-${window.fileName}", window) { SampleApp(sampleRouter(Route.Stockroom)) }
+    fun `the stockroom over the shop and the dot on the way to it`() {
+        BoardWindow.entries.forEach { window ->
+            keepPicture("app-stockroom-${window.fileName}", window) {
+                SampleApp(stockroomRouter(), remember { setShop() })
+            }
+        }
+        listOf(BoardWindow.Phone, BoardWindow.DuoClosed, BoardWindow.DuoOpen, BoardWindow.Desktop).forEach { window ->
+            keepPicture("app-set-${window.fileName}", window) { SampleApp(Router(), remember { setShop() }) }
+        }
+        keepPicture("app-stockroom-desktop-ar", BoardWindow.Desktop, language = AppLanguage.Arabic) {
+            SampleApp(stockroomRouter(), remember { setShop() })
         }
     }
 }

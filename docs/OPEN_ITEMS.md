@@ -50,10 +50,13 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] Under "As the system" the account says "Follows the device", and both siblings "Follows the phone": a computer is none.
 - [ ] No board draws signing in in a wide window. Here it is one column in the middle of the desktop's and the web's, and two
   halves elsewhere, as in Raf Android.
-- [ ] In a wide window the orders keep the filter of a phone, which DuoAcikSiparis and MasaSiparis leave out: nothing else
-  would tell those on their way from those that came. So it is in the three projects; the owner says which it is to be.
+- [x] In a wide window the orders keep the filter of a phone, which DuoAcikSiparis and MasaSiparis leave out: nothing else
+  would tell those on their way from those that came. So it is in the three projects. Closed 2026-12-31 by the owner's word
+  of the day before, said in Raf Android: the filter stays, and the two boards are to be made the same.
 - [ ] An order's number is in JetBrains Mono, as drawn, which a browser needs with the app. Both siblings have the system's
   own typeface there. An hour has a colon in Turkish, 08:42, as the system writes it in the siblings; the boards have a dot.
+- [ ] The stockroom's button once a server is saved, "Close Raf" as drawn, closes the app on Android and on the desktop. An
+  iOS app may not: "Done" there, as in Raf iOS. A browser loads the page again: "Open Raf again".
 - [ ] Raf iOS has two sentences of a card's faults with their number in them, "it has 16 digits" and the test card's, and
   both siblings have the system write a day. They read the same, and are in the comparison's list of what is known.
 
@@ -98,7 +101,18 @@ This project follows the board. The first four are in Raf Android's list too.
 - [ ] A press on "Tell me when it is back" is kept by the page alone, and is forgotten as it is closed, as in the siblings.
 - [x] The customer's name at the foot of a wide window's sidebar is drawn and not there: no one can sign in yet. Closed
   2026-12-31 with the page one signs in on.
-- [ ] The red dot on the stockroom's button, drawn while something is set to go wrong, comes with the stockroom.
+- [x] The red dot on the stockroom's button, drawn while something is set to go wrong, comes with the stockroom. Closed
+  2026-12-31 with it. In the column of an iPhone Duo and in the sidebar, where no board has it, it is there too.
+- [ ] The stockroom's button "Inspector" is drawn and not there: it opens the SDK's own, and comes with it. So it is in the
+  three projects.
+- [ ] The server written in the stockroom is kept, encrypted, and read by nothing yet. `ShopData.server` is what the SDK is
+  to be started with. So it is in the three projects.
+- [ ] Google's and Apple's marks in the stockroom's steps. The readme has what their owners ask to be said. Apple gives no
+  licence for its logo without a written agreement: whether they stay is to be said before the app is handed out. They tell
+  of Android and iOS alone, as drawn, on the desktop and on the web too.
+- [ ] In a browser an app does not close: after a crash its page stands still, and no board draws what is said then. On the
+  desktop Compose tells of a crash in a small window of its own, "Error", and the app closes as that is closed. After the
+  native crash Java leaves a file where it was started, `hs_err_pid….log`.
 - [ ] Compose leaves a page off its place that was sliding out as its window changed size and it was called back. An
   iPhone Duo that was opened while an order's page came in had the orders half under the places at the side. Here the
   page under another slides no more, it fades alone. Raf Android slides it in the same way, and was not looked at. Seen

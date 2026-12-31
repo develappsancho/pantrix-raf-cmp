@@ -3,6 +3,8 @@ package com.pantrixapp.raf.core.network
 import io.ktor.client.HttpClient
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -40,6 +42,12 @@ sealed interface NetworkAnswer<out Answer> {
  * @param connection Whether the device is connected, which tells a server that is away from a device that is.
  */
 class ShopServer(private val client: HttpClient, private val connection: Connection) {
+    /** The same server, with something on the way to it that may have it asked for something else. */
+    fun through(detour: suspend (HttpRequestBuilder) -> Unit): ShopServer {
+        val way = createClientPlugin("Detour") { onRequest { request, _ -> detour(request) } }
+        return ShopServer(client.config { install(way) }, connection)
+    }
+
     /**
      * Asks the server something, and says how it went. A request that is cancelled goes on as a cancellation.
      *

@@ -11,6 +11,8 @@ import com.pantrixapp.raf.domain.Origin
 import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductOrder
+import com.pantrixapp.raf.domain.Stage
+import com.pantrixapp.raf.domain.StageMark
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract.Action
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract.Added
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract.Effect
@@ -24,12 +26,14 @@ import kotlin.time.Duration.Companion.seconds
  * @param loadCatalog Gives its products.
  * @param addToCart Puts one of them in the cart.
  * @param events Hears that it was.
+ * @param stage Is told that the list was put in another order.
  */
 class CatalogViewModel(
     category: ProductCategory?,
     private val loadCatalog: LoadCatalog,
     private val addToCart: AddToCart,
-    private val events: EventTracking
+    private val events: EventTracking,
+    private val stage: Stage
 ) : MviViewModel<State, Action, Effect>(State(category)) {
     override fun onStart() = readProducts()
 
@@ -80,6 +84,7 @@ class CatalogViewModel(
     private fun setOrder(order: ProductOrder) {
         if (order == currentState.order) return
         setState { copy(order = order) }
+        stage.reach(StageMark.ListReordered)
         // The server is asked anew: what it had in one order may have changed by the time of another.
         readProducts()
     }

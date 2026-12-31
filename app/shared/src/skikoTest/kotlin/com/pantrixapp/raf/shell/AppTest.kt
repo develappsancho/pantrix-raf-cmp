@@ -6,25 +6,35 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import com.pantrixapp.raf.core.designsystem.parts.StockroomAlert
 import com.pantrixapp.raf.core.designsystem.preview.BoardWindow
 import com.pantrixapp.raf.core.designsystem.preview.RafPreview
 import com.pantrixapp.raf.core.navigation.Place
@@ -36,12 +46,17 @@ import com.pantrixapp.raf.core.testing.waitUntilShown
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.PaymentFailure
+import com.pantrixapp.raf.domain.ProductCategory
+import com.pantrixapp.raf.domain.Scenario
 import com.pantrixapp.raf.domain.sampleCart
 import com.pantrixui.testing.onPantrixNode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The whole app over a shop in memory: where each press leads, and the way back. */
 @OptIn(ExperimentalTestApi::class)
@@ -338,7 +353,8 @@ class AppTest {
         assertEquals(Place.Cart, router.place)
         onNodeWithText("Stockroom").performClick()
         waitUntilShown()
-        assertEquals(Route.Stockroom, router.page)
+        assertTrue(router.showsStockroom)
+        assertEquals(Route.Root(Place.Cart), router.page)
     }
 
     @Test
@@ -400,5 +416,123 @@ class AppTest {
     @Test
     fun a_wide_window_says_who_is_in_the_shop_at_the_foot_of_its_places() = app(BoardWindow.Desktop) {
         onNodeWithText("Sample customer").assertIsDisplayed()
+    }
+
+    @Test
+    fun the_stockroom_stands_over_the_shop_and_what_is_set_there_leads_to_where_it_happens() = app {
+        press("IconButton", "stockroom", scope = "discover")
+        assertTrue(router.showsStockroom)
+        press("ListItem", "scenario_crash", scope = "stockroom")
+        press("IconButton", "back", scope = "stockroom")
+        onPantrixNode("SwitchButton", "set_crash", "stockroom").assertIsOff()
+        press("ListItem", "scenario_crash", scope = "stockroom")
+        press("Button", "play", scope = "stockroom")
+        assertFalse(router.showsStockroom)
+        assertEquals(Route.Root(Place.Orders), router.page)
+        // It is told on every page that something is set, until it is taken down.
+        onNodeWithContentDescription("Stockroom, something is set").performClick()
+        waitUntilShown()
+        onPantrixNode("SwitchButton", "set_crash", "stockroom").assertIsOn()
+        press("SwitchButton", "set_crash", scope = "stockroom")
+        press("IconButton", "close", scope = "stockroom")
+        onNodeWithContentDescription("Stockroom").assertExists()
+        assertFalse(router.showsStockroom)
+    }
+
+    @Test
+    fun the_way_back_leads_out_of_a_page_of_the_stockroom_first_and_then_out_of_it(): TestResult {
+        val shop = SampleShop(Cart())
+        router.select(Place.Account)
+        router.open(Route.Stockroom)
+        return screenTest(content = { WithWayBack { SampleApp(router, shop) } }) {
+            press("ListItem", "server", scope = "stockroom")
+            goBack()
+            assertTrue(router.showsStockroom)
+            onPantrixNode("Button", "clear", "stockroom").assertExists()
+            goBack()
+            assertFalse(router.showsStockroom)
+            assertEquals(Route.Root(Place.Account), router.page)
+        }
+    }
+
+    @Test
+    fun as_a_folding_phone_is_opened_the_stockroom_goes_to_the_side_with_what_was_written(): TestResult {
+        var window by mutableStateOf(BoardWindow.DuoClosed)
+        val shop = SampleShop(Cart())
+        router.open(Route.Stockroom)
+        return screenTest(BoardWindow.DuoOpen, content = { RafPreview(window) { SampleApp(router, shop) } }) {
+            press("ListItem", "server", scope = "stockroom")
+            onPantrixNode("FilledTextField", "address", "stockroom").performTextInput("https://a.example")
+            waitUntilShown()
+            window = BoardWindow.DuoOpen
+            waitUntilShown()
+            onPantrixNode("FilledTextField", "address", "stockroom").assertTextContains("https://a.example")
+            onPantrixNode("SheetClose", "stockroom").performClick()
+            waitUntilShown()
+            assertFalse(router.showsStockroom)
+        }
+    }
+
+    @Test
+    fun each_scenario_leads_to_its_page_also_where_that_page_is_open_already() {
+        val expected = mapOf(
+            Scenario.SlowAnswer to Route.Catalog(ProductCategory.Kitchen),
+            Scenario.ServerError to Route.Root(Place.Search),
+            Scenario.ExpiredSignIn to Route.Root(Place.Account),
+            Scenario.Crash to Route.Root(Place.Orders),
+            Scenario.NativeCrash to Route.Product(LAMP),
+            Scenario.Freeze to Route.Catalog(ProductCategory.Kitchen),
+            Scenario.DeclinedCard to Route.Checkout
+        )
+        assertEquals(Scenario.entries, expected.keys.toList())
+        expected.forEach { (scenario, page) ->
+            repeat(2) {
+                router.open(Route.Stockroom)
+                val before = router.visit
+                router.play(scenario, opensCheckout = true)
+                assertEquals(page, router.page)
+                assertEquals(before + 1, router.visit)
+                assertFalse(router.showsStockroom)
+            }
+        }
+        router.play(Scenario.DeclinedCard, opensCheckout = false)
+        assertEquals(Route.Root(Place.Cart), router.page)
+    }
+
+    @Test
+    fun a_scenario_is_told_as_a_lateness_only_while_nothing_worse_is_set() {
+        assertNull(emptySet<Scenario>().alert)
+        assertEquals(StockroomAlert.Slow, setOf(Scenario.SlowAnswer, Scenario.ExpiredSignIn).alert)
+        assertEquals(StockroomAlert.Wrong, setOf(Scenario.SlowAnswer, Scenario.Crash).alert)
+    }
+
+    @Test
+    fun escape_leads_out_of_a_page_of_the_stockroom_first_and_then_out_of_it() = app(BoardWindow.Desktop) {
+        onNodeWithText("Stockroom").performClick()
+        waitUntilShown()
+        listOf("ListItem" to "scenario_crash", "ListItem" to "server").forEach { (component, key) ->
+            press(component, key, scope = "stockroom")
+            onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Escape) }
+            waitUntilShown()
+            assertTrue(router.showsStockroom, key)
+            onPantrixNode("Button", "clear", "stockroom").assertExists()
+        }
+        onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Escape) }
+        waitUntilShown()
+        assertFalse(router.showsStockroom)
+    }
+
+    @Test
+    fun where_the_app_cannot_close_itself_a_saved_server_closes_the_stockroom_alone() = app {
+        press("IconButton", "stockroom", scope = "discover")
+        press("ListItem", "server", scope = "stockroom")
+        onPantrixNode("FilledTextField", "address", "stockroom").performTextInput("https://a.example")
+        onPantrixNode("FilledSecureTextField", "key", "stockroom").performTextInput("px_sample01")
+        waitUntilShown()
+        press("Button", "save", scope = "stockroom")
+        onNodeWithText("Done").performClick()
+        waitUntilShown()
+        assertFalse(router.showsStockroom)
+        assertEquals(Route.Root(Place.Discover), router.page)
     }
 }

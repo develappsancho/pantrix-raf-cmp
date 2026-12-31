@@ -15,6 +15,7 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
+import com.pantrixapp.raf.feature.stockroom.pages.stockroom.StockroomViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -58,6 +59,10 @@ internal interface PageModels {
 
     @Composable
     fun cards(): CardsViewModel
+
+    /** It stands over the pages, and is kept while the app is open. */
+    @Composable
+    fun stockroom(): StockroomViewModel
 }
 
 internal object KoinModels : PageModels {
@@ -97,4 +102,7 @@ internal object KoinModels : PageModels {
 
     @Composable
     override fun cards(): CardsViewModel = koinViewModel()
+
+    @Composable
+    override fun stockroom(): StockroomViewModel = koinViewModel()
 }

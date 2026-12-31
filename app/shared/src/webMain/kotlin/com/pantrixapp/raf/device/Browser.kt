@@ -1,5 +1,8 @@
 package com.pantrixapp.raf.device
 
+import com.pantrixapp.raf.core.navigation.Place
+import com.pantrixapp.raf.core.navigation.Route
+import com.pantrixapp.raf.core.navigation.address
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.Appearance
 import kotlinx.browser.document
@@ -20,6 +23,21 @@ internal class BrowserLanguageKeeper : LanguageKeeper {
 /** What index.html shows while the app loads: `begin.js` reads how light it is to be, and the language above. */
 internal object BrowserFirstPicture : FirstPicture {
     override fun tell(appearance: Appearance) = writePlain(APPEARANCE, appearance.name.lowercase())
+}
+
+/**
+ * Has the page begin where the shop does as it is loaded again. An app that closed does so by itself; a browser loads
+ * the address it is at, and what closed it there would do so again.
+ */
+internal fun beginAtDiscover() = window.history.replaceState(null, "", Route.Root(Place.Discover).address)
+
+/**
+ * Loads the page again, where the shop begins. Nothing of the app may go a step back before: a browser that is on its
+ * way to another step loads nothing.
+ */
+fun beginAgain() {
+    beginAtDiscover()
+    window.location.reload()
 }
 
 /** The language the app begins in: its typefaces are waited for before it is drawn. */

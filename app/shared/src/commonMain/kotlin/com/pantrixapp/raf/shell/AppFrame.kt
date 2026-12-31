@@ -82,11 +82,12 @@ private fun Pages(router: Router, page: @Composable (Route) -> Unit) {
 @Composable
 private fun rememberPages(router: Router, place: Place, page: @Composable (Route) -> Unit): List<NavEntry<Route>> {
     val routes = router[place]
-    // In another language a page begins anew: what it had loaded is written in the one before.
+    // In another language a page begins anew: what it had loaded is written in the one before. So it does as the person
+    // comes from the stockroom, to see what happens as it opens.
     val language = PantrixTheme.locale.languageTag
-    val entries = remember(routes, language) {
+    val entries = remember(routes, language, router.visit) {
         routes.mapIndexed { index, route ->
-            NavEntry(key = route, contentKey = "$language/$place/$index/$route") { page(it) }
+            NavEntry(key = route, contentKey = "$language/${router.visit}/$place/$index/$route") { page(it) }
         }
     }
     return rememberDecoratedNavEntries(

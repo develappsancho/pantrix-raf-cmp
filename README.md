@@ -19,11 +19,9 @@ Nothing is sold, and no real card, name or address is asked for.
 | Search, the list with its orders and its filter, a product beside the list | Written, on the four platforms |
 | Signing in as a sample customer, which the cart asks a guest for; the account, with consent, saved cards, language and appearance | Written, on the four platforms |
 | The orders, each with its way to the door and what was in it, one beside the others where there is room | Written, on the four platforms |
-| The stockroom | Not yet |
+| The stockroom, where a presenter sets what goes wrong: seven scenarios that happen in the shop, the name to look for in the console, one's own server | Written, on the four platforms. Its button to the SDK's inspector comes with the SDK |
 | The question for consent at the first opening, "report a problem" | Not yet: they come with the SDK. Until then the consent is off, and is given in the account |
 | Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
-
-A page that is not written yet says so, and leads back to the shop.
 
 ## Before the first build: a token of GitHub's
 
@@ -40,7 +38,8 @@ The backend needs none: it is built without Pantrix.
 
 ## Running it
 
-JDK 21, Android Studio with AGP 9.5 and Android's SDK 37.2; for iOS a Mac with Xcode 27.
+JDK 21, Android Studio with AGP 9.5 and Android's SDK 37.2, with its NDK 28.2.13676358 and CMake 3.22.1 for one function
+in C, which Gradle fetches where the SDK's licences were accepted; for iOS a Mac with Xcode 27.
 
 The backend first. It listens on `localhost:8190`, to this computer alone:
 
@@ -81,7 +80,7 @@ A release build of Android speaks HTTPS alone, and so asks a server that does.
 
 | About | |
 | :--- | :--- |
-| Language and tools | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21 |
+| Language and tools | Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21, NDK 28.2 |
 | UI | Compose Multiplatform 1.13.0, Pantrix UI 1.1.0; no Material |
 | Navigation and state | Navigation 3 1.2.0, in the browser with navigation3-browser 1.1.0; lifecycle 2.11.0, MVI |
 | Dependencies | Koin 4.2.2 |
@@ -103,7 +102,8 @@ that.
 | `domain` | The products, the cart, the use cases, the repositories' interfaces. Kotlin alone | Nothing |
 | `core/network`, `core/storage` | Ktor; KSafe | Nothing |
 | `core/analytics` | What may be measured | Nothing |
-| `data` | The repositories: the server, and the device's copy behind it | `domain`, network, storage |
+| `core/photo` | One function in C, for the scenario of a native crash | Nothing |
+| `data` | The repositories: the server, and the device's copy behind it; what the stockroom has happen | `domain`, network, storage |
 | `core/common` | The base of MVI | `domain` |
 | `core/designsystem` | Raf's look as one preset of Pantrix UI, the shelf, the parts screens share, the previews' windows | `domain`, Pantrix UI |
 | `core/navigation` | Where one can go, and the address of each page | `domain` |
@@ -139,6 +139,14 @@ that.
 - **An order's way** is told by the clock, since no one brings an order of a sample shop: off the shelf within half an
   hour, out in the morning of its day, and at the door after noon. The hours are counted to 12 or to 24 as the device has
   it.
+- **The stockroom.** What goes wrong is set there and happens in the shop, in its own place. The screens know nothing of
+  it: a type for each scenario, in `StagedScenarios.kt`, changes what the server is asked, or acts where the shop tells
+  the `Stage` it has come to a mark. The server's failures are real ones, by DummyJSON's own `?delay=` and `/http/`. A new
+  scenario is a new type there, an entry of `Scenario` and its words. What is set is still set at the next opening, and a
+  dot on the stockroom's button says so. It stands over the shop, and has an address in a browser, `#stockroom`.
+- **A crash is a real one.** The app closes by an exception nothing catches, or in C: `libraf_photo` on Android, the same
+  file in the iOS app, Java's own C code on the desktop, and WebAssembly in a browser, whose page then stands still and
+  begins at the shop's first page as it is loaded again.
 - **What stays on the device.** The customer, the cart, the last searches, the addresses that were written, the cards the
   shop knows and the orders. The server is told who signs in, what is looked for and what is in the cart and in an order,
   and never where it goes.
@@ -168,7 +176,8 @@ that.
 | `POST /auth/refresh` | A new pair of keys |
 | `PUT /carts/{id}` | The cart as it would be. Nothing is kept, as at DummyJSON |
 | `POST /carts/add` | An order. It is worked out and answered, and not kept |
-| `POST /http/{status}` | The status that is named: the shop's bank. What is sent along is not read, and stands in no log |
+| `/http/{status}` | The status that is named: the shop's bank, and what the stockroom has a search fail with. What is sent along is not read, and stands in no log |
+| `?delay=` with any of them | The same answer so many milliseconds later, up to 5000 |
 | `GET /test` | That it is there |
 
 It has the shop's 35 products and no other, and names them in the language of `Accept-Language`. `RAF_PORT` and
@@ -192,3 +201,10 @@ The typefaces are Bricolage Grotesque, Figtree, Readex Pro and the basic letters
 Open Font License, which goes with the app in `core/designsystem/src/commonMain/composeResources/files/licences`. The
 products' data is DummyJSON's, under the MIT License. Their photos are shown from DummyJSON's address and are not kept
 here, since their licence is not stated.
+
+The outlines of Android's and Apple's marks in the stockroom are from [Simple Icons](https://simpleicons.org), CC0 1.0;
+the marks themselves are their owners'. They say what is so on which platform, and not that their owners have anything to
+do with Raf. The Android robot is reproduced or modified from work created and shared by Google and used according to
+terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). Android
+is a trademark of Google LLC. Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other
+countries and regions.

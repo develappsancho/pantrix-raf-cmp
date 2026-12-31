@@ -12,7 +12,10 @@ import com.pantrixapp.raf.domain.PaymentRepository
 import com.pantrixapp.raf.domain.PreferencesRepository
 import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.RecentSearchRepository
+import com.pantrixapp.raf.domain.ScenarioRepository
+import com.pantrixapp.raf.domain.ServerRepository
 import com.pantrixapp.raf.domain.SessionRepository
+import com.pantrixapp.raf.domain.Stage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -23,7 +26,7 @@ import kotlin.time.Instant
  *
  * @property copies The server's last answers. The system may empty it.
  * @property store What the person did.
- * @property secrets The keys of a sign-in, so that no one else reads them.
+ * @property secrets The keys of a sign-in and of a server, so that no one else reads them.
  */
 class ShopStores(val copies: DocumentStore, val store: DocumentStore, val secrets: DocumentStore)
 
@@ -34,6 +37,7 @@ class ShopStores(val copies: DocumentStore, val store: DocumentStore, val secret
  * @param stores Where what it knows is kept.
  * @param language Tells the app's language. It is asked each time: a phone changes it while the app runs.
  * @param scope Where work goes on that no page waits for: it is as long as the app.
+ * @param faults What only the platform can have go wrong, for the stockroom.
  * @param shared Reads a file Raf's three projects share, by its name.
  * @param now The time an order is placed at.
  */
@@ -42,6 +46,7 @@ class ShopData(
     stores: ShopStores,
     language: () -> AppLanguage,
     scope: CoroutineScope,
+    faults: PlatformFaults = PlatformFaults(),
     shared: suspend (name: String) -> String = { Res.readBytes("files/shared/$it").decodeToString() },
     now: () -> Instant = Clock.System::now
 ) {
@@ -50,21 +55,37 @@ class ShopData(
 
     private val store = stores.store
 
-    private val people = LiveSessionRepository(server, store, stores.secrets, samples, ::handOver)
-    private val carts = LiveCartRepository(server, store, samples, people::current, scope)
+    /** What is set in the stockroom. The rest of the shop knows of no scenario: it comes in between here. */
+    val scenarios: ScenarioRepository = LiveScenarioRepository(store, scope)
+    private val staging = Staging(scenarios, faults)
+    private val staged = server.through(staging::stage)
+
+    private val people =
+        LiveSessionRepository(staged, store, stores.secrets, samples, staging::signInLife, ::handOver)
+    private val carts = LiveCartRepository(staged, store, samples, people::current, scope)
     private val bought =
         LiveOrderRepository(store, { samples.get().orders(it, language()) }, people::current, now) { order ->
-            scope.launch { server.ask { tellOrder(order) } }
+            scope.launch { staged.ask { tellOrder(order) } }
         }
 
-    val products: ProductRepository = LiveProductRepository(server, stores.copies, texts, language)
+    val products: ProductRepository = StagedProductRepository(
+        LiveProductRepository(staged, stores.copies, texts, language),
+        staged,
+        staging
+    )
     val searches: RecentSearchRepository = LiveRecentSearchRepository(store)
     val session: SessionRepository = people
     val cart: CartRepository = carts
     val orders: OrderRepository = bought
     val addresses: AddressRepository = LiveAddressRepository(samples, store, language)
-    val payments: PaymentRepository = LivePaymentRepository(server, store, samples)
+    val payments: PaymentRepository = LivePaymentRepository(staged, store, samples)
     val preferences: PreferencesRepository = LivePreferencesRepository(store, scope)
+
+    /** The server that was written in the stockroom. */
+    val server: ServerRepository = LiveServerRepository(stores.secrets)
+
+    /** Has what is set in the stockroom happen where the shop comes to it. */
+    val stage: Stage = LiveStage(staging)
 
     /** What is theirs waits for whoever comes in. */
     private suspend fun handOver(customer: Customer?) {

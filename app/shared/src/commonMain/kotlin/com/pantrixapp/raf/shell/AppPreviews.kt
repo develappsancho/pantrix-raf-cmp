@@ -19,6 +19,7 @@ import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.domain.Scenario
 import com.pantrixapp.raf.domain.sampleCart
 import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleOrder
@@ -134,8 +135,8 @@ private fun OneOrder(@PreviewParameter(BoardWindows::class) window: BoardWindow)
 
 @WindowPreviews
 @Composable
-private fun NotWrittenYet(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
-    RafPreview(window) { SampleApp(sampleRouter(Route.Stockroom)) }
+private fun TheStockroom(@PreviewParameter(BoardWindows::class) window: BoardWindow) =
+    RafPreview(window) { SampleApp(stockroomRouter(), remember { setShop() }) }
 
 @PhonePreviews
 @Composable
@@ -155,9 +156,10 @@ private fun ArabicOnTheDesktop() =
 internal fun SampleApp(router: Router, shop: SampleShop = remember { SampleShop() }) {
     val cart by shop.watchCart().collectAsState(Cart())
     val customer by shop.watchCustomer().collectAsState(sampleCustomer)
+    val scenarios by shop.scenarios.scenarios.collectAsState()
     AppPages(
         router,
-        AppState(cart.count, customer, isGuest = customer == null),
+        AppState(cart.count, customer, isGuest = customer == null, scenarios = scenarios.orEmpty()),
         viewModel(key = "checkout") { shop.checkout().shown() },
         SampleModels(shop)
     )
@@ -199,6 +201,9 @@ private class SampleModels(private val shop: SampleShop) : PageModels {
 
     @Composable
     override fun cards() = viewModel { shop.cards().shown() }
+
+    @Composable
+    override fun stockroom() = viewModel { shop.stockroom().shown() }
 }
 
 /** A shop with what the boards have in the cart. */
@@ -209,6 +214,11 @@ internal fun cartRouter(vararg routes: Route) = Router(Place.Cart, mapOf(Place.C
 
 internal fun ordersRouter() =
     Router(Place.Orders, mapOf(Place.Orders to listOf(Route.Order(sampleOrders.first().id))))
+
+/** A shop where a slow answer and a crash are set. */
+internal fun setShop() = SampleShop(set = setOf(Scenario.SlowAnswer, Scenario.Crash))
+
+internal fun stockroomRouter() = Router().apply { open(Route.Stockroom) }
 
 internal fun sampleRouter(vararg routes: Route) = Router(pages = mapOf(Place.Discover to routes.toList()))
 

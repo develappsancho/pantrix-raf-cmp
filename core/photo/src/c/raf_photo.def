@@ -1,0 +1,3 @@
+package = com.pantrixapp.raf.core.photo.c
+headers = raf_photo.h
+headerFilter = raf_photo.h

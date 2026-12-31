@@ -2,8 +2,10 @@ package com.pantrixapp.raf.di
 
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.network.DeviceConnection
+import com.pantrixapp.raf.core.photo.sharpenNothing
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.core.storage.SafeDocumentStore
+import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.DesktopLanguageKeeper
 import com.pantrixapp.raf.device.FirstPicture
 import com.pantrixapp.raf.device.LanguageKeeper
@@ -22,6 +24,7 @@ internal actual val deviceModule: Module = module {
     single<LanguageKeeper> { DesktopLanguageKeeper(keep(DEVICE_FILE)) }
     // The window opens with the app's first moment in it.
     single { FirstPicture {} }
+    single { PlatformFaults(touchForeignMemory = ::sharpenNothing) }
 }
 
 /** What is set for the device, and read before the app draws anything. */

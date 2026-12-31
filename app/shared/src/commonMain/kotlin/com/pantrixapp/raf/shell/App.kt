@@ -2,6 +2,7 @@ package com.pantrixapp.raf.shell
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pantrixapp.raf.core.designsystem.parts.LocalStockroomAlert
 import com.pantrixapp.raf.core.designsystem.theme.RafTheme
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
@@ -56,10 +58,15 @@ import org.koin.compose.viewmodel.koinViewModel
  * The app, on every platform: its look, its frame, and the pages of the features in it.
  *
  * @param addressBar Where it is opened, and who follows where it goes.
+ * @param closing How it closes itself.
  * @param isDeveloped Whether Pantrix UI writes what a running screen shows wrong to the platform's log.
  */
 @Composable
-fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
+fun App(
+    addressBar: AddressBar = NoAddressBar,
+    closing: Closing = Closing.LeftToPerson,
+    isDeveloped: Boolean = false
+) {
     // Nothing is drawn until it is known how: a dark app does not open light.
     val set by koinInject<PreferencesRepository>().preferences.collectAsStateWithLifecycle()
     val appearance = set?.appearance ?: return
@@ -76,7 +83,8 @@ fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
         val state by koinViewModel<AppViewModel>().state.collectAsStateWithLifecycle()
         addressBar.Follow(router)
         // In another language it begins anew, as every page does, and for another customer: a card was written in it.
-        AppPages(router, state, checkout = koinViewModel(key = "checkout ${language.tag} ${state.customer?.id}"))
+        val checkout: CheckoutViewModel = koinViewModel(key = "checkout ${language.tag} ${state.customer?.id}")
+        AppPages(router, state, checkout, closing = closing)
     }
 }
 
@@ -87,18 +95,24 @@ fun App(addressBar: AddressBar = NoAddressBar, isDeveloped: Boolean = false) {
  *   pane it has beside the cart are one checkout, so what was written stays as a folding phone is opened or a window
  *   made wider. It hears of the bank's answer also while another place is looked at.
  * @param models What stands behind the other pages.
+ * @param closing How the app closes itself.
  */
 @Composable
 internal fun AppPages(
     router: Router,
     state: AppState,
     checkout: CheckoutViewModel,
-    models: PageModels = KoinModels
+    models: PageModels = KoinModels,
+    closing: Closing = Closing.LeftToPerson
 ) {
     CheckoutEffects(checkout, router::follow)
     CloseWhatWasAnothers(state, router)
     MovePanes(router, checkout)
-    AppFrame(router, state) { route -> Page(route, router, checkout, models) }
+    // On every page the way to the stockroom tells that something is set there.
+    CompositionLocalProvider(LocalStockroomAlert provides state.scenarios.alert) {
+        AppFrame(router, state) { route -> Page(route, router, checkout, models) }
+    }
+    Stockroom(router, state, models.stockroom(), closing)
 }
 
 /**
@@ -153,7 +167,8 @@ private fun Page(route: Route, router: Router, checkout: CheckoutViewModel, mode
 
         Route.Cards -> CardsPage(models.cards(), onBack = router::back)
 
-        Route.Stockroom -> UnwrittenPage(appWords.current.stockroom, router::back)
+        // It stands over the pages, and is none of them.
+        Route.Stockroom -> Unit
     }
 }
 

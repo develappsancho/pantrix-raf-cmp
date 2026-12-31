@@ -2,6 +2,7 @@ package com.pantrixapp.raf.shell
 
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.storage.DocumentStore
+import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.LanguageKeeper
 import com.pantrixapp.raf.device.WhatIsMeasured
 import com.pantrixapp.raf.di.Copies
@@ -25,6 +26,7 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
+import com.pantrixapp.raf.feature.stockroom.pages.stockroom.StockroomViewModel
 import kotlinx.serialization.KSerializer
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
@@ -55,6 +57,7 @@ class ModulesTest {
             single<DocumentStore>(Own) { NothingKept }
             single<DocumentStore>(Secrets) { NothingKept }
             single<LanguageKeeper> { English }
+            single { PlatformFaults() }
         }
         val koin = koinApplication { modules(device, shopModule, pagesModule, measuringModule) }.koin
         assertNotNull(koin.get<AppViewModel>())
@@ -73,6 +76,7 @@ class ModulesTest {
         assertNotNull(koin.get<SignInViewModel>())
         assertNotNull(koin.get<AccountViewModel>())
         assertNotNull(koin.get<CardsViewModel>())
+        assertNotNull(koin.get<StockroomViewModel>())
         koin.close()
     }
 }

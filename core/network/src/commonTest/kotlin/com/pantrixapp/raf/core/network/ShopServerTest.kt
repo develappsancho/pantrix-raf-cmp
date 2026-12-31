@@ -38,6 +38,19 @@ class ShopServerTest {
     }
 
     @Test
+    fun something_on_the_way_may_have_it_asked_for_something_else() = runTest {
+        val asked = mutableListOf<String>()
+        val server = server { request ->
+            asked += request.url.toString()
+            respond("{}", headers = json)
+        }
+        server.through { it.url.parameters.append("delay", "3000") }.ask()
+        server.ask()
+        val address = "https://shop.example.test/api/products/47"
+        assertEquals(listOf("$address?delay=3000", address), asked)
+    }
+
+    @Test
     fun a_status_that_is_no_success_is_told_by_its_number() = runTest {
         listOf(HttpStatusCode.NotFound, HttpStatusCode.TooManyRequests, HttpStatusCode.BadGateway).forEach { status ->
             val expected = NetworkAnswer.Failed(NetworkFailure.Status(status.value))

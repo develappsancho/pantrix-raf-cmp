@@ -2,8 +2,10 @@ package com.pantrixapp.raf.di
 
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.network.DeviceConnection
+import com.pantrixapp.raf.core.photo.sharpenNothing
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.core.storage.SafeDocumentStore
+import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.FirstPicture
 import com.pantrixapp.raf.device.IosLanguageKeeper
 import com.pantrixapp.raf.device.LanguageKeeper
@@ -19,4 +21,5 @@ internal actual val deviceModule: Module = module {
     single<LanguageKeeper> { IosLanguageKeeper() }
     // iOS draws one that is as the device is.
     single { FirstPicture {} }
+    single { PlatformFaults(touchForeignMemory = ::sharpenNothing) }
 }

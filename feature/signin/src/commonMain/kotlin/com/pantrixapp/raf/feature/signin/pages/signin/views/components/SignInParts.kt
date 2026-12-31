@@ -23,6 +23,7 @@ import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInContract.Action
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInContract.State
 import com.pantrixapp.raf.feature.signin.signInWords
+import com.pantrixui.components.container.alert.AlertTone
 import com.pantrixui.components.elements.icon.PantrixIcon
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.theme.PantrixTheme
@@ -75,7 +76,7 @@ private fun Failure(isOffline: Boolean) = WarningCard(
     words = if (isOffline) signInWords.current.offlineWords else signInWords.current.failedWords,
     icon = if (isOffline) RafIcons.CloudOff else RafIcons.Close,
     tagKey = "failed",
-    isError = true
+    tone = AlertTone.Danger
 )
 
 /** What tells the customer from the others. */

@@ -3,8 +3,10 @@ package com.pantrixapp.raf.di
 import android.content.Context
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.network.DeviceConnection
+import com.pantrixapp.raf.core.photo.sharpenNothing
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.core.storage.SafeDocumentStore
+import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.AndroidFirstPicture
 import com.pantrixapp.raf.device.AndroidLanguageKeeper
 import com.pantrixapp.raf.device.FirstPicture
@@ -26,4 +28,5 @@ internal actual val deviceModule: Module = module {
     }
     single<LanguageKeeper> { AndroidLanguageKeeper(get<Context>()) }
     single<FirstPicture> { AndroidFirstPicture(get<Context>()) }
+    single { PlatformFaults(touchForeignMemory = ::sharpenNothing) }
 }

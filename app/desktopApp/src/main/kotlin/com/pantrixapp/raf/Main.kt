@@ -7,6 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.pantrixapp.raf.di.startRaf
 import com.pantrixapp.raf.shell.App
+import com.pantrixapp.raf.shell.Closing
 import java.awt.Dimension
 
 fun main() {
@@ -19,7 +20,7 @@ fun main() {
         ) {
             // As narrow and as low as the smallest window that is drawn.
             window.minimumSize = Dimension(LEAST_WIDTH, LEAST_HEIGHT)
-            App()
+            App(closing = Closing.Closes(::exitApplication))
         }
     }
 }

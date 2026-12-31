@@ -27,6 +27,7 @@ import com.pantrixapp.raf.domain.LoadOrderedProducts
 import com.pantrixapp.raf.domain.LoadProduct
 import com.pantrixapp.raf.domain.LoadSavedCards
 import com.pantrixapp.raf.domain.LoadWeeklyShelf
+import com.pantrixapp.raf.domain.MeasuringServer
 import com.pantrixapp.raf.domain.Money
 import com.pantrixapp.raf.domain.Order
 import com.pantrixapp.raf.domain.OrderRepository
@@ -46,11 +47,15 @@ import com.pantrixapp.raf.domain.RecentSearchRepository
 import com.pantrixapp.raf.domain.RecentSearches
 import com.pantrixapp.raf.domain.SavedCard
 import com.pantrixapp.raf.domain.SavedCards
+import com.pantrixapp.raf.domain.Scenario
+import com.pantrixapp.raf.domain.ScenarioRepository
 import com.pantrixapp.raf.domain.SearchProducts
 import com.pantrixapp.raf.domain.SearchWords
+import com.pantrixapp.raf.domain.ServerRepository
 import com.pantrixapp.raf.domain.Session
 import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.ShopFailure
+import com.pantrixapp.raf.domain.Stage
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.WatchCustomer
 import com.pantrixapp.raf.domain.WatchOrders
@@ -78,6 +83,7 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductViewModel
 import com.pantrixapp.raf.feature.product.pages.reviews.ReviewsViewModel
 import com.pantrixapp.raf.feature.search.pages.search.SearchViewModel
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
+import com.pantrixapp.raf.feature.stockroom.pages.stockroom.StockroomViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -90,6 +96,8 @@ internal class SampleShop(
     cart: Cart = Cart().adding(sampleLamp(), 4).cart,
     /** Who is in it, or null for a guest. */
     customer: Customer? = sampleCustomer,
+    /** What is set in the stockroom. Nothing of it happens here. */
+    set: Set<Scenario> = emptySet(),
     /** What the bank says, and when. */
     private val bank: suspend () -> Outcome<Unit, PaymentFailure> = { Outcome.Success(Unit) }
 ) {
@@ -138,6 +146,8 @@ internal class SampleShop(
         }
 
         override suspend fun confirm() = Unit
+
+        override suspend fun renew() = Unit
     }
 
     private val addresses = object : AddressRepository {
@@ -203,6 +213,25 @@ internal class SampleShop(
         override fun speak(language: AppLanguage) = Unit
     }
 
+    val scenarios = object : ScenarioRepository {
+        override val scenarios = MutableStateFlow<Set<Scenario>?>(set)
+
+        override suspend fun set(scenario: Scenario, isOn: Boolean) =
+            scenarios.update { if (isOn) it.orEmpty() + scenario else it.orEmpty() - scenario }
+
+        override suspend fun clear() = scenarios.update { emptySet() }
+    }
+
+    private val server = object : ServerRepository {
+        private var written: MeasuringServer? = null
+
+        override suspend fun current(): MeasuringServer? = written
+
+        override suspend fun set(server: MeasuringServer?) {
+            written = server
+        }
+    }
+
     val watchCart = WatchCart(carts)
     val watchCustomer = WatchCustomer(session)
     private val savedCards = SavedCards(payments)
@@ -218,10 +247,10 @@ internal class SampleShop(
     )
 
     fun catalog(category: ProductCategory?) =
-        CatalogViewModel(category, LoadCatalog(products), AddToCart(carts), NoMeasuring)
+        CatalogViewModel(category, LoadCatalog(products), AddToCart(carts), NoMeasuring, Stage.Quiet)
 
     fun product(number: Int) =
-        ProductViewModel(number, LoadProduct(products), AddToCart(carts), watchCart, NoMeasuring)
+        ProductViewModel(number, LoadProduct(products), AddToCart(carts), watchCart, NoMeasuring, Stage.Quiet)
 
     fun reviews(number: Int) = ReviewsViewModel(number, LoadProduct(products))
 
@@ -245,7 +274,7 @@ internal class SampleShop(
         override fun now(): Instant = sampleTime(day = 26)
     }
 
-    fun orders() = OrdersViewModel(WatchOrders(orders), LoadCatalog(products), today)
+    fun orders() = OrdersViewModel(WatchOrders(orders), LoadCatalog(products), today, Stage.Quiet)
 
     fun order(number: String) = OrderViewModel(number, LoadOrder(orders), LoadOrderedProducts(products), today)
 
@@ -262,4 +291,6 @@ internal class SampleShop(
     )
 
     fun cards() = CardsViewModel(savedCards, Clock.System)
+
+    fun stockroom() = StockroomViewModel(scenarios, watchCustomer, Session(session), settings, server)
 }

@@ -12,6 +12,7 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(projects.core.navigation)
             implementation(projects.core.network)
+            implementation(projects.core.photo)
             implementation(projects.core.storage)
             implementation(projects.feature.account)
             implementation(projects.feature.cart)
@@ -22,6 +23,7 @@ kotlin {
             implementation(projects.feature.product)
             implementation(projects.feature.search)
             implementation(projects.feature.signin)
+            implementation(projects.feature.stockroom)
 
             api(libs.koin.core)
             implementation(libs.androidx.lifecycle.runtime.compose)

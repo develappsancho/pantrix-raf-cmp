@@ -25,10 +25,8 @@ internal interface AppWords {
     /** Under the name of who is in the shop, at the foot of a wide window's places. */
     val sampleCustomer: String
 
-    /** On a page that is not written yet. */
-    val unwritten: String
-
-    val toShop: String
+    /** On the stockroom in a wide window, while something is set there, for a screen reader. */
+    val set: String
 
     /** What is in the cart, on its item in the bar, for a screen reader. */
     fun products(count: Int, number: String): String
@@ -45,8 +43,7 @@ private object EnAppWords : AppWords {
     override val account = "Account"
     override val stockroom = "Stockroom"
     override val sampleCustomer = "Sample customer"
-    override val unwritten = "This shelf is not up yet."
-    override val toShop = "Back to the shop"
+    override val set = "something is set"
 
     override fun products(count: Int, number: String): String =
         if (count == 1) "$number product" else "$number products"
@@ -61,8 +58,7 @@ private object TrAppWords : AppWords {
     override val account = "Hesap"
     override val stockroom = "Depo"
     override val sampleCustomer = "Örnek müşteri"
-    override val unwritten = "Bu raf daha kurulmadı."
-    override val toShop = "Mağazaya dön"
+    override val set = "kurulu senaryo var"
 
     override fun products(count: Int, number: String): String = "$number ürün"
 }
@@ -76,8 +72,7 @@ private object ArAppWords : AppWords {
     override val account = "الحساب"
     override val stockroom = "المستودع"
     override val sampleCustomer = "حساب تجريبي"
-    override val unwritten = "لم يُركّب هذا الرف بعد."
-    override val toShop = "العودة إلى المتجر"
+    override val set = "هناك سيناريو مفعّل"
 
     override fun products(count: Int, number: String): String = arabicCount(
         count,

@@ -10,6 +10,7 @@ import com.pantrixapp.raf.domain.OrderRepository
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.ShopFailure
+import com.pantrixapp.raf.domain.StageMark
 import com.pantrixapp.raf.domain.WatchOrders
 import com.pantrixapp.raf.domain.sampleCatalog
 import com.pantrixapp.raf.domain.sampleOrders
@@ -37,6 +38,7 @@ class OrdersViewModelTest {
     }
     private val held = MutableStateFlow(sampleOrders)
     private val products = mock<ProductRepository>()
+    private val marks = mutableListOf<StageMark>()
 
     private fun answer() {
         everySuspend { products.products(any(), any()) } returns Outcome.Success(Fetched(sampleCatalog))
@@ -45,7 +47,8 @@ class OrdersViewModelTest {
     private fun opened() = OrdersViewModel(
         WatchOrders(mock<OrderRepository> { every { orders } returns held }),
         LoadCatalog(products),
-        clock
+        clock,
+        marks::add
     ).apply { appear() }
 
     private fun OrdersViewModel.shown() = state.value.shown?.map(Order::id)
@@ -105,5 +108,14 @@ class OrdersViewModelTest {
         val ways = listOf(Effect.One("RF-2612-01"), Effect.Shop, Effect.Stockroom)
         ways.forEach { viewModel.onAction(Action.Open(it)) }
         assertEquals(ways, recording.effects)
+    }
+
+    @Test
+    fun `it is told each time that the orders are opened`() = runViewModelTest {
+        answer()
+        val viewModel = opened()
+        assertEquals(listOf(StageMark.OrdersOpened), marks)
+        viewModel.appear()
+        assertEquals(listOf(StageMark.OrdersOpened, StageMark.OrdersOpened), marks)
     }
 }

@@ -109,8 +109,7 @@ sealed interface Route : NavKey {
         override val hidesBottomBar: Boolean get() = true
     }
 
+    /** The stockroom. It is no page of a place: it stands over the shop, and has an address and a step in a browser. */
     @Serializable
-    data object Stockroom : Route {
-        override val hidesBottomBar: Boolean get() = true
-    }
+    data object Stockroom : Route
 }

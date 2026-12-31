@@ -118,7 +118,7 @@ fun NoteCard(title: String, words: String, icon: ImageVector, modifier: Modifier
 /**
  * Something that has changed or gone wrong, and that the person can go on from. It is read out as it appears.
  *
- * @param isError Whether what the person asked for did not come about.
+ * @param tone Whether it is bad news, or good.
  */
 @Composable
 fun WarningCard(
@@ -127,7 +127,7 @@ fun WarningCard(
     icon: ImageVector,
     tagKey: String,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    tone: AlertTone = AlertTone.Warning
 ) {
     val name = type.strongBody.toSpanStyle().copy(color = PantrixTheme.colors.textPrimary)
     // The library's own title is as small as the words under it.
@@ -139,12 +139,16 @@ fun WarningCard(
     PantrixAlert(
         message = message,
         modifier = modifier,
-        tone = if (isError) AlertTone.Danger else AlertTone.Warning,
+        tone = tone,
         icon = icon,
         style = WarningStyle,
         colors = AlertColors(
             content = PantrixTheme.raf.reading,
-            accent = PantrixTheme.colors.run { if (isError) danger else warning }.color
+            accent = when (tone) {
+                AlertTone.Danger -> PantrixTheme.colors.danger
+                AlertTone.Success -> PantrixTheme.colors.success
+                else -> PantrixTheme.colors.warning
+            }.color
         ),
         textStyle = type.footnote.copy(lineHeight = 19.sp),
         tagKey = tagKey

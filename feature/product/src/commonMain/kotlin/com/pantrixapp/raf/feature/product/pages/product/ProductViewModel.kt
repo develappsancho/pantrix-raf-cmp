@@ -8,6 +8,8 @@ import com.pantrixapp.raf.domain.AddToCart
 import com.pantrixapp.raf.domain.Availability
 import com.pantrixapp.raf.domain.LoadProduct
 import com.pantrixapp.raf.domain.ProductId
+import com.pantrixapp.raf.domain.Stage
+import com.pantrixapp.raf.domain.StageMark
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.map
 import com.pantrixapp.raf.feature.product.pages.product.ProductContract.Action
@@ -21,13 +23,15 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductContract.State
  * @param addToCart Puts it in the cart.
  * @param watchCart Tells what the cart holds.
  * @param events Hears that the product was seen, and that it was put in the cart.
+ * @param stage Is told that the photo was opened.
  */
 class ProductViewModel(
     number: Int,
     private val loadProduct: LoadProduct,
     private val addToCart: AddToCart,
     private val watchCart: WatchCart,
-    private val events: EventTracking
+    private val events: EventTracking,
+    private val stage: Stage
 ) : MviViewModel<State, Action, Effect>(State()) {
     private val id = ProductId(number)
 
@@ -48,7 +52,10 @@ class ProductViewModel(
 
             Action.CloseAdded -> setState { copy(added = null) }
 
-            Action.OpenPhoto -> setState { copy(showsPhoto = true) }
+            Action.OpenPhoto -> {
+                setState { copy(showsPhoto = true) }
+                stage.reach(StageMark.PhotoOpened)
+            }
 
             Action.ClosePhoto -> setState { copy(showsPhoto = false) }
 

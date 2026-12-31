@@ -48,11 +48,13 @@ class AddressesTest {
             listOf(begin),
             listOf(begin, lamp, Route.Reviews(47)),
             listOf(begin, Route.Root(Place.Search), Route.Catalog(null), lamp),
-            listOf(begin, lamp, Route.Root(Place.Cart))
+            listOf(begin, lamp, Route.Root(Place.Cart)),
+            listOf(begin, Route.Stockroom),
+            listOf(begin, Route.Root(Place.Cart), Route.Checkout, Route.Stockroom)
         ).forEach { trail ->
             router.show(trail)
             assertEquals(trail, router.trail)
-            assertEquals(trail.last(), router.page)
+            assertEquals(trail.last { it != Route.Stockroom }, router.page)
         }
     }
 }

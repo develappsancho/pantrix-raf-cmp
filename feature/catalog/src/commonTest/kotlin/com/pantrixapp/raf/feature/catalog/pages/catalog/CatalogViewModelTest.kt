@@ -19,6 +19,7 @@ import com.pantrixapp.raf.domain.ProductFilter
 import com.pantrixapp.raf.domain.ProductOrder
 import com.pantrixapp.raf.domain.ProductRepository
 import com.pantrixapp.raf.domain.ShopFailure
+import com.pantrixapp.raf.domain.StageMark
 import com.pantrixapp.raf.domain.sampleCatalog
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract.Action
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogContract.Added
@@ -60,6 +61,8 @@ class CatalogViewModelTest {
         }
     }
 
+    private val marks = mutableListOf<StageMark>()
+
     private fun opened(category: ProductCategory? = ProductCategory.Kitchen) =
         CatalogViewModel(
             category,
@@ -69,7 +72,8 @@ class CatalogViewModelTest {
                 override fun track(event: AppEvent) {
                     events += event
                 }
-            }
+            },
+            marks::add
         ).apply { appear() }
 
     private fun CatalogViewModel.now() = state.value
@@ -214,6 +218,16 @@ class CatalogViewModelTest {
         viewModel.onAction(Action.Add(last))
         assertEquals(Added(last.id, quantity = 0), viewModel.now().added)
         assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun `it is told that the list is put in another order and of nothing else`() = runViewModelTest {
+        answer()
+        val viewModel = opened()
+        assertEquals(emptyList(), marks)
+        viewModel.onAction(Action.SetOrder(ProductOrder.Popular))
+        viewModel.onAction(Action.SetOrder(ProductOrder.Cheapest))
+        assertEquals(listOf(StageMark.ListReordered), marks)
     }
 }
 

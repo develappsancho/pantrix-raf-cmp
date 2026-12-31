@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -233,18 +234,22 @@ val LocalStockroomAlert = staticCompositionLocalOf<StockroomAlert?> { null }
 @Composable
 fun StockroomCapsule(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = PantrixTheme.shapes.full
-    PantrixIconButton(
-        imageVector = RafIcons.Sliders,
-        contentDescription = shopWords.current.stockroom,
-        onClick = onClick,
-        modifier = modifier
-            .background(PantrixTheme.colors.surface, shape)
-            .border(1.dp, PantrixTheme.colors.border, shape)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        shape = shape,
-        colors = ButtonColors(container = Color.Transparent, content = PantrixTheme.colors.textSecondary),
-        tagKey = "stockroom"
-    )
+    Box(modifier) {
+        PantrixIconButton(
+            imageVector = RafIcons.Sliders,
+            contentDescription = stockroomLabel(),
+            onClick = onClick,
+            modifier = Modifier
+                .background(PantrixTheme.colors.surface, shape)
+                .border(1.dp, PantrixTheme.colors.border, shape)
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            shape = shape,
+            colors = ButtonColors(container = Color.Transparent, content = PantrixTheme.colors.textSecondary),
+            tagKey = "stockroom"
+        )
+        // The capsule's edge is round where a square's corner is.
+        AlertDot(Modifier.align(Alignment.TopEnd).offset(x = (-3).dp, y = 3.dp))
+    }
 }
 
 /**
@@ -253,21 +258,33 @@ fun StockroomCapsule(onClick: () -> Unit, modifier: Modifier = Modifier) {
  */
 @Composable
 fun StockroomButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val alert = LocalStockroomAlert.current
-    val label = if (alert == null) shopWords.current.stockroom else shopWords.current.stockroomSet
     Box(modifier) {
-        SquareButton(RafIcons.Sliders, label, onClick, tagKey = "stockroom")
-        if (alert != null) {
-            val dot = if (alert == StockroomAlert.Slow) PantrixTheme.raf.few else PantrixTheme.raf.alarm
-            Box(
-                Modifier.align(Alignment.TopEnd)
-                    .offset(x = 3.dp, y = (-3).dp)
-                    .size(14.dp)
-                    .background(PantrixTheme.colors.background, CircleShape)
-                    .wrapContentSize()
-                    .size(8.dp)
-                    .background(dot, CircleShape)
-            )
-        }
+        SquareButton(RafIcons.Sliders, stockroomLabel(), onClick, tagKey = "stockroom")
+        AlertDot(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp))
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun stockroomLabel(): String =
+    shopWords.current.run { if (LocalStockroomAlert.current == null) stockroom else stockroomSet }
+
+/** What tells of the stockroom while something is set in it, or nothing. */
+@Composable
+private fun AlertDot(modifier: Modifier) {
+    val alert = LocalStockroomAlert.current ?: return
+    Box(
+        modifier
+            .size(14.dp)
+            .background(PantrixTheme.colors.background, CircleShape)
+            .wrapContentSize()
+            .size(8.dp)
+            .background(alert.color, CircleShape)
+    )
+}
+
+/** The colour of the dot that tells of it. */
+val StockroomAlert.color: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (this == StockroomAlert.Slow) PantrixTheme.raf.few else PantrixTheme.raf.alarm
