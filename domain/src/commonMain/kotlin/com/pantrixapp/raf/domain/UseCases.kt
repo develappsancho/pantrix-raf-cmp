@@ -5,6 +5,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
@@ -80,6 +83,17 @@ class RecentSearches(private val searches: RecentSearchRepository) {
     suspend fun clear() = searches.clear()
 }
 
+/** Waiting for a product that is sold out. */
+class AwaitStock(private val awaited: AwaitedRepository) {
+    /** Whether a product is waited for, and again each time that changes. */
+    fun watch(id: ProductId): Flow<Boolean> = awaited.products.map { id in it }.distinctUntilChanged()
+
+    suspend fun begin(id: ProductId) = awaited.add(id)
+
+    /** The product is there again. */
+    suspend fun end(id: ProductId) = awaited.remove(id)
+}
+
 /** One product, with what was written about it. */
 class LoadProduct(private val products: ProductRepository) {
     suspend operator fun invoke(id: ProductId): Outcome<Fetched<Product>, ShopFailure> = products.product(id)
@@ -148,6 +162,7 @@ class LoadSavedCards(private val payments: PaymentRepository) {
 
 /** Pays for the cart and places the order. What was paid for is out of the cart then. */
 class PlaceOrder(
+    private val session: SessionRepository,
     private val cart: CartRepository,
     private val payments: PaymentRepository,
     private val orders: OrderRepository
@@ -160,16 +175,14 @@ class PlaceOrder(
     suspend operator fun invoke(bought: Cart, address: Address, method: PaymentMethod): Outcome<Order, PaymentFailure> =
         // A page that is closed does not stop a payment halfway.
         withContext(NonCancellable) {
+            // The order is theirs, also where they have left the shop by the time the bank answers.
+            val buyer = session.customers.first()
             val paid = when (method) {
                 PaymentMethod.OnDelivery -> Outcome.Success(Unit)
                 else -> payments.pay(Bill(bought).total, method)
             }
             paid.map {
-                val order = orders.place(bought, address, method.kept)
-                // What came into the cart while the bank was asked was not paid for, and stays.
-                cart.change { now ->
-                    CartChange(bought.lines.fold(now) { left, line -> left.removing(line.id).cart }, order)
-                }.answer
+                orders.place(bought, address, method.kept, buyer).also { cart.takeOut(bought, buyer) }
             }
         }
 }

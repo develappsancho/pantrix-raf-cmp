@@ -8,9 +8,12 @@ import com.pantrixapp.raf.core.storage.SafeDocumentStore
 import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.BrowserFirstPicture
 import com.pantrixapp.raf.device.BrowserLanguageKeeper
+import com.pantrixapp.raf.device.BrowserMemories
 import com.pantrixapp.raf.device.FirstPicture
 import com.pantrixapp.raf.device.LanguageKeeper
+import com.pantrixapp.raf.device.PageMemories
 import com.pantrixapp.raf.device.beginAtDiscover
+import com.pantrixapp.raf.shell.addressesOfStep
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -24,5 +27,7 @@ internal actual val deviceModule: Module = module {
     }
     single<LanguageKeeper> { BrowserLanguageKeeper() }
     single<FirstPicture> { BrowserFirstPicture }
+    // Before the first page: the step the browser is at has the open ones in it, until someone goes on.
+    single<PageMemories>(createdAtStart = true) { BrowserMemories(addressesOfStep().orEmpty()) }
     single { PlatformFaults(beforeClosing = ::beginAtDiscover, touchForeignMemory = ::sharpenNothing) }
 }

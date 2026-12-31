@@ -21,7 +21,7 @@ class SharedAppPlugin : Plugin<Project> {
 
         val facts = tasks.register<WriteBuildFactsTask>("writeBuildFacts") {
             server.set(providers.gradleProperty("raf.server").orElse(""))
-            version.set(providers.gradleProperty("raf.version"))
+            version.set(rafVersion)
             folder.set(layout.buildDirectory.dir("generated/buildFacts/commonMain/kotlin"))
         }
         extensions.configure<KotlinMultiplatformExtension> {

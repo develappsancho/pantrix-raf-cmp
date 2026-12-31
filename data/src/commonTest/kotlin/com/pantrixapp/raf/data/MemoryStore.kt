@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.data
 
 import com.pantrixapp.raf.core.storage.DocumentStore
+import com.pantrixapp.raf.domain.Address
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -19,6 +20,9 @@ internal class MemoryStore : DocumentStore {
         kept.remove(name)
     }
 }
+
+/** An address a person wrote: it is in no other words than theirs. */
+internal val Written = Address("mine", Address.Kind.Other, "Yazlık", "Örnek Sokak 3")
 
 /** What the tests have in the place of `shop.json`. */
 internal const val SAMPLES = """

@@ -36,6 +36,7 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
         }
         webMain.dependencies {
+            implementation(libs.kotlinx.serialization.json)
             implementation(libs.navigation3.browser)
         }
         commonTest.dependencies {

@@ -2,7 +2,7 @@
 complexity:
   LongMethod:
     ignoreAnnotated: [ 'Composable' ]
-    excludes: &tests [ '**/commonTest/**', '**/skikoTest/**', '**/jvmTest/**', '**/core/testing/**' ]
+    excludes: &tests [ '**/commonTest/**', '**/skikoTest/**', '**/webTest/**', '**/jvmTest/**', '**/core/testing/**' ]
   LongParameterList:
     ignoreDefaultParameters: true
     # What a view model stands on is handed over by Koin, and written by no one but its test.

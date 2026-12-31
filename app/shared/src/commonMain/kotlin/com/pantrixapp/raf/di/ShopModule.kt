@@ -8,6 +8,7 @@ import com.pantrixapp.raf.device.DeviceLanguages
 import com.pantrixapp.raf.device.serverAddress
 import com.pantrixapp.raf.domain.AddToCart
 import com.pantrixapp.raf.domain.Addresses
+import com.pantrixapp.raf.domain.AwaitStock
 import com.pantrixapp.raf.domain.ChangeCart
 import com.pantrixapp.raf.domain.CheckCart
 import com.pantrixapp.raf.domain.LanguageRepository
@@ -52,6 +53,7 @@ internal val shopModule = module {
     factory { SearchProducts(get<ShopData>().products) }
     factory { RecentSearches(get<ShopData>().searches) }
     factory { LoadProduct(get<ShopData>().products) }
+    factory { AwaitStock(get<ShopData>().awaited) }
     factory { AddToCart(get<ShopData>().cart) }
     factory { WatchCart(get<ShopData>().cart) }
     factory { ChangeCart(get<ShopData>().cart) }
@@ -63,7 +65,7 @@ internal val shopModule = module {
     factory { SavedCards(get<ShopData>().payments) }
     factory { Addresses(get<ShopData>().addresses) }
     factory { LoadSavedCards(get<ShopData>().payments) }
-    factory { get<ShopData>().run { PlaceOrder(cart, payments, orders) } }
+    factory { get<ShopData>().run { PlaceOrder(session, cart, payments, orders) } }
     factory { LoadOrder(get<ShopData>().orders) }
     factory { LoadOrderedProducts(get<ShopData>().products) }
 }

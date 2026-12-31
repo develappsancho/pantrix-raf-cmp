@@ -14,7 +14,6 @@ import com.pantrixapp.raf.domain.PaymentFailure
 import com.pantrixapp.raf.domain.PaymentMethod
 import com.pantrixapp.raf.domain.TestCard
 import com.pantrixapp.raf.domain.sampleCart
-import com.pantrixapp.raf.domain.sampleHome
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
@@ -146,12 +145,12 @@ class CheckoutDataTest {
 
     @Test
     fun orders_are_numbered_and_kept_and_the_server_is_told_of_each() = runTest {
-        val first = shop().orders.place(sampleCart, sampleHome, Order.Payment.Card("0002"))
+        val first = shop().orders.place(sampleCart, Written, Order.Payment.Card("0002"), owner = null)
         assertEquals("RF-2612-01", first.id)
         assertEquals(Amount, first.bill.total)
         val lines = """[{"id":47,"quantity":1},{"id":49,"quantity":2},{"id":53,"quantity":1}]"""
         assertEquals("/carts/add" to """{"userId":1,"products":$lines}""", asked.receive())
-        val second = shop().orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery)
+        val second = shop().orders.place(sampleCart, Written, Order.Payment.OnDelivery, owner = null)
         assertEquals("RF-2612-02", second.id)
         assertEquals(listOf(first, second), listOf(first.id, second.id).map { shop().orders.order(it) })
         assertNull(shop().orders.order("RF-2612-03"))

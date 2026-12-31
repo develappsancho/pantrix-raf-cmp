@@ -9,6 +9,8 @@ import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.FirstPicture
 import com.pantrixapp.raf.device.IosLanguageKeeper
 import com.pantrixapp.raf.device.LanguageKeeper
+import com.pantrixapp.raf.device.PageMemories
+import com.pantrixapp.raf.device.SavedMemory
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -21,5 +23,6 @@ internal actual val deviceModule: Module = module {
     single<LanguageKeeper> { IosLanguageKeeper() }
     // iOS draws one that is as the device is.
     single { FirstPicture {} }
+    single { PageMemories { _, saved -> SavedMemory(saved) } }
     single { PlatformFaults(touchForeignMemory = ::sharpenNothing) }
 }

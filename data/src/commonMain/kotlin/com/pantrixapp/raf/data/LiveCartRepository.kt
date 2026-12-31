@@ -45,6 +45,17 @@ internal class LiveCartRepository(
             before.copy(value = changed.cart) to changed
         }
 
+    override suspend fun takeOut(bought: Cart, owner: Customer?): Unit = kept.change { before ->
+        if (before.owner == owner?.id) {
+            val left = before.value.without(bought)
+            if (left != before.value) tell(left)
+            before.copy(value = left) to Unit
+        } else {
+            store.write(nameOf(owner?.id), cartOf(owner?.id).without(bought).toKept())
+            before to Unit
+        }
+    }
+
     /** Goes over to the cart of another customer, or to a guest's. What a guest put in goes along to the customer. */
     suspend fun handTo(customer: Customer?) {
         val wasGuest = kept.change { before ->

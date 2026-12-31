@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pantrixapp.raf.core.designsystem.parts.LightUnderStatusBar
 import com.pantrixapp.raf.core.designsystem.parts.SquareButton
 import com.pantrixapp.raf.core.designsystem.shelf.StandingProduct
 import com.pantrixapp.raf.core.designsystem.theme.RafIcons
@@ -77,6 +78,7 @@ internal fun ProductPhotoScreen(product: Product?, visible: Boolean, onClose: ()
 /** What the picture's page holds, on the colour of the product's bay. */
 @Composable
 internal fun ProductPhoto(product: Product, onClose: () -> Unit) {
+    LightUnderStatusBar(isUnder = true)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val room = with(LocalDensity.current) { Size(maxWidth.toPx(), maxHeight.toPx()) }
         val duration = PantrixTheme.motion.normal

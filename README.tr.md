@@ -144,7 +144,8 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 - **Çökme gerçektir.** Uygulamayı kimsenin yakalamadığı bir hata ya da C kodu kapatır: Android'de `libraf_photo`, iOS
   uygulamasında aynı dosya, masaüstünde Java'nın kendi C kodu, tarayıcıda WebAssembly. Tarayıcıda sayfa olduğu yerde
   durur ve yeniden yüklenince mağazanın ilk sayfasından başlar.
-- **Cihazda kalanlar.** Müşteri, sepet, son aramalar, yazılan adresler, mağazanın bildiği kartlar ve siparişler. Sunucuya
+- **Cihazda kalanlar.** Müşteri, sepet, son aramalar, haber beklenen ürünler, yazılan adresler, mağazanın bildiği kartlar ve
+  siparişler. Aramada ve listede ne varsa, Android uygulamayı kapatınca da tarayıcı sayfayı yenileyince de yerinde. Sunucuya
   kimin girdiği, ne arandığı, sepette ve siparişte ne olduğu söylenir, nereye gideceği söylenmez.
 - **Cihaz değil, pencere.** Sayfa, içinde durduğu pencereye göre dizilir: dik ve yatay telefon; kapalı, açık, kitap gibi ve
   masada katlanan telefon; tablet; masaüstünün ve tarayıcının penceresi. Yer varsa ödeme, içinde yazılanla birlikte sepetin,
@@ -172,13 +173,14 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | `POST /auth/refresh` | Yeni bir anahtar çiftini |
 | `PUT /carts/{id}` | Sepetin alacağı hâl. DummyJSON'daki gibi hiçbir şey saklanmaz |
 | `POST /carts/add` | Bir sipariş. Hesaplanıp yanıtlanır, saklanmaz |
-| `/http/{status}` | Adında yazan durumu: mağazanın bankası ve deponun aramayı düşürdüğü adres. Gönderilen okunmaz ve hiçhiçbir günlüğe girmez |
+| `/http/{status}` | Adında yazan durumu: mağazanın bankası ve deponun aramayı düşürdüğü adres. Gönderilen okunmaz ve hiçbir günlüğe girmez |
 | Hepsiyle `?delay=` | Aynı yanıtı o kadar milisaniye sonra, en çok 5000 |
 | `GET /test` | Ayakta olduğunu |
 
 Mağazanın 35 ürününü bilir, başkasını bilmez; adlarını `Accept-Language`'daki dilde söyler. Nerede dinleyeceğini `RAF_PORT`
 ve `RAF_ADDRESS`, tarayıcının hangi adreslerden sorabileceğini `RAF_ORIGINS` söyler: başka bir şey denmedikçe bu
-bilgisayarın her portu. Fotoğraflar DummyJSON'ın kendi adresinden gelir.
+bilgisayarın her portu. En az 32 harflik bir `RAF_SECRET` verilirse (`openssl rand -hex 32`) giriş yapmış kişi, sunucu
+yeniden başlayınca da girmiş kalır; bu sır projedeki hiçbir dosyaya yazılmaz. Fotoğraflar DummyJSON'ın kendi adresinden gelir.
 
 ## Bir değişikliği denetleme
 
@@ -190,6 +192,9 @@ scripts/check.sh
 Pantrix UI'ın kurallarına bakar; sunucuyu sınar; uygulamanın testlerini masaüstünde, iOS simülatöründe ve Chrome'da
 çalıştırır; her ekranı saklanan resmiyle karşılaştırır ve uygulamaları derler. `scripts/check.sh --read-only` biçimden sonra
 durur. Değişmesi istenen bir resim `./gradlew recordRoborazziJvm` ile yeniden saklanır.
+
+`products.json` ile `shop.json` burada değiştirilir; Raf iOS'taki, Raf Android'deki ve sunucudaki yerlerine
+`scripts/copy-to-siblings.py --write` ile kopyalanır. Uygulamanın sürümü hem Gradle hem Xcode için `app/version.xcconfig`'de.
 
 ## Lisanslar
 

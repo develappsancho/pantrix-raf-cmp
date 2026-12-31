@@ -46,17 +46,19 @@ fun languageInBrowser(): AppLanguage = AppLanguage.of(BrowserLanguageKeeper().ta
 private const val LANGUAGE = "raf.language"
 private const val APPEARANCE = "raf.appearance"
 
-/** A browser that keeps nothing for a page throws as it is asked. */
-@Suppress("TooGenericExceptionCaught")
-private fun readPlain(name: String): String? = try {
-    localStorage.getItem(name)
-} catch (_: Throwable) {
-    null
+private fun readPlain(name: String): String? = ifKept { localStorage.getItem(name) }
+
+private fun writePlain(name: String, value: String) {
+    ifKept { localStorage.setItem(name, value) }
 }
 
+/**
+ * Asks for what the browser keeps for the page, or gives it something. One that keeps nothing throws as it is asked:
+ * what could not be kept holds until the page is closed.
+ */
 @Suppress("TooGenericExceptionCaught")
-private fun writePlain(name: String, value: String) = try {
-    localStorage.setItem(name, value)
+internal fun <Answer> ifKept(ask: () -> Answer): Answer? = try {
+    ask()
 } catch (_: Throwable) {
-    // What could not be kept holds until the page is closed.
+    null
 }

@@ -23,17 +23,14 @@ HOME = ROOT / "data/src/commonMain/composeResources/files/shared"
 IOS = pathlib.Path(os.environ.get("RAF_IOS", ROOT.parent / "pantrix-raf-ios"))
 ANDROID = pathlib.Path(os.environ.get("RAF_ANDROID", ROOT.parent / "pantrix-raf-android"))
 
-# What this project alone has. The page that stands in for one that is not written yet goes as every page is there: the
-# siblings had it too. The way to the cart on a product of a list is for a mouse, which the desktop and the web have.
+# What this project alone has: the way to the cart on a product of a list is for a mouse, as the desktop and the web have.
 OWN = (
-    "app/shared: unwritten",
-    "the tag to_shop",
     "feature/catalog: inCart",
     "feature/catalog: allInCart",
     "the tag add_•",
 )
 
-# What is known to differ, and why. Each is in docs/OPEN_ITEMS.md too, and goes from here as it is settled.
+# What is known to differ, and why. It stays so by the owner's word of 2026-12-31: docs/OPEN_ITEMS.md has more of each.
 KNOWN = {
     "Raf Android": {
         "core/designsystem: day": "Raf Android has the system write a day",

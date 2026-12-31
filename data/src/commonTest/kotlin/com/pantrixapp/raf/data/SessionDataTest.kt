@@ -13,7 +13,6 @@ import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.sampleCart
-import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleProduct
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -61,10 +60,10 @@ class SessionDataTest {
     }
 
     /** Another start of the app each time: only what is on the device is left of the one before. */
-    private fun shop() = ShopData(
+    private fun shop(language: AppLanguage = AppLanguage.Turkish) = ShopData(
         server = ShopServer(HttpClients.shop("https://shop.example.test", { "tr" }, engine)) { isConnected },
         stores = ShopStores(copies = MemoryStore(), store = own, secrets = secrets),
-        language = { AppLanguage.Turkish },
+        language = { language },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         shared = { SAMPLES },
         now = { Instant.parse("2026-12-26T12:00:00Z") }
@@ -192,12 +191,48 @@ class SessionDataTest {
         val shop = shop()
         val (emily, sophia) = shop.session.samples()
         shop.session.signIn(sophia)
-        val order = shop.orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery)
+        val order = shop.orders.place(sampleCart, Written, Order.Payment.OnDelivery, sophia)
         assertEquals(order, shop.orders.order(order.id))
         assertEquals(listOf(2, 1), listOf(emily, sophia).map { shop.orders.countOf(it) })
         shop.session.signOut()
         assertEquals(emptyList(), shop.orders.orders.first())
         assertNull(shop.orders.order(order.id))
+    }
+
+    @Test
+    fun an_order_and_the_cart_it_was_paid_from_are_theirs_who_paid_also_after_they_have_left() = runTest {
+        val shop = shop()
+        val emily = shop.session.samples().first()
+        shop.session.signIn(emily)
+        shop.put(sampleProduct(47), quantity = 1)
+        val bought = shop.held()
+        shop.put(sampleProduct(49), quantity = 2)
+        shop.session.signOut()
+        shop.put(sampleProduct(47), quantity = 3)
+        // The bank says yes now.
+        val order = shop.orders.place(bought, Written, Order.Payment.OnDelivery, emily)
+        shop.cart.takeOut(bought, emily)
+        assertEquals(emptyList(), shop.orders.orders.first(), "a guest's")
+        assertEquals(3, shop.held().count, "a guest's")
+        listOf(shop, shop()).forEach { later ->
+            later.session.signIn(emily)
+            assertEquals(order, later.orders.orders.first().first())
+            assertEquals(3, later.orders.orders.first().size)
+        }
+        assertEquals(3, shop.held().quantityOf(ProductId(47)), "a guest's went along, and hers was bought")
+        assertEquals(2, shop.held().quantityOf(ProductId(49)))
+    }
+
+    @Test
+    fun an_order_that_was_kept_has_the_shops_addresses_in_the_language_of_today() = runTest {
+        val shop = shop()
+        val emily = shop.session.samples().first()
+        shop.session.signIn(emily)
+        shop.orders.place(sampleCart, Written, Order.Payment.OnDelivery, emily)
+        val later = shop(AppLanguage.English)
+        val names = later.orders.orders.first().map { it.address.name }
+        assertEquals(listOf("Yazlık", "Sample home", "Sample work"), names, "one that was written stays as it was")
+        assertEquals("Sample home", later.orders.order(later.orders.orders.first()[1].id)?.address?.name)
     }
 
     @Test

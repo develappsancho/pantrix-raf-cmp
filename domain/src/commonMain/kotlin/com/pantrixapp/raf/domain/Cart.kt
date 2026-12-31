@@ -45,6 +45,14 @@ data class Cart(val lines: List<Line> = emptyList()) {
         return CartChange(Cart(lines - lines[place]), Removed(lines[place], place))
     }
 
+    /** The cart without what was bought. More of a product than that came in since, and stays. */
+    fun without(bought: Cart): Cart = Cart(
+        lines.mapNotNull { line ->
+            val left = line.quantity - bought.quantityOf(line.id)
+            if (left > 0) line.copy(quantity = left) else null
+        }
+    )
+
     /** The cart with what was taken out where it was. Where the same product has come in meanwhile, that one stays. */
     fun puttingBack(removed: Removed): Cart {
         if (quantityOf(removed.line.id) > 0) return this

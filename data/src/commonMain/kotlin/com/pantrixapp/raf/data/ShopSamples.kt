@@ -55,6 +55,10 @@ internal class ShopSamples private constructor(
         Address(it.id, it.kind.kind, it.name.inLanguage(language), it.line.inLanguage(language))
     }
 
+    /** An address of the shop's in a language, or one that a person wrote as it is. */
+    fun inLanguage(address: Address, language: AppLanguage): Address =
+        addresses(language).firstOrNull { it.id == address.id } ?: address
+
     fun cards(): List<SavedCard> = cards.mapNotNull { card ->
         CardExpiry.of(card.expiry)?.let { SavedCard(card.id, card.lastFour, it, card.tone.tone) }
     }

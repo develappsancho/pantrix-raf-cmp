@@ -5,6 +5,7 @@ import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.data.generated.resources.Res
 import com.pantrixapp.raf.domain.AddressRepository
 import com.pantrixapp.raf.domain.AppLanguage
+import com.pantrixapp.raf.domain.AwaitedRepository
 import com.pantrixapp.raf.domain.CartRepository
 import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.OrderRepository
@@ -64,9 +65,13 @@ class ShopData(
         LiveSessionRepository(staged, store, stores.secrets, samples, staging::signInLife, ::handOver)
     private val carts = LiveCartRepository(staged, store, samples, people::current, scope)
     private val bought =
-        LiveOrderRepository(store, { samples.get().orders(it, language()) }, people::current, now) { order ->
-            scope.launch { staged.ask { tellOrder(order) } }
-        }
+        LiveOrderRepository(
+            store,
+            samples = { samples.get().orders(it, language()) },
+            address = { samples.get().inLanguage(it, language()) },
+            owner = people::current,
+            now = now
+        ) { order -> scope.launch { staged.ask { tellOrder(order) } } }
 
     val products: ProductRepository = StagedProductRepository(
         LiveProductRepository(staged, stores.copies, texts, language),
@@ -74,6 +79,7 @@ class ShopData(
         staging
     )
     val searches: RecentSearchRepository = LiveRecentSearchRepository(store)
+    val awaited: AwaitedRepository = LiveAwaitedRepository(store)
     val session: SessionRepository = people
     val cart: CartRepository = carts
     val orders: OrderRepository = bought

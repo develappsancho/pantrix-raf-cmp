@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.pantrixapp.raf.cmp"
-        versionCode = 1
-        versionName = providers.gradleProperty("raf.version").get()
+        versionCode = rafBuild.get()
+        versionName = rafVersion.get()
     }
 
     // The one function in C of core/photo: the build of a module of shared code compiles none for Android.

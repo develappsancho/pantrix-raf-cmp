@@ -22,6 +22,7 @@ import kotlin.time.Instant
  * The orders of this device, by who placed them. The server is told of each one, and keeps none.
  *
  * @param samples Gives what a customer bought before the first time they are here, in the app's language.
+ * @param address Writes an address in the app's language, where it is one of the shop's own.
  * @param owner Tells who is in the shop as the orders are first read.
  * @param now The time an order is placed at.
  * @param tell Tells the server of an order. No one waits for it.
@@ -29,30 +30,33 @@ import kotlin.time.Instant
 internal class LiveOrderRepository(
     private val store: DocumentStore,
     private val samples: suspend (customer: Int?) -> List<SampleOrder>,
+    private val address: suspend (Address) -> Address,
     private val owner: suspend () -> Customer?,
     private val now: () -> Instant,
     private val tell: (OrderRequest) -> Unit
 ) : OrderRepository {
-    private val kept = Kept(
-        read = { owner()?.id.let { Owned(it, ordersOf(it)) } },
-        write = { store.write(nameOf(it.owner), it.value.map { order -> order.toKept() }) }
-    )
+    private val kept = Kept(read = { owner()?.id.let { Owned(it, ordersOf(it)) } }, write = ::write)
 
-    override val orders: Flow<List<Order>> = kept.values.map { it.value }.distinctUntilChanged()
+    override val orders: Flow<List<Order>> =
+        kept.values.map { theirs -> theirs.value.map { inWords(it) } }.distinctUntilChanged()
 
     override suspend fun countOf(customer: Customer): Int {
         val now = kept.now()
         return if (now.owner == customer.id) now.value.size else ordersOf(customer.id).size
     }
 
-    override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order =
+    override suspend fun place(cart: Cart, address: Address, payment: Order.Payment, owner: Customer?): Order =
         kept.change { before ->
-            val order = orderOf(cart, address, payment, now(), before.value)
-            tell(OrderRequest(before.owner ?: FIRST_CUSTOMER, cart.toLineRequests()))
-            before.copy(value = listOf(order) + before.value) to order
+            val isHere = before.owner == owner?.id
+            val theirs = if (isHere) before else Owned(owner?.id, ordersOf(owner?.id))
+            val order = orderOf(cart, address, payment, now(), theirs.value)
+            val since = theirs.copy(value = listOf(order) + theirs.value)
+            tell(OrderRequest(owner?.id ?: FIRST_CUSTOMER, cart.toLineRequests()))
+            if (!isHere) write(since)
+            (if (isHere) since else before) to order
         }
 
-    override suspend fun order(id: String): Order? = kept.now().value.firstOrNull { it.id == id }
+    override suspend fun order(id: String): Order? = kept.now().value.firstOrNull { it.id == id }?.let { inWords(it) }
 
     /** Goes over to the orders of another customer, or to a guest's. */
     suspend fun handTo(customer: Customer?) = kept.change { before ->
@@ -80,6 +84,12 @@ internal class LiveOrderRepository(
             address = address,
             payment = payment
         )
+
+    private suspend fun write(orders: Owned<List<Order>>) =
+        store.write(nameOf(orders.owner), orders.value.map { it.toKept() })
+
+    /** An order was kept in the language of its day. One of the shop's own addresses is written in today's. */
+    private suspend fun inWords(order: Order): Order = order.copy(address = address(order.address))
 
     private fun nameOf(customer: Int?) = if (customer == null) "orders" else "orders-$customer"
 

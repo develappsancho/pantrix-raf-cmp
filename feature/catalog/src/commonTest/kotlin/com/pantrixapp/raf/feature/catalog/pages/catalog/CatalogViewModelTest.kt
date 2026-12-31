@@ -3,12 +3,14 @@ package com.pantrixapp.raf.feature.catalog.pages.catalog
 import com.pantrixapp.raf.core.analytics.AppEvent
 import com.pantrixapp.raf.core.analytics.EventTracking
 import com.pantrixapp.raf.core.common.mvi.LoadState
+import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.testing.record
 import com.pantrixapp.raf.core.testing.runViewModelTest
 import com.pantrixapp.raf.domain.AddToCart
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.CartChange
 import com.pantrixapp.raf.domain.CartRepository
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.LoadCatalog
 import com.pantrixapp.raf.domain.Money
@@ -63,6 +65,8 @@ class CatalogViewModelTest {
 
     private val marks = mutableListOf<StageMark>()
 
+    private val memory = PageMemory.Short()
+
     private fun opened(category: ProductCategory? = ProductCategory.Kitchen) =
         CatalogViewModel(
             category,
@@ -73,7 +77,8 @@ class CatalogViewModelTest {
                     events += event
                 }
             },
-            marks::add
+            marks::add,
+            memory
         ).apply { appear() }
 
     private fun CatalogViewModel.now() = state.value
@@ -229,6 +234,26 @@ class CatalogViewModelTest {
         viewModel.onAction(Action.SetOrder(ProductOrder.Cheapest))
         assertEquals(listOf(StageMark.ListReordered), marks)
     }
+
+    @Test
+    fun `the order and the filter are there again as the app is made anew`() = runViewModelTest {
+        answer()
+        val filter = ProductFilter(most = Money(3000), leastRating = 4, isInStockOnly = true)
+        opened().run {
+            onAction(Action.SetOrder(ProductOrder.Dearest))
+            onAction(Action.SetFilter(filter))
+        }
+        orders.clear()
+        marks.clear()
+        val again = opened()
+        assertEquals(ProductOrder.Dearest to filter, again.now().order to again.now().filter)
+        assertEquals(listOf(ProductOrder.Dearest), orders, "the server is asked for that order at once")
+        assertEquals(emptyList(), marks, "nobody has put it in another order")
+        again.onAction(Action.SetFilter(ProductFilter()))
+        assertEquals(ProductFilter(), opened().now().filter)
+        memory.forget()
+        assertEquals(ProductOrder.Popular, opened().now().order, "another page")
+    }
 }
 
 private class HeldCart(var held: Cart = Cart()) : CartRepository {
@@ -236,4 +261,8 @@ private class HeldCart(var held: Cart = Cart()) : CartRepository {
 
     override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
         change(held).also { held = it.cart }
+
+    override suspend fun takeOut(bought: Cart, owner: Customer?) {
+        held = held.without(bought)
+    }
 }

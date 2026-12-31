@@ -77,10 +77,7 @@ class BrowserAddressBar : AddressBar {
     }
 
     /** The trail of the step the browser is at, or null where it has none that can be read. */
-    private fun keptTrail(): List<Route>? {
-        val lines = window.history.state?.toString()?.lines() ?: return null
-        return lines.map { routeAt(it) ?: return null }
-    }
+    private fun keptTrail(): List<Route>? = addressesOfStep()?.map { routeAt(it) ?: return null }
 
     private fun write(trail: List<Route>) = window.history.replaceState(
         trail.joinToString("\n") { it.address }.toJsString(),
@@ -88,6 +85,10 @@ class BrowserAddressBar : AddressBar {
         window.location.origin + window.location.pathname + window.location.search + trail.last().address
     )
 }
+
+/** The addresses of the trail in the step the browser is at, or null where it has none. */
+@OptIn(ExperimentalWasmJsInterop::class)
+internal fun addressesOfStep(): List<String>? = window.history.state?.toString()?.lines()
 
 /**
  * Goes to the step before, where that is this document at [address]. A browser that does not show its steps, or another

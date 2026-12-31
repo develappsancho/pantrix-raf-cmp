@@ -3,6 +3,7 @@ package com.pantrixapp.raf.feature.search.pages.search
 import com.pantrixapp.raf.core.analytics.FailureTracking
 import com.pantrixapp.raf.core.analytics.HandledFailure
 import com.pantrixapp.raf.core.common.mvi.LoadState
+import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.common.mvi.valueOrNull
 import com.pantrixapp.raf.core.testing.runViewModelTest
 import com.pantrixapp.raf.domain.Fetched
@@ -18,6 +19,7 @@ import com.pantrixapp.raf.domain.SearchWords
 import com.pantrixapp.raf.domain.ShopFailure
 import com.pantrixapp.raf.domain.sampleCatalog
 import com.pantrixapp.raf.domain.sampleProduct
+import com.pantrixapp.raf.domain.sampleShelf
 import com.pantrixapp.raf.feature.search.pages.search.SearchContract.Action
 import com.pantrixapp.raf.feature.search.pages.search.SearchContract.Phase
 import dev.mokkery.answering.calls
@@ -62,6 +64,8 @@ class SearchViewModelTest {
         everySuspend { products.search(any()) } returns outcome
     }
 
+    private val memory = PageMemory.Short()
+
     private fun opened() = SearchViewModel(
         LoadCatalog(products),
         SearchProducts(products),
@@ -70,7 +74,8 @@ class SearchViewModelTest {
             override fun track(failure: HandledFailure) {
                 failures += failure
             }
-        }
+        },
+        memory
     ).apply { appear() }
 
     private fun SearchViewModel.now() = state.value
@@ -171,5 +176,21 @@ class SearchViewModelTest {
         everySuspend { products.products(any(), any()) } returns Outcome.Success(Fetched(sampleCatalog.take(1)))
         viewModel.appear()
         assertIs<LoadState.Loaded<List<Product>>>(viewModel.now().shelves)
+    }
+
+    @Test
+    fun `a search is there again as the app is made anew and is counted once`() = runViewModelTest {
+        answer(Outcome.Success(Fetched(sampleShelf)))
+        opened().onAction(Action.SearchAgain("table lamp"))
+        recents.searches.value = listOf("pan", "table lamp")
+        val again = opened().state.value
+        assertEquals("table lamp", again.query)
+        assertEquals(SearchWords.of("table lamp"), again.asked)
+        assertEquals(sampleShelf, again.found.valueOrNull?.value)
+        assertEquals(listOf("pan", "table lamp"), recents.searches.value, "nobody has looked for it a second time")
+        opened().onAction(Action.Type("pa"))
+        assertEquals("pa" to null, opened().state.value.let { it.query to it.asked }, "it was not asked for yet")
+        memory.forget()
+        assertEquals("", opened().state.value.query, "another page")
     }
 }

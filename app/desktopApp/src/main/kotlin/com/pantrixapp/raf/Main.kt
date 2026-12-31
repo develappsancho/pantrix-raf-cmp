@@ -11,6 +11,8 @@ import com.pantrixapp.raf.shell.Closing
 import java.awt.Dimension
 
 fun main() {
+    // Ktor writes its log to SLF4J, which would say in the terminal that nobody reads it here.
+    System.setProperty("slf4j.internal.verbosity", "ERROR")
     startRaf()
     application {
         Window(

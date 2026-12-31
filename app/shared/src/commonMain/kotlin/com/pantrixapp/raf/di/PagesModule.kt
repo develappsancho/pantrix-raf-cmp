@@ -1,6 +1,12 @@
 package com.pantrixapp.raf.di
 
+import androidx.lifecycle.SavedStateHandle
+import com.pantrixapp.raf.core.common.mvi.PageMemory
+import com.pantrixapp.raf.core.navigation.Place
+import com.pantrixapp.raf.core.navigation.Route
+import com.pantrixapp.raf.core.navigation.address
 import com.pantrixapp.raf.device.BUILT_VERSION
+import com.pantrixapp.raf.device.PageMemories
 import com.pantrixapp.raf.domain.AppVersion
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
@@ -19,6 +25,7 @@ import com.pantrixapp.raf.feature.signin.pages.signin.SignInViewModel
 import com.pantrixapp.raf.feature.stockroom.pages.stockroom.StockroomViewModel
 import com.pantrixapp.raf.shell.AppViewModel
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 import kotlin.time.Clock
 
@@ -26,10 +33,13 @@ import kotlin.time.Clock
 internal val pagesModule = module {
     viewModel { AppViewModel(get(), get(), get()) }
     viewModel { DiscoverViewModel(get(), get(), get()) }
-    viewModel { SearchViewModel(get(), get(), get(), get()) }
+    viewModel { SearchViewModel(get(), get(), get(), get(), memoryOf(Route.Root(Place.Search))) }
     // No shelf is every shelf, and Koin does not hand a null out as the others are.
-    viewModel { params -> CatalogViewModel(params.getOrNull<ProductCategory>(), get(), get(), get(), get()) }
-    viewModel { (number: Int) -> ProductViewModel(number, get(), get(), get(), get(), get()) }
+    viewModel { params ->
+        val category = params.getOrNull<ProductCategory>()
+        CatalogViewModel(category, get(), get(), get(), get(), memoryOf(Route.Catalog(category)))
+    }
+    viewModel { (number: Int) -> ProductViewModel(number, get(), get(), get(), get(), get(), get()) }
     viewModel { (number: Int) -> ReviewsViewModel(number, get()) }
     viewModel { CartViewModel(get(), get(), get(), get(), get()) }
     viewModel { CheckoutViewModel(get(), get(), get(), get(), get(), get(), get(), Clock.System) }
@@ -41,3 +51,6 @@ internal val pagesModule = module {
     viewModel { OrdersViewModel(get(), get(), Clock.System, get()) }
     viewModel { (number: String) -> OrderViewModel(number, get(), get(), Clock.System) }
 }
+
+/** What the page of a route finds again as the app is made anew. */
+private fun Scope.memoryOf(route: Route): PageMemory = get<PageMemories>().of(route.address, get<SavedStateHandle>())

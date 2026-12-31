@@ -18,5 +18,8 @@ server:
     mime-types: application/json
 
 raf:
+  # What the keys of a sign-in are signed with, at least 32 letters. With one of its own a server that is started again
+  # still knows the keys it gave. Left out, it makes one up each time.
+  secret: ${RAF_SECRET:}
   # The addresses a browser may ask from: `http://localhost:[*]` is any port of this computer.
   origins: ${RAF_ORIGINS:http://localhost:[*],http://127.0.0.1:[*]}

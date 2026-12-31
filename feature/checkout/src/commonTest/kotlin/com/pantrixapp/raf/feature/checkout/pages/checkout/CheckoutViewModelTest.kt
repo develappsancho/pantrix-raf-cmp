@@ -17,6 +17,7 @@ import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.CartChange
 import com.pantrixapp.raf.domain.CartRepository
 import com.pantrixapp.raf.domain.CheckCart
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.LoadSavedCards
 import com.pantrixapp.raf.domain.Money
@@ -29,11 +30,13 @@ import com.pantrixapp.raf.domain.PaymentRepository
 import com.pantrixapp.raf.domain.PlaceOrder
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.domain.ProductRepository
+import com.pantrixapp.raf.domain.SessionRepository
 import com.pantrixapp.raf.domain.TestCard
 import com.pantrixapp.raf.domain.WatchCart
 import com.pantrixapp.raf.domain.sampleBought
 import com.pantrixapp.raf.domain.sampleCard
 import com.pantrixapp.raf.domain.sampleCart
+import com.pantrixapp.raf.domain.sampleCustomer
 import com.pantrixapp.raf.domain.sampleHome
 import com.pantrixapp.raf.domain.sampleOrder
 import com.pantrixapp.raf.domain.sampleWork
@@ -52,6 +55,7 @@ import dev.mokkery.verify.VerifyMode.Companion.exactly
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -75,12 +79,14 @@ class CheckoutViewModelTest {
             book.value = AddressBook(book.value.addresses + added, added)
         }
     }
+    private val session = mock<SessionRepository> { every { customers } returns flowOf(sampleCustomer) }
     private val payments = mock<PaymentRepository> {
         everySuspend { savedCards() } returns listOf(sampleCard)
         everySuspend { pay(any(), any()) } returns Outcome.Success(Unit)
     }
     private val orders = mock<OrderRepository> {
-        everySuspend { place(any(), any(), any()) } calls { (_: Cart, address: Address, payment: Order.Payment) ->
+        everySuspend { place(any(), any(), any(), any()) } calls { call ->
+            val (_: Cart, address: Address, payment: Order.Payment) = call
             sampleOrder.copy(address = address, payment = payment)
         }
     }
@@ -99,7 +105,7 @@ class CheckoutViewModelTest {
         CheckCart(cart, products),
         Addresses(addresses),
         LoadSavedCards(payments),
-        PlaceOrder(cart, payments, orders),
+        PlaceOrder(session, cart, payments, orders),
         object : EventTracking {
             override fun track(event: AppEvent) {
                 events += event
@@ -137,7 +143,7 @@ class CheckoutViewModelTest {
         viewModel.onAction(Action.Pay)
         assertEquals(listOf<Effect>(Effect.Ordered(sampleOrder.id)), recording.effects)
         verifySuspend { payments.pay(Money(7496), PaymentMethod.Card(TestCard.Ready)) }
-        verifySuspend { orders.place(sampleCart, sampleWork, Order.Payment.Card("0002")) }
+        verifySuspend { orders.place(sampleCart, sampleWork, Order.Payment.Card("0002"), sampleCustomer) }
         val told = listOf(
             AppEvent.CheckoutStarted(products = 4, cents = 7496),
             AppEvent.PaymentSubmitted(cents = 7496),
@@ -192,7 +198,7 @@ class CheckoutViewModelTest {
         assertEquals(Step.Paying, viewModel.now().step)
         bank.complete(Unit)
         verifySuspend(exactly(1)) { payments.pay(any(), any()) }
-        verifySuspend(exactly(1)) { orders.place(any(), any(), any()) }
+        verifySuspend(exactly(1)) { orders.place(any(), any(), any(), any()) }
         assertEquals(1, recording.effects.size)
     }
 
@@ -234,7 +240,7 @@ class CheckoutViewModelTest {
         val recording = viewModel.record(this)
         viewModel.onAction(Action.PayOnDelivery)
         verifySuspend(exactly(1)) { payments.pay(any(), any()) }
-        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery) }
+        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery, sampleCustomer) }
         assertEquals(1, recording.effects.size)
         assertEquals(1, events.count { it is AppEvent.PaymentSubmitted })
     }
@@ -334,4 +340,8 @@ private class HeldCart(cart: Cart) : CartRepository {
 
     override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
         change(held.value).also { held.value = it.cart }
+
+    override suspend fun takeOut(bought: Cart, owner: Customer?) {
+        held.value = held.value.without(bought)
+    }
 }

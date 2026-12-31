@@ -30,7 +30,8 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
   render is laid beside it, part by part, before it is handed over. The design is not changed for the library.
 - **Shared with Raf iOS and Raf Android:** the automation tags, the events' names, the words, and `products.json` and
   `shop.json`, whose home is this project. A change to one of them is a change to the three.
-  `scripts/compare-siblings.py` reads them beside each other. The siblings themselves are only read from here.
+  `scripts/compare-siblings.py` reads them beside each other. The siblings themselves are only read from here;
+  `scripts/copy-to-siblings.py --write`, which copies the two files there, is the owner's to run.
 - **The backend and the app share no module.** Everything of the backend is under `backend/`, a Gradle build of its own
   with its own versions. The two speak over HTTP alone. Its paths and its answers are DummyJSON's, so that DummyJSON can
   stand in for it by the address alone: one that DummyJSON does not have is asked of the owner first.
@@ -76,6 +77,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 - A page reads the bars' room itself, with `insideBars`: a picture goes behind the status bar. A pane takes the room of the
   sides it reaches and of no other: an iPhone Duo keeps a strip at one side. Beside its column a page ends where the column
   does, with `narrowEnd` and `narrowFoot`.
+- What a page is to find again after Android ended the app, or a browser loaded it anew, it writes into its `PageMemory`.
 - Every page has an address, in `core/navigation/Addresses.kt`: the web opens it there, and Back and Forward go by it.
 - Words are Kotlin, each module's `…Words.kt`: an interface, and an object for English, Turkish and Arabic. They follow the
   theme's language and are there at the first moment in a browser, which Compose's `strings.xml` are not. A number in them
@@ -89,6 +91,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 
 - Tests of what is drawn stand in `skikoTest`, which the desktop, iOS and both browsers run, and the pictures in `jvmTest`.
   Android's own drawing is seen on an emulator.
+- What a browser alone has is tested in `webTest`.
 - A name in backticks has no comma in a test that iOS runs, and one in `skikoTest` is written_like_this.
 - A test of `skikoTest` gives back what `screenTest` gave it: a browser waits for that. One with a body in braces says
   `: TestResult`, which the desktop would not miss.

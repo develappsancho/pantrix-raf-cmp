@@ -9,6 +9,7 @@ import com.pantrixapp.raf.domain.Origin
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
+import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.ProductOrder
 import com.pantrixapp.raf.domain.SearchWords
 import com.pantrixapp.raf.domain.ShopFailure
@@ -99,6 +100,14 @@ class SearchDataTest {
         val expected = listOf(null to null, "price" to "asc", "price" to "desc", "rating" to "desc", "title" to "asc")
         assertEquals(expected, orders)
         assertEquals("0", asked.first().url.parameters["limit"])
+    }
+
+    @Test
+    fun what_someone_waits_for_is_kept_until_it_is_there_again() = runTest {
+        shop().awaited.run { listOf(47, 49).forEach { add(ProductId(it)) } }
+        assertEquals(setOf(ProductId(47), ProductId(49)), shop().awaited.products.first())
+        shop().awaited.remove(ProductId(47))
+        assertEquals(setOf(ProductId(49)), shop().awaited.products.first())
     }
 
     @Test

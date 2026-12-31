@@ -1,6 +1,7 @@
 package com.pantrixapp.raf.shell
 
 import com.pantrixapp.raf.core.analytics.NoMeasuring
+import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.domain.AddToCart
 import com.pantrixapp.raf.domain.Address
 import com.pantrixapp.raf.domain.AddressBook
@@ -10,6 +11,8 @@ import com.pantrixapp.raf.domain.Addresses
 import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.AppVersion
 import com.pantrixapp.raf.domain.Appearance
+import com.pantrixapp.raf.domain.AwaitStock
+import com.pantrixapp.raf.domain.AwaitedRepository
 import com.pantrixapp.raf.domain.Bill
 import com.pantrixapp.raf.domain.CardDraft
 import com.pantrixapp.raf.domain.Cart
@@ -128,6 +131,8 @@ internal class SampleShop(
 
         override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
             change(held.value).also { held.value = it.cart }
+
+        override suspend fun takeOut(bought: Cart, owner: Customer?) = held.update { it.without(bought) }
     }
 
     private val session = object : SessionRepository {
@@ -184,7 +189,7 @@ internal class SampleShop(
         override suspend fun countOf(customer: Customer): Int =
             sampleOffers.first { it.customer.id == customer.id }.orderCount
 
-        override suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order =
+        override suspend fun place(cart: Cart, address: Address, payment: Order.Payment, owner: Customer?): Order =
             sampleOrder.copy(lines = cart.lines, bill = Bill(cart), address = address, payment = payment)
                 .also { order -> held.update { orders -> listOf(order) + orders.filter { it.id != order.id } } }
 
@@ -198,6 +203,15 @@ internal class SampleShop(
         override suspend fun add(words: SearchWords) = held.update { listOf(words.text) + (it - words.text) }
 
         override suspend fun clear() = held.update { emptyList() }
+    }
+
+    private val awaited = object : AwaitedRepository {
+        private val held = MutableStateFlow(emptySet<ProductId>())
+        override val products: Flow<Set<ProductId>> = held
+
+        override suspend fun add(id: ProductId) = held.update { it + id }
+
+        override suspend fun remove(id: ProductId) = held.update { it - id }
     }
 
     private val settings = object : PreferencesRepository {
@@ -243,14 +257,30 @@ internal class SampleShop(
         LoadCatalog(products),
         SearchProducts(products),
         RecentSearches(searches),
-        NoMeasuring
+        NoMeasuring,
+        PageMemory.Short()
     )
 
     fun catalog(category: ProductCategory?) =
-        CatalogViewModel(category, LoadCatalog(products), AddToCart(carts), NoMeasuring, Stage.Quiet)
+        CatalogViewModel(
+            category,
+            LoadCatalog(products),
+            AddToCart(carts),
+            NoMeasuring,
+            Stage.Quiet,
+            PageMemory.Short()
+        )
 
     fun product(number: Int) =
-        ProductViewModel(number, LoadProduct(products), AddToCart(carts), watchCart, NoMeasuring, Stage.Quiet)
+        ProductViewModel(
+            number,
+            LoadProduct(products),
+            AwaitStock(awaited),
+            AddToCart(carts),
+            watchCart,
+            NoMeasuring,
+            Stage.Quiet
+        )
 
     fun reviews(number: Int) = ReviewsViewModel(number, LoadProduct(products))
 
@@ -261,7 +291,7 @@ internal class SampleShop(
         checkCart,
         Addresses(addresses),
         LoadSavedCards(payments),
-        PlaceOrder(carts, payments, orders),
+        PlaceOrder(session, carts, payments, orders),
         NoMeasuring,
         NoMeasuring,
         Clock.System

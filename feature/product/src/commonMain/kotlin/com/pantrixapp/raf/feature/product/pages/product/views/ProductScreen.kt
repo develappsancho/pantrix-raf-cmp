@@ -1,5 +1,6 @@
 package com.pantrixapp.raf.feature.product.pages.product.views
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +14,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.valueOrNull
 import com.pantrixapp.raf.core.designsystem.parts.EmptyShelfMessage
 import com.pantrixapp.raf.core.designsystem.parts.FillingPage
+import com.pantrixapp.raf.core.designsystem.parts.LightUnderStatusBar
 import com.pantrixapp.raf.core.designsystem.parts.PageHead
 import com.pantrixapp.raf.core.designsystem.parts.hasColumn
 import com.pantrixapp.raf.core.designsystem.parts.insideBars
@@ -84,15 +90,21 @@ internal fun ProductScreen(state: State, onAction: (Action) -> Unit, isBesideLis
 @Composable
 private fun NarrowPage(state: State, onAction: (Action) -> Unit) {
     // The picture lies behind the status bar.
-    val top = LocalPantrixScaffoldPadding.current.calculateTopPadding() + PantrixTheme.spacing.xs
-    ButtonsBelow(state, onAction) {
+    val bar = LocalPantrixScaffoldPadding.current.calculateTopPadding()
+    val top = bar + PantrixTheme.spacing.xs
+    val height = top + 338.dp
+    val scroll = rememberScrollState()
+    val foot = with(LocalDensity.current) { (height - bar / 2).roundToPx() }
+    val isUnderBar by remember(foot) { derivedStateOf { scroll.value < foot } }
+    LightUnderStatusBar(isUnderBar && state.product.valueOrNull != null)
+    ButtonsBelow(state, onAction, scroll) {
         Column(Modifier.padding(bottom = PantrixTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             ProductHero(
                 state,
                 HeroCorners.Below,
                 share = 0.765f,
                 onAction,
-                Modifier.fillMaxWidth().height(top + 338.dp),
+                Modifier.fillMaxWidth().height(height),
                 buttonsTop = top,
                 showsCart = true
             )
@@ -196,6 +208,7 @@ private fun WidePage(state: State, onAction: (Action) -> Unit) {
 private fun TabletopPage(state: State, onAction: (Action) -> Unit) {
     val isNarrow = PantrixTheme.window.widthClass < WindowWidthClass.Expanded
     val bars = LocalPantrixScaffoldPadding.current
+    LightUnderStatusBar(state.product.valueOrNull != null)
     PantrixTabletopLayout(
         content = {
             ProductHero(
@@ -288,9 +301,14 @@ private fun PaneBesideList(state: State, onAction: (Action) -> Unit) {
 
 /** What scrolls, over the buttons that stay. */
 @Composable
-private fun ButtonsBelow(state: State, onAction: (Action) -> Unit, content: @Composable () -> Unit) {
+private fun ButtonsBelow(
+    state: State,
+    onAction: (Action) -> Unit,
+    scroll: ScrollState = rememberScrollState(),
+    content: @Composable () -> Unit
+) {
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) { content() }
+        Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll)) { content() }
         ProductButtons(
             state,
             onAction,

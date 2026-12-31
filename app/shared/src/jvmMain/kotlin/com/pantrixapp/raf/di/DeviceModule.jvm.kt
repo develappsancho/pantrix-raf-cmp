@@ -9,6 +9,8 @@ import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.DesktopLanguageKeeper
 import com.pantrixapp.raf.device.FirstPicture
 import com.pantrixapp.raf.device.LanguageKeeper
+import com.pantrixapp.raf.device.PageMemories
+import com.pantrixapp.raf.device.SavedMemory
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -24,6 +26,7 @@ internal actual val deviceModule: Module = module {
     single<LanguageKeeper> { DesktopLanguageKeeper(keep(DEVICE_FILE)) }
     // The window opens with the app's first moment in it.
     single { FirstPicture {} }
+    single { PageMemories { _, saved -> SavedMemory(saved) } }
     single { PlatformFaults(touchForeignMemory = ::sharpenNothing) }
 }
 

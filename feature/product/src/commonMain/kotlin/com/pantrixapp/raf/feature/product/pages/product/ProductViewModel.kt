@@ -6,7 +6,12 @@ import com.pantrixapp.raf.core.common.mvi.MviViewModel
 import com.pantrixapp.raf.core.common.mvi.valueOrNull
 import com.pantrixapp.raf.domain.AddToCart
 import com.pantrixapp.raf.domain.Availability
+import com.pantrixapp.raf.domain.AwaitStock
+import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.LoadProduct
+import com.pantrixapp.raf.domain.Origin
+import com.pantrixapp.raf.domain.Outcome
+import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.Stage
 import com.pantrixapp.raf.domain.StageMark
@@ -20,6 +25,7 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductContract.State
 /**
  * @param number The product's number.
  * @param loadProduct Gives it.
+ * @param awaitStock Keeps that the person waits for it.
  * @param addToCart Puts it in the cart.
  * @param watchCart Tells what the cart holds.
  * @param events Hears that the product was seen, and that it was put in the cart.
@@ -28,6 +34,7 @@ import com.pantrixapp.raf.feature.product.pages.product.ProductContract.State
 class ProductViewModel(
     number: Int,
     private val loadProduct: LoadProduct,
+    private val awaitStock: AwaitStock,
     private val addToCart: AddToCart,
     private val watchCart: WatchCart,
     private val events: EventTracking,
@@ -38,6 +45,7 @@ class ProductViewModel(
     override fun onStart() {
         readProduct()
         observe(watchCart(), "cart") { cart -> setState { copy(cartCount = cart.count) } }
+        observe(awaitStock.watch(id), "awaited") { setState { copy(isAwaited = it) } }
     }
 
     override fun onHandleAction(action: Action) {
@@ -59,7 +67,7 @@ class ProductViewModel(
 
             Action.ClosePhoto -> setState { copy(showsPhoto = false) }
 
-            Action.AwaitStock -> setState { copy(isAwaited = true) }
+            Action.AwaitStock -> launchLatest("await") { awaitStock.begin(id) }
 
             is Action.Open -> {
                 setState { copy(added = null) }
@@ -73,7 +81,12 @@ class ProductViewModel(
             key = "product",
             into = { copy(product = it) },
             onLoaded = { events.track(AppEvent.ProductViewed(it.id.number)) }
-        ) { loadProduct(id).map { it.value } }
+        ) {
+            val answer = loadProduct(id)
+            // What the device kept says nothing about the stock of today.
+            if (answer is Outcome.Success && answer.value.isBack) awaitStock.end(id)
+            answer.map { it.value }
+        }
     }
 
     private fun add() {
@@ -88,4 +101,7 @@ class ProductViewModel(
             setState { copy(isAdding = false, added = Added(product, added, cart), quantity = 1) }
         }
     }
+
+    private val Fetched<Product>.isBack: Boolean
+        get() = source == Origin.Server && value.availability != Availability.SoldOut
 }

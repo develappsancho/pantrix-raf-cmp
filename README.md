@@ -147,8 +147,9 @@ that.
 - **A crash is a real one.** The app closes by an exception nothing catches, or in C: `libraf_photo` on Android, the same
   file in the iOS app, Java's own C code on the desktop, and WebAssembly in a browser, whose page then stands still and
   begins at the shop's first page as it is loaded again.
-- **What stays on the device.** The customer, the cart, the last searches, the addresses that were written, the cards the
-  shop knows and the orders. The server is told who signs in, what is looked for and what is in the cart and in an order,
+- **What stays on the device.** The customer, the cart, the last searches, the products that are waited for, the addresses
+  that were written, the cards the shop knows and the orders. What stands in the search and in a list is there again after
+  Android ended the app and after a browser loaded its page anew. The server is told who signs in, what is looked for and what is in the cart and in an order,
   and never where it goes.
 - **The window, not the device.** A page is laid out by the window it is in: a phone upright and on its side, a folding
   phone closed, open, as a book and on a table, a tablet, a desktop's window and a browser's. Where there is room the
@@ -182,7 +183,8 @@ that.
 
 It has the shop's 35 products and no other, and names them in the language of `Accept-Language`. `RAF_PORT` and
 `RAF_ADDRESS` say where it listens, and `RAF_ORIGINS` which addresses a browser may ask from: any port of this computer,
-unless it is said otherwise. The photos come from DummyJSON's own address.
+unless it is said otherwise. With a `RAF_SECRET` of at least 32 letters, `openssl rand -hex 32`, whoever is signed in stays
+so as the server is started again; it is kept in no file of the repository. The photos come from DummyJSON's own address.
 
 ## Checking a change
 
@@ -194,6 +196,9 @@ It reads the words in three languages, lays what is shared beside Raf iOS and Ra
 folder, reads the format and Pantrix UI's rules, tests the backend, runs the app's tests on the desktop, in an iOS simulator
 and in Chrome, lays every screen beside the picture that is kept of it, and builds the apps. `scripts/check.sh --read-only`
 stops after the format. A picture that was meant to change is kept anew with `./gradlew recordRoborazziJvm`.
+
+`products.json` and `shop.json` are changed here, and copied to where Raf iOS, Raf Android and the backend have them with
+`scripts/copy-to-siblings.py --write`. The app's version is in `app/version.xcconfig`, for Gradle and for Xcode.
 
 ## Licences
 

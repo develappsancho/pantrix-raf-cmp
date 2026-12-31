@@ -11,6 +11,7 @@ import dev.mokkery.verifyNoMoreCalls
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -39,6 +40,16 @@ class ChangedCartTest {
         val again = without.adding(sampleBought[1], 5).cart
         assertEquals(again, again.puttingBack(removed))
         assertNull(without.removing(Mug).answer)
+    }
+
+    @Test
+    fun `what was bought goes out and what came in since stays`() {
+        assertTrue(sampleCart.without(sampleCart).isEmpty)
+        val pot = sampleShelf[1]
+        val since = sampleCart.adding(sampleBought[1], 2).cart.adding(pot, 1).cart
+        val left = listOf(Cart.Line(Mug, sampleBought[1].price, 2), Cart.Line(pot.id, pot.price, 1))
+        assertEquals(left, since.without(sampleCart).lines)
+        assertEquals(sampleCart, sampleCart.without(Cart()))
     }
 
     @Test
@@ -183,18 +194,22 @@ class CheckCartTest {
 }
 
 class PlaceOrderTest {
+    private val inTheShop = MutableStateFlow<Customer?>(sampleCustomer)
+    private val session = mock<SessionRepository> { every { customers } returns inTheShop }
     private val cart = HeldCart(sampleCart)
     private val payments = mock<PaymentRepository>()
-    private val orders = mock<OrderRepository> { everySuspend { place(any(), any(), any()) } returns sampleOrder }
+    private val orders = mock<OrderRepository> {
+        everySuspend { place(any(), any(), any(), any()) } returns sampleOrder
+    }
     private val card = PaymentMethod.Card(TestCard.Ready)
-    private val placeOrder = PlaceOrder(cart, payments, orders)
+    private val placeOrder = PlaceOrder(session, cart, payments, orders)
 
     @Test
     fun `the bank is paid the order kept and the cart emptied`() = runTest {
         everySuspend { payments.pay(any(), any()) } returns Outcome.Success(Unit)
         assertEquals(Outcome.Success(sampleOrder), placeOrder(sampleCart, sampleHome, card))
         verifySuspend { payments.pay(Money(7496), card) }
-        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.Card("0002")) }
+        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.Card("0002"), sampleCustomer) }
         assertTrue(cart.held.isEmpty)
     }
 
@@ -212,7 +227,7 @@ class PlaceOrderTest {
     fun `what is paid at the door asks no bank`() = runTest {
         placeOrder(sampleCart, sampleHome, PaymentMethod.OnDelivery)
         verifyNoMoreCalls(payments)
-        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery) }
+        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.OnDelivery, sampleCustomer) }
     }
 
     @Test
@@ -229,8 +244,19 @@ class PlaceOrderTest {
         val closing = launch { page.cancelAndJoin() }
         bank.complete(Unit)
         closing.join()
-        verifySuspend(exactly(1)) { orders.place(any(), any(), any()) }
+        verifySuspend(exactly(1)) { orders.place(any(), any(), any(), any()) }
         assertEquals(listOf(pot.id), cart.held.lines.map { it.id })
+    }
+
+    @Test
+    fun `an order is of whoever paid for it also where they leave before the bank answers`() = runTest {
+        everySuspend { payments.pay(any(), any()) } calls {
+            inTheShop.value = null
+            Outcome.Success(Unit)
+        }
+        placeOrder(sampleCart, sampleHome, card)
+        verifySuspend { orders.place(sampleCart, sampleHome, Order.Payment.Card("0002"), sampleCustomer) }
+        assertEquals(sampleCustomer, cart.whose)
     }
 }
 
@@ -263,8 +289,15 @@ class LoadOrderedProductsTest {
 
 /** A cart in memory. */
 private class HeldCart(var held: Cart) : CartRepository {
+    /** Whose cart was paid for. */
+    var whose: Customer? = null
     override val carts get() = error("Nobody follows it")
 
     override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
         change(held).also { held = it.cart }
+
+    override suspend fun takeOut(bought: Cart, owner: Customer?) {
+        held = held.without(bought)
+        whose = owner
+    }
 }

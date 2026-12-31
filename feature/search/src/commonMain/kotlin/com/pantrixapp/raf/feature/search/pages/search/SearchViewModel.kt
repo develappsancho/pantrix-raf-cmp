@@ -4,6 +4,7 @@ import com.pantrixapp.raf.core.analytics.FailureTracking
 import com.pantrixapp.raf.core.analytics.HandledFailure
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.MviViewModel
+import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.domain.LoadCatalog
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.RecentSearches
@@ -22,16 +23,20 @@ import kotlin.time.Duration.Companion.seconds
  * @param searchProducts Looks for some.
  * @param recents Keeps what was looked for.
  * @param failures Hears of a search the server failed at.
+ * @param memory Keeps what stands in the field, and what was asked for, while the app is made anew.
  */
 class SearchViewModel(
     private val loadCatalog: LoadCatalog,
     private val searchProducts: SearchProducts,
     private val recents: RecentSearches,
-    private val failures: FailureTracking
-) : MviViewModel<State, Action, Effect>(State()) {
+    private val failures: FailureTracking,
+    private val memory: PageMemory
+) : MviViewModel<State, Action, Effect>(State(query = memory[TYPED].orEmpty())) {
     override fun onStart() {
         readShelves()
         observe(recents.watch(), "recents") { searches -> setState { copy(recents = searches) } }
+        // The app was made anew while the answer was looked at.
+        memory[ASKED]?.let(SearchWords::of)?.let(::ask)
     }
 
     override fun onReturn() {
@@ -41,8 +46,7 @@ class SearchViewModel(
     override fun onHandleAction(action: Action) {
         when (action) {
             // A field tells of its text also where nothing was typed in it.
-            is Action.Type ->
-                if (action.query != currentState.query) setState { copy(query = action.query, asked = null) }
+            is Action.Type -> if (action.query != currentState.query) type(action.query)
 
             Action.Search -> search(currentState.query)
 
@@ -58,9 +62,24 @@ class SearchViewModel(
         load("shelves", into = { copy(shelves = it) }) { loadCatalog(category = null).map { it.value } }
     }
 
+    override fun onCleared() = memory.forget()
+
+    private fun type(query: String) {
+        setState { copy(query = query, asked = null) }
+        memory[TYPED] = query
+        memory[ASKED] = null
+    }
+
     private fun search(query: String) {
         val words = SearchWords.of(query) ?: return
-        setState { copy(query = query, asked = words, isSlow = false) }
+        type(query)
+        ask(words)
+        launchLatest("recents") { recents.add(words) }
+    }
+
+    private fun ask(words: SearchWords) {
+        memory[ASKED] = words.text
+        setState { copy(asked = words, isSlow = false) }
         load("found", into = { copy(found = it) }) {
             searchProducts(words).also {
                 if (it == Outcome.Failed(ShopFailure.Server)) failures.track(HandledFailure.SearchFailed)
@@ -70,11 +89,13 @@ class SearchViewModel(
             delay(Patience)
             setState { copy(isSlow = found == LoadState.Loading) }
         }
-        launchLatest("recents") { recents.add(words) }
     }
 
     private companion object {
         /** How long an answer may take before the person is told that it does. */
         val Patience = 2.seconds
+
+        const val TYPED = "typed"
+        const val ASKED = "asked"
     }
 }

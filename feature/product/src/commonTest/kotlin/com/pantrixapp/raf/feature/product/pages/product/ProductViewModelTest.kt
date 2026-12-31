@@ -7,12 +7,16 @@ import com.pantrixapp.raf.core.common.mvi.valueOrNull
 import com.pantrixapp.raf.core.testing.record
 import com.pantrixapp.raf.core.testing.runViewModelTest
 import com.pantrixapp.raf.domain.AddToCart
+import com.pantrixapp.raf.domain.AwaitStock
+import com.pantrixapp.raf.domain.AwaitedRepository
 import com.pantrixapp.raf.domain.Cart
 import com.pantrixapp.raf.domain.CartChange
 import com.pantrixapp.raf.domain.CartRepository
+import com.pantrixapp.raf.domain.Customer
 import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.LoadProduct
 import com.pantrixapp.raf.domain.Money
+import com.pantrixapp.raf.domain.Origin
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.domain.ProductRepository
@@ -29,8 +33,10 @@ import dev.mokkery.verify.VerifyMode.Companion.exactly
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -46,6 +52,8 @@ private class HeldCart : CartRepository {
         gate.await()
         return change(carts.value).also { carts.value = it.cart }
     }
+
+    override suspend fun takeOut(bought: Cart, owner: Customer?) = error("Nothing is bought here")
 }
 
 class ProductViewModelTest {
@@ -61,8 +69,24 @@ class ProductViewModelTest {
 
     private val marks = mutableListOf<StageMark>()
 
+    private val awaited = object : AwaitedRepository {
+        override val products = MutableStateFlow(emptySet<ProductId>())
+
+        override suspend fun add(id: ProductId) = products.update { it + id }
+
+        override suspend fun remove(id: ProductId) = products.update { it - id }
+    }
+
     private fun viewModel(cart: CartRepository = this.cart) =
-        ProductViewModel(lamp.number, LoadProduct(products), AddToCart(cart), WatchCart(cart), events, marks::add)
+        ProductViewModel(
+            lamp.number,
+            LoadProduct(products),
+            AwaitStock(awaited),
+            AddToCart(cart),
+            WatchCart(cart),
+            events,
+            marks::add
+        )
 
     private fun loaded(stock: Int = 9, cart: CartRepository = this.cart): ProductViewModel {
         everySuspend { products.product(lamp) } returns Outcome.Success(Fetched(sampleProduct(stock = stock)))
@@ -141,6 +165,17 @@ class ProductViewModelTest {
         assertNull(viewModel.state.value.added)
         viewModel.onAction(Action.AwaitStock)
         assertTrue(viewModel.state.value.isAwaited)
+    }
+
+    @Test
+    fun `a product is waited for until the server has it again`() = runViewModelTest {
+        loaded(stock = 0).onAction(Action.AwaitStock)
+        assertTrue(loaded(stock = 0).state.value.isAwaited, "the page was closed in between")
+        val older = Fetched(sampleProduct(), Origin.Device(ShopFailure.Offline))
+        everySuspend { products.product(lamp) } returns Outcome.Success(older)
+        assertTrue(viewModel().apply { appear() }.state.value.isAwaited, "what the device kept is of another day")
+        assertFalse(loaded(stock = 3).state.value.isAwaited)
+        assertFalse(loaded(stock = 0).state.value.isAwaited, "it was told of")
     }
 
     @Test

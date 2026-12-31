@@ -38,6 +38,16 @@ interface RecentSearchRepository {
     suspend fun clear()
 }
 
+/** The products that are sold out and someone asked to be told of. It never leaves the device. */
+interface AwaitedRepository {
+    /** The products that are waited for, and again each time they change. */
+    val products: Flow<Set<ProductId>>
+
+    suspend fun add(id: ProductId)
+
+    suspend fun remove(id: ProductId)
+}
+
 /**
  * The cart of whoever is in the shop: each customer has one on this device, and so has a guest. What a guest put in
  * goes along to whoever signs in. The server is told of it and is not asked.
@@ -53,6 +63,9 @@ interface CartRepository {
      * @return The cart since, and what [change] said.
      */
     suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer>
+
+    /** Takes what [owner] has paid for out of their cart, whoever is in the shop by now. What came in since stays. */
+    suspend fun takeOut(bought: Cart, owner: Customer?)
 }
 
 /** Where orders go. The addresses never leave the device. */
@@ -90,8 +103,12 @@ interface OrderRepository {
     /** How many orders a customer has, whoever is in the shop. */
     suspend fun countOf(customer: Customer): Int
 
-    /** Keeps an order, tells the server of it, and gives it its number. */
-    suspend fun place(cart: Cart, address: Address, payment: Order.Payment): Order
+    /**
+     * Keeps an order, tells the server of it, and gives it its number.
+     *
+     * @param owner Who has paid for it, or null for a guest. Someone else may be in the shop by now.
+     */
+    suspend fun place(cart: Cart, address: Address, payment: Order.Payment, owner: Customer?): Order
 
     /** An order by its number, or null where there is none. */
     suspend fun order(id: String): Order?

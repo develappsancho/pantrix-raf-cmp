@@ -184,4 +184,8 @@ private class HeldCart(cart: Cart) : CartRepository {
 
     override suspend fun <Answer> change(change: (Cart) -> CartChange<Answer>): CartChange<Answer> =
         change(held.value).also { held.value = it.cart }
+
+    override suspend fun takeOut(bought: Cart, owner: Customer?) {
+        held.value = held.value.without(bought)
+    }
 }

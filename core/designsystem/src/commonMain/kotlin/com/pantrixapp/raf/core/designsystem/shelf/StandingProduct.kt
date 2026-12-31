@@ -4,7 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +22,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -23,7 +33,10 @@ import coil3.request.transformations
 import com.pantrixapp.raf.core.designsystem.theme.raf
 import com.pantrixapp.raf.domain.ProductPhoto
 import com.pantrixui.foundation.theme.PantrixTheme
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** How large a product stands in its bay, as a share of the bay's height or of its width. */
 sealed interface StandingSize {
@@ -118,12 +131,69 @@ private fun ServerPhoto(photo: ProductPhoto) {
             .crossfade(fade)
             .build()
     }
-    AsyncImage(
-        model = request,
-        contentDescription = null,
-        alignment = Alignment.BottomCenter,
-        contentScale = ContentScale.Fit
-    )
+    val tries = rememberTries(request)
+    // Each try is a picture of its own: Coil asks for the same one no second time.
+    key(tries.count) {
+        AsyncImage(
+            model = request,
+            contentDescription = null,
+            onError = { tries.failed() },
+            alignment = Alignment.BottomCenter,
+            contentScale = ContentScale.Fit
+        )
+    }
+}
+
+/**
+ * How often a picture was asked for. One that did not come is asked for again while it is on the screen, as when the
+ * connection is back: soon at first, and then less and less often.
+ */
+@Stable
+internal class Tries {
+    var count: Int by mutableIntStateOf(0)
+        private set
+    var isWaiting: Boolean by mutableStateOf(false)
+        private set
+
+    fun failed() {
+        isWaiting = true
+    }
+
+    /** Waits as long as this try asks for, and begins the next. */
+    suspend fun next(patience: Duration = Shortest * (1 shl minOf(count, DOUBLED))) {
+        delay(patience)
+        isWaiting = false
+        count++
+    }
+
+    companion object {
+        val Shortest = 3.seconds
+
+        /** How many times the wait is doubled: to 48 seconds. */
+        const val DOUBLED = 4
+    }
+}
+
+/** @param key What is asked for: another picture has tries of its own. */
+@Composable
+private fun rememberTries(key: Any): Tries {
+    val tries = remember(key) { Tries() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    if (tries.isWaiting) {
+        LaunchedEffect(tries, lifecycle) {
+            var wasAway = false
+            // Not behind another app. Whoever comes back may have been away to mend the connection.
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                if (wasAway) {
+                    tries.next(Tries.Shortest)
+                } else {
+                    wasAway = true
+                    tries.next()
+                }
+            }
+        }
+    }
+    return tries
 }
 
 @Composable

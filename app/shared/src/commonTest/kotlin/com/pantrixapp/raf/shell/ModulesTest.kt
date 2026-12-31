@@ -1,9 +1,12 @@
 package com.pantrixapp.raf.shell
 
+import androidx.lifecycle.SavedStateHandle
+import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.LanguageKeeper
+import com.pantrixapp.raf.device.PageMemories
 import com.pantrixapp.raf.device.WhatIsMeasured
 import com.pantrixapp.raf.di.Copies
 import com.pantrixapp.raf.di.Own
@@ -58,6 +61,8 @@ class ModulesTest {
             single<DocumentStore>(Secrets) { NothingKept }
             single<LanguageKeeper> { English }
             single { PlatformFaults() }
+            single { PageMemories { _, _ -> PageMemory.Short() } }
+            factory { SavedStateHandle() }
         }
         val koin = koinApplication { modules(device, shopModule, pagesModule, measuringModule) }.koin
         assertNotNull(koin.get<AppViewModel>())
