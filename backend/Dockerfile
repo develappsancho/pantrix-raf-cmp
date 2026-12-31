@@ -1,5 +1,6 @@
 # The shop's server, built from this folder alone: docker build -t raf-backend backend
-FROM eclipse-temurin:21-jdk AS build
+# The jar is the same for every processor, so it is built on this computer's own, whatever the image is for.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS build
 WORKDIR /src
 COPY gradlew settings.gradle.kts gradle.properties ./
 COPY gradle gradle
