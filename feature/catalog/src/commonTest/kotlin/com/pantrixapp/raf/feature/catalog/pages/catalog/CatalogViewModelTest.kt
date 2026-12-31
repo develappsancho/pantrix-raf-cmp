@@ -176,6 +176,22 @@ class CatalogViewModelTest {
     }
 
     @Test
+    fun `an older shelf is asked for again without a word and in its order`() = runViewModelTest {
+        answer(Origin.Device(ShopFailure.Offline))
+        val viewModel = opened()
+        viewModel.onAction(Action.SetOrder(ProductOrder.Cheapest))
+        assertEquals(1, viewModel.now().missed)
+        val recording = viewModel.record(this)
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(2, viewModel.now().missed)
+        answer()
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(0 to null, viewModel.now().run { missed to older })
+        assertEquals(ProductOrder.Cheapest, orders.last())
+        assertTrue(recording.states.none { it.isRefreshing || it.products == LoadState.Loading })
+    }
+
+    @Test
     fun `coming back asks again for an older shelf alone`() = runViewModelTest {
         answer(Origin.Device(ShopFailure.Offline))
         val viewModel = opened()

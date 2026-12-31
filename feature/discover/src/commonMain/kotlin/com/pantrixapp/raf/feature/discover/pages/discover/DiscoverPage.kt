@@ -2,6 +2,7 @@ package com.pantrixapp.raf.feature.discover.pages.discover
 
 import androidx.compose.runtime.Composable
 import com.pantrixapp.raf.core.common.mvi.MviScreen
+import com.pantrixapp.raf.core.designsystem.parts.AskAgain
 import com.pantrixapp.raf.feature.discover.pages.discover.views.DiscoverScreen
 
 /**
@@ -11,5 +12,8 @@ import com.pantrixapp.raf.feature.discover.pages.discover.views.DiscoverScreen
  */
 @Composable
 fun DiscoverPage(viewModel: DiscoverViewModel, onOpen: (DiscoverContract.Effect) -> Unit) {
-    MviScreen(viewModel, onEffect = onOpen) { state, onAction -> DiscoverScreen(state, onAction) }
+    MviScreen(viewModel, onEffect = onOpen) { state, onAction ->
+        AskAgain(state.missed) { onAction(DiscoverContract.Action.AskAgain) }
+        DiscoverScreen(state, onAction)
+    }
 }

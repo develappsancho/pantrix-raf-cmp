@@ -5,9 +5,11 @@ import com.pantrixapp.raf.core.analytics.HandledFailure
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.common.mvi.valueOrNull
+import com.pantrixapp.raf.core.testing.record
 import com.pantrixapp.raf.core.testing.runViewModelTest
 import com.pantrixapp.raf.domain.Fetched
 import com.pantrixapp.raf.domain.LoadCatalog
+import com.pantrixapp.raf.domain.Origin
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.Product
 import com.pantrixapp.raf.domain.ProductCategory
@@ -176,6 +178,25 @@ class SearchViewModelTest {
         everySuspend { products.products(any(), any()) } returns Outcome.Success(Fetched(sampleCatalog.take(1)))
         viewModel.appear()
         assertIs<LoadState.Loaded<List<Product>>>(viewModel.now().shelves)
+    }
+
+    @Test
+    fun `what was found on the device is asked of the server again without a word`() = runViewModelTest {
+        answer(Outcome.Success(Fetched(sampleShelf, Origin.Device(ShopFailure.Offline))))
+        val viewModel = opened()
+        viewModel.onAction(Action.SearchAgain("pan"))
+        assertEquals(1, viewModel.state.value.missed)
+        val recording = viewModel.record(this)
+        answer(Outcome.Success(Fetched(sampleShelf)))
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(Origin.Server, viewModel.state.value.found.valueOrNull?.source)
+        assertEquals(0, viewModel.state.value.missed)
+        assertTrue(recording.states.none { it.found == LoadState.Loading || it.isSlow })
+        // Something else is being typed: the answer before is of no use.
+        answer(Outcome.Failed(ShopFailure.Offline))
+        viewModel.onAction(Action.Type("pans"))
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(sampleShelf, viewModel.state.value.found.valueOrNull?.value)
     }
 
     @Test

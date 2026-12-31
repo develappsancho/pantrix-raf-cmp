@@ -52,6 +52,9 @@ class CatalogViewModel(
         when (action) {
             Action.Refresh -> refresh()
 
+            // Who draws the list down is not kept waiting for it to begin anew.
+            Action.AskAgain -> if (!currentState.isRefreshing) readProducts(keepsLast = true, isQuiet = true)
+
             Action.OpenOrder -> setState { copy(sheet = Sheet.Order(order)) }
 
             Action.OpenFilter -> setState { copy(sheet = Sheet.Filter(filter)) }
@@ -105,12 +108,19 @@ class CatalogViewModel(
     /** What was loaded before stays while the new answer is on its way, where there is any. */
     private fun refresh() = readProducts(keepsLast = currentState.products.valueOrNull != null)
 
-    private fun readProducts(keepsLast: Boolean = false) {
+    private fun readProducts(keepsLast: Boolean = false, isQuiet: Boolean = false) {
         val (category, _, order) = currentState
-        setState { copy(isRefreshing = keepsLast) }
+        setState { copy(isRefreshing = keepsLast && !isQuiet) }
         load(
             key = "products",
-            into = { copy(products = it, isRefreshing = isRefreshing && it == LoadState.Loading) },
+            into = {
+                val isOlder = it.valueOrNull?.source is Origin.Device
+                copy(
+                    products = it,
+                    isRefreshing = isRefreshing && it == LoadState.Loading,
+                    missed = if (isOlder) missed + 1 else 0
+                )
+            },
             showsLoading = !keepsLast
         ) { loadCatalog(category, order) }
     }

@@ -2,6 +2,7 @@ package com.pantrixapp.raf.feature.search.pages.search
 
 import androidx.compose.runtime.Composable
 import com.pantrixapp.raf.core.common.mvi.MviScreen
+import com.pantrixapp.raf.core.designsystem.parts.AskAgain
 import com.pantrixapp.raf.feature.search.pages.search.views.SearchScreen
 
 /**
@@ -19,6 +20,7 @@ fun SearchPage(
     onOpen: (SearchContract.Effect) -> Unit
 ) {
     MviScreen(viewModel, onEffect = onOpen) { state, onAction ->
+        AskAgain(state.missed) { onAction(SearchContract.Action.AskAgain) }
         SearchScreen(state, onAction, isAskedToType, onAnswered)
     }
 }

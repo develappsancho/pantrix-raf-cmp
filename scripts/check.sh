@@ -31,6 +31,15 @@ same_products() {
         backend/app/src/main/resources/shared/products.json
 }
 
+# Four at a time: a dozen of Chrome together fell over halfway, and took no less time. On a busy computer one falls over
+# even so, with tests it has not come to. What did not end is run once more then, and has to end.
+browser_tests() {
+    local run=(./gradlew -q --continue --max-workers=4 jsBrowserTest wasmJsBrowserTest) said
+    said=$("${run[@]}" 2>&1) && return
+    print -r -- "$said"
+    [[ $said == *"ChromeHeadless crashed"* ]] && "${run[@]}"
+}
+
 ios_app() {
     # The simulator alone: a device asks for a team to sign with.
     xcodebuild -quiet -project app/iosApp/iosApp.xcodeproj -scheme "Raf CMP" -configuration Debug \
@@ -49,8 +58,7 @@ if [[ ${1:-} != --read-only ]]; then
     step "tests on the desktop, and the pictures" ./gradlew -q --continue jvmTest verifyRoborazziJvm
     step "Android app, and its lint" ./gradlew -q --continue :app:androidApp:assembleDebug :app:androidApp:lintDebug
     step "tests in an iOS simulator" ./gradlew -q --continue iosSimulatorArm64Test
-    # Four at a time: a dozen of Chrome together fell over halfway, and took no less time.
-    step "tests in a browser, JS and Wasm" ./gradlew -q --continue --max-workers=4 jsBrowserTest wasmJsBrowserTest
+    step "tests in a browser, JS and Wasm" browser_tests
     if [[ $OSTYPE == darwin* ]]; then step "iOS app" ios_app; fi
 fi
 exit $failed

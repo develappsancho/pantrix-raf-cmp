@@ -2,6 +2,7 @@ package com.pantrixapp.raf.feature.catalog.pages.catalog
 
 import androidx.compose.runtime.Composable
 import com.pantrixapp.raf.core.common.mvi.MviScreen
+import com.pantrixapp.raf.core.designsystem.parts.AskAgain
 import com.pantrixapp.raf.domain.ProductId
 import com.pantrixapp.raf.feature.catalog.pages.catalog.views.CatalogScreen
 
@@ -20,5 +21,8 @@ fun CatalogPage(
     onOpen: (CatalogContract.Effect) -> Unit,
     product: @Composable (ProductId) -> Unit
 ) {
-    MviScreen(viewModel, onEffect = onOpen) { state, onAction -> CatalogScreen(state, onAction, chosen, product) }
+    MviScreen(viewModel, onEffect = onOpen) { state, onAction ->
+        AskAgain(state.missed) { onAction(CatalogContract.Action.AskAgain) }
+        CatalogScreen(state, onAction, chosen, product)
+    }
 }

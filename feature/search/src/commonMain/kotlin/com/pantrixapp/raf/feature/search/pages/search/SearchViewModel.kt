@@ -5,7 +5,9 @@ import com.pantrixapp.raf.core.analytics.HandledFailure
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.MviViewModel
 import com.pantrixapp.raf.core.common.mvi.PageMemory
+import com.pantrixapp.raf.core.common.mvi.valueOrNull
 import com.pantrixapp.raf.domain.LoadCatalog
+import com.pantrixapp.raf.domain.Origin
 import com.pantrixapp.raf.domain.Outcome
 import com.pantrixapp.raf.domain.RecentSearches
 import com.pantrixapp.raf.domain.SearchProducts
@@ -52,6 +54,8 @@ class SearchViewModel(
 
             is Action.SearchAgain -> search(action.query)
 
+            Action.AskAgain -> currentState.asked?.let { if (currentState.missed > 0) load(it, isQuiet = true) }
+
             Action.ClearRecents -> launchLatest("recents") { recents.clear() }
 
             is Action.Open -> setEffect(action.place)
@@ -80,14 +84,25 @@ class SearchViewModel(
     private fun ask(words: SearchWords) {
         memory[ASKED] = words.text
         setState { copy(asked = words, isSlow = false) }
-        load("found", into = { copy(found = it) }) {
-            searchProducts(words).also {
-                if (it == Outcome.Failed(ShopFailure.Server)) failures.track(HandledFailure.SearchFailed)
-            }
-        }
+        load(words)
         launchLatest("patience") {
             delay(Patience)
             setState { copy(isSlow = found == LoadState.Loading) }
+        }
+    }
+
+    private fun load(words: SearchWords, isQuiet: Boolean = false) {
+        load(
+            key = "found",
+            into = {
+                val isOlder = it.valueOrNull?.source is Origin.Device
+                copy(found = it, missed = if (isOlder) missed + 1 else 0)
+            },
+            showsLoading = !isQuiet
+        ) {
+            searchProducts(words).also {
+                if (it == Outcome.Failed(ShopFailure.Server)) failures.track(HandledFailure.SearchFailed)
+            }
         }
     }
 

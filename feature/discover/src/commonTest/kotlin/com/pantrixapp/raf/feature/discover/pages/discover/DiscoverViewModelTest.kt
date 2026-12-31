@@ -109,6 +109,36 @@ class DiscoverViewModelTest {
     }
 
     @Test
+    fun `an older shelf is asked for again without a word and each miss is counted`() = runViewModelTest {
+        answer(older)
+        val viewModel = viewModel()
+        viewModel.appear()
+        assertEquals(1, viewModel.state.value.missed)
+        val recording = viewModel.record(this)
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(2, viewModel.state.value.missed)
+        answer(whole)
+        viewModel.onAction(Action.AskAgain)
+        assertEquals(0 to null, viewModel.state.value.run { missed to notice })
+        assertTrue(recording.states.none { it.isRefreshing || it.shelf == LoadState.Loading })
+    }
+
+    @Test
+    fun `whoever draws the page down is not kept waiting by it`() = runViewModelTest {
+        answer(older)
+        val viewModel = viewModel()
+        viewModel.appear()
+        val later = CompletableDeferred<Answer>()
+        everySuspend { products.products(any()) } calls { later.await() }
+        viewModel.onAction(Action.Refresh)
+        viewModel.onAction(Action.AskAgain)
+        assertTrue(viewModel.state.value.isRefreshing, "the wheel turns until the answer is there")
+        later.complete(whole)
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertNull(viewModel.state.value.notice)
+    }
+
+    @Test
     fun `a guest is offered to sign in and a customer is not`() = runViewModelTest {
         answer(whole)
         val viewModel = viewModel()

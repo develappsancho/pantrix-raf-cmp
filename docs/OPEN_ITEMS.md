@@ -69,7 +69,8 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
 
 - [ ] An order, and the cart it was paid from, are theirs who paid, also where they have signed out before the bank answers.
 - [ ] The addresses in a customer's orders are in the language of today.
-- [ ] A photo that did not come is asked for again while it is on the screen.
+- [ ] A photo that did not come, and a shelf that is only the device's own, are asked for again while they are on the
+  screen.
 - [ ] "Tell me when it is back" is kept on the device.
 - [ ] In Raf Android alone: the search, the list's order and its filter are there again after Android ended the app; the
   status bar's icons are dark over the product's picture; and the page under another one slides no more, which may leave
@@ -84,9 +85,10 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
 - [x] A photo that did not come while the device was offline stays empty as the connection is back, until its page is
   opened again. Closed 2026-12-31: while it is on the screen it is asked for again after 3 seconds, 6, 12, and at the most
   48.
-- [ ] "No connection. You see the shelf as it was last" stays as the connection is back, until the page is drawn down or
+- [x] "No connection. You see the shelf as it was last" stays as the connection is back, until the page is drawn down or
   come back to. The photos under it come by themselves now, so the two do not agree. It is so on the first page, in a list
-  and in the search. Seen 2026-12-31.
+  and in the search. Seen 2026-12-31, and closed the same day: while the page is shown the server is asked again, as often
+  as for a photo and without the wheel (`AskAgain`). A page that has nothing to show keeps its button.
 - [x] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
   on, and so do a cart and orders for each customer. Closed 2026-12-31 with that page: the cart asks a guest in a sheet, and
   beside the cart in the checkout's place.
@@ -116,6 +118,10 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
 - [ ] On an open folding phone the page of a placed order is higher than its window: the order's number and what was paid are
   scrolled to. No board draws it there.
 
+- [ ] The account's tests in a browser stop halfway now and then, in either build and with no test that fails: Karma says
+  that Chrome crashed. On this computer something also closes every Google Chrome without a window 32 seconds after it was
+  opened, by macOS's own way to quit an app; a Chrome made for tests stays open, and the account's tests stopped there as
+  well. `scripts/check.sh` runs what did not end once more. The cause was not found. Seen 2026-12-31.
 - [ ] The Arabic of the app's and the products' words was not read by a native speaker. The words are Raf iOS's.
 - [ ] A photo's empty room is cut away as far as its shadow, which falls to one side of some products: they stand off the
   middle by half of it. The black mug touches the edge of its picture on a tablet's page. It is one rule in the three

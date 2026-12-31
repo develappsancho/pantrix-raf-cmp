@@ -20,6 +20,7 @@ object CatalogContract {
     /**
      * @property category The shelf, or null for all of them.
      * @property isRefreshing Whether the products are asked for again while the ones before are still shown.
+     * @property missed How many times in a row the products were only those the device kept.
      * @property added What was put in the cart a moment ago.
      */
     data class State(
@@ -29,6 +30,7 @@ object CatalogContract {
         val filter: ProductFilter = ProductFilter(),
         val sheet: Sheet? = null,
         val isRefreshing: Boolean = false,
+        val missed: Int = 0,
         val added: Added? = null
     ) : MviState {
         private val all: List<Product>? = products.valueOrNull?.value
@@ -59,6 +61,9 @@ object CatalogContract {
     sealed interface Action : MviAction {
         /** Asks for the products again: the ones before stay until the new ones are there. */
         data object Refresh : Action
+
+        /** Asks for the products again without a word: nobody has pressed anything. */
+        data object AskAgain : Action
 
         data object OpenOrder : Action
 

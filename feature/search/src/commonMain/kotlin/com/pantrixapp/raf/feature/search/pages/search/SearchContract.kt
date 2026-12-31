@@ -20,6 +20,7 @@ object SearchContract {
      * @property recents What was looked for on the device, the last first.
      * @property shelves Every product of the shop: what is offered as one types, and what the shelves are drawn with.
      * @property asked What is looked for, or null while the person has not asked for it yet.
+     * @property missed How many times in a row the server did not answer, and the device's own shelves were looked in.
      * @property isSlow Whether the answer takes so long that the person is told.
      */
     data class State(
@@ -28,6 +29,7 @@ object SearchContract {
         val shelves: LoadState<List<Product>, ShopFailure> = LoadState.Loading,
         val asked: SearchWords? = null,
         val found: LoadState<Fetched<List<Product>>, ShopFailure> = LoadState.Loading,
+        val missed: Int = 0,
         val isSlow: Boolean = false
     ) : MviState {
         val phase: Phase = when (val words = asked ?: SearchWords.of(query)) {
@@ -58,6 +60,9 @@ object SearchContract {
         data object Search : Action
 
         data class SearchAgain(val query: String) : Action
+
+        /** Asks the server for the same again without a word: nobody has pressed anything. */
+        data object AskAgain : Action
 
         data object ClearRecents : Action
 

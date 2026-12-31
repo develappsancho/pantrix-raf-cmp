@@ -35,18 +35,26 @@ class DiscoverViewModel(
     override fun onHandleAction(action: Action) {
         when (action) {
             Action.Refresh -> readShelf()
+
+            // Who draws the page down is not kept waiting for it to begin anew.
+            Action.AskAgain -> if (!currentState.isRefreshing) readShelf(isQuiet = true)
+
             Action.CloseNotice -> setState { copy(showsCrash = false) }
+
             is Action.Open -> setEffect(action.place)
         }
     }
 
-    private fun readShelf() {
+    private fun readShelf(isQuiet: Boolean = false) {
         // What was loaded before stays while the new answer is on its way.
         val isShown = currentState.shelf.valueOrNull != null
-        setState { copy(isRefreshing = isShown) }
+        setState { copy(isRefreshing = isShown && !isQuiet) }
         load(
             key = "shelf",
-            into = { copy(shelf = it, isRefreshing = false) },
+            into = {
+                val isOlder = it.valueOrNull?.source is Origin.Device
+                copy(shelf = it, isRefreshing = false, missed = if (isOlder) missed + 1 else 0)
+            },
             showsLoading = !isShown
         ) { loadShelf() }
     }

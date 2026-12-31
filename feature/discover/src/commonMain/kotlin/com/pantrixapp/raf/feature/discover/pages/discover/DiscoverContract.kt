@@ -16,11 +16,13 @@ import com.pantrixapp.raf.domain.WeeklyShelf
 object DiscoverContract {
     /**
      * @property isRefreshing Whether a shelf that is shown is asked for again.
+     * @property missed How many times in a row the shelf was only the one the device kept.
      * @property showsCrash Whether the person is told that the app ended by itself the last time.
      */
     data class State(
         val shelf: LoadState<Fetched<WeeklyShelf>, ShopFailure> = LoadState.Loading,
         val isRefreshing: Boolean = false,
+        val missed: Int = 0,
         val showsCrash: Boolean = false,
         val isGuest: Boolean = false
     ) : MviState {
@@ -47,6 +49,9 @@ object DiscoverContract {
 
     sealed interface Action : MviAction {
         data object Refresh : Action
+
+        /** Asks for the shelf again without a word: nobody has pressed anything. */
+        data object AskAgain : Action
 
         data object CloseNotice : Action
 
