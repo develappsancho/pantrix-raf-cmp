@@ -1,6 +1,5 @@
 package com.pantrixapp.raf
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.pantrixapp.raf.core.designsystem.theme.rafTypefaces
 import com.pantrixapp.raf.device.beginAgain
@@ -13,7 +12,6 @@ import com.pantrixui.foundation.token.typography.PantrixTypefaceGate
 import com.pantrixui.foundation.token.typography.areTypefacesLoaded
 import kotlinx.browser.document
 
-@OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     startRaf()
     val addressBar = BrowserAddressBar()
