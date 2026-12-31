@@ -1,5 +1,6 @@
 package com.pantrixapp.raf.core.network
 
+import com.pantrix.kmp.ktor.PantrixKtor
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
@@ -20,7 +21,7 @@ object HttpClients {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * The way to the shop's server.
+     * The way to the shop's server. Pantrix hears of each request, once the person allowed it.
      *
      * @param address The address every endpoint stands under.
      * @param language Tells the language the products are asked for in, as `tr`. It is asked with each request.
@@ -30,6 +31,7 @@ object HttpClients {
         val root = if (address.endsWith('/')) address else "$address/"
         val config: HttpClientConfig<*>.() -> Unit = {
             expectSuccess = true
+            install(PantrixKtor)
             install(HttpTimeout) { requestTimeoutMillis = PATIENCE_MILLIS }
             install(ContentNegotiation) { json(json) }
             defaultRequest {

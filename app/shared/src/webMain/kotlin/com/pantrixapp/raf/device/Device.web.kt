@@ -14,3 +14,7 @@ internal actual fun countsTo24Hours(): Boolean = remember { !countsTo12Hours() }
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun countsTo12Hours(): Boolean =
     js("Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 === true")
+
+internal actual val isMeasuredHere: Boolean = false
+
+internal actual fun beforeTheFirstWindow(work: suspend () -> Unit) = Unit

@@ -19,9 +19,10 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Arama; sıralaması ve süzgeciyle liste; listenin yanında ürün | Dört platformda yazıldı |
 | Örnek müşteri olarak giriş (sepet misafirden ister); izni, kayıtlı kartları, dili ve görünümüyle hesap | Dört platformda yazıldı |
 | Siparişler; her birinin kapıya kadar yolu ve içindekiler, yer olan pencerede öbürlerinin yanında | Dört platformda yazıldı |
-| Depo: sunumu yapanın neyin ters gideceğini kurduğu yer; mağazada olan yedi senaryo, konsolda aranacak ad, kendi sunucun | Dört platformda yazıldı. SDK'nın denetleyicisine giden düğmesi SDK ile gelecek |
-| İlk açılışta izin sorusu, "sorun bildir" | Henüz değil: SDK ile gelecekler. O zamana kadar izin kapalıdır ve hesaptan verilir |
-| Ölçüm | Hiçbir şey ölçülmüyor. `core/analytics` neyin ölçülebileceğini tutar, arkası boş |
+| Depo: sunumu yapanın neyin ters gideceğini kurduğu yer; mağazada olan yedi senaryo, konsolda aranacak ad, kendi sunucun | Dört platformda yazıldı. SDK'nın denetleyicisine giden düğmesi denetleyiciyle gelecek |
+| İlk açılışta izin sorusu | Yazıldı. İzin verilecek bir şey olan yerde sorulur: Android ve iOS'ta, anahtarı olan bir derlemede |
+| Ölçüm | Android ve iOS'ta, kişi izin verince, Pantrix'in ortak kod SDK'sıyla. SDK masaüstünde ve web'de henüz bir şey yapmıyor |
+| "Sorun bildir" | Henüz değil: SDK'nın geri bildirimiyle gelecek |
 
 ## İlk derlemeden önce: bir GitHub anahtarı
 
@@ -34,6 +35,9 @@ GitHubPackagesPassword=<anahtar>
 ```
 
 Sunucu anahtar istemez: Pantrix olmadan derlenir.
+
+Pantrix'in ortak kod SDK'sı henüz yayımlanmadı. `gradle/libs.versions.toml` içindeki `-local` ile biten sürümler, SDK'nın kendi
+deposundaki `scripts/local-package.sh`'in koyduğu `~/.m2`'den gelir.
 
 ## Çalıştırma
 
@@ -75,6 +79,36 @@ değiştirmek yeter, yerine DummyJSON geçer:
 
 Android'in yayın derlemesi yalnız HTTPS konuşur; onu konuşan bir sunucu ister.
 
+## Ölçüm
+
+Kişi evet demeden hiçbir şey ölçülmez, Pantrix'in SDK'sı başlatılmaz bile. İlk açılışta sorulur, yanıt hesaptan değiştirilir.
+
+Olayların nereye gideceği, git'in saymadığı iki dosyada durur. İkisinin de yanında boş bir örneği var. Onlarsız uygulama hiçbir
+şey ölçmez ve sormaz:
+
+| Uygulama | Dosya | Örneği |
+| :--- | :--- | :--- |
+| Android | `local.properties` | `local.example.properties` |
+| iOS | `app/iosApp/Configuration/Local.xcconfig` | Yanındaki `Local.example.xcconfig` |
+
+Depo'da yazılan bir sunucu, bir sonraki açılıştan başlayarak bunların yerine geçer. Yalnız bu bilgisayardaki bir sunucu
+HTTPS'siz olabilir.
+
+| Ne | Nasıl |
+| :--- | :--- |
+| Ekranlar | `Discover`, `Search`, `Cart`, `Orders`, `Account`, `Catalog`, `Product`, `Reviews`, `Ordered`, `Order`, `SignIn`, `Cards`, `Stockroom`. `Checkout` hiç bildirilmez |
+| Basışlar | Her birini etiketiyle Pantrix UI bildirir. Hiçbir düğme elle ölçülmez |
+| İstekler | Mağazanın sunucusuna gidenler; parolalar, anahtarlar ve kartın bilgileri maskeli. Fotoğraflarınki ölçülmez |
+| Sonuçlar | `product_viewed`, `add_to_cart`, `checkout_started`, `payment_submitted`, `order_completed` |
+| Üstesinden gelinen hatalar | Reddedilen kart, yanıt vermeyen banka, sunucunun yapamadığı arama |
+
+Adlar Raf'ın üç projesinde aynıdır. Bir yayının çökmeleri, içindeki adlar konsola ulaşınca okunur: ortamda bir CI anahtarı,
+`PANTRIX_CI_KEY`, varsa Android derlemesi R8'in eşlemesini, iOS derlemesi de dSYM'ini gönderir. Yoksa hiçbir şey gitmez ve ikisi de
+yine derlenir.
+
+Android'in yayını yalnız HTTPS konuşur. `./gradlew :app:androidApp:installRehearsal`, aynı uygulamayı yayındaki gibi küçültülmüş
+hâliyle, bu bilgisayarla konuşabilir olarak bir emülatöre koyar.
+
 ## Neyle
 
 | Konu | |
@@ -99,7 +133,7 @@ Her katman ve mağazanın her parçası için bir modül. Bir modül yalnız bur
 | :--- | :--- | :--- |
 | `domain` | Ürünler, sepet, kullanım durumları, depoların arayüzleri. Yalnız Kotlin | Hiçbir şey |
 | `core/network`, `core/storage` | Ktor; KSafe | Hiçbir şey |
-| `core/analytics` | Neyin ölçülebileceği | Hiçbir şey |
+| `core/analytics` | Neyin ölçülebileceği ve arkasında Pantrix'in SDK'sı | Hiçbir şey |
 | `core/photo` | Native çökme senaryosu için C ile tek bir işlev | Hiçbir şey |
 | `data` | Depoların kendisi: sunucu ve arkasında cihazdaki kopya; deponun mağazada yaptırdıkları | `domain`, ağ, saklama |
 | `core/common` | MVI'ın temeli | `domain` |

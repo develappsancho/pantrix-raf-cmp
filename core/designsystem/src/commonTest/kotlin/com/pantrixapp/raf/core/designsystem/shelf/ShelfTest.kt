@@ -10,7 +10,9 @@ import kotlin.test.assertNull
 class ShelfTest {
     @Test
     fun `the bays share the shelf with the wood between them`() {
-        val frame = { spot: ShelfSpot -> shelfFrame(spot, IntSize(310, 215), columns = 3, listOf(1f, 1f), gap = 5) }
+        val frame = { spot: ShelfSpot ->
+            shelfFrame(spot, IntSize(310, 215), listOf(1f, 1f, 1f), listOf(1f, 1f), gap = 5)
+        }
         assertEquals(IntRect(0, 0, 100, 105), frame(ShelfSpot(0, 0)))
         assertEquals(IntRect(105, 0, 310, 215), frame(ShelfSpot(1, 0, columns = 2, rows = 2)))
         assertEquals(5, frame(ShelfSpot(0, 1)).top - frame(ShelfSpot(0, 0)).bottom)
@@ -18,7 +20,7 @@ class ShelfTest {
 
     @Test
     fun `a row is as high as its weight says`() {
-        val low = shelfFrame(ShelfSpot(0, 1), IntSize(100, 160), columns = 1, listOf(1f, 0.5f), gap = 10)
+        val low = shelfFrame(ShelfSpot(0, 1), IntSize(100, 160), listOf(1f), listOf(1f, 0.5f), gap = 10)
         assertEquals(IntRect(0, 110, 100, 160), low)
     }
 

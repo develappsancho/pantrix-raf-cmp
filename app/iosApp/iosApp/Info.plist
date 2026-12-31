@@ -19,5 +19,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- The Pantrix server the app is built for, and its SDK key. Left out, the app measures nothing. -->
+	<key>RafPantrixKey</key>
+	<string>$(RAF_PANTRIX_KEY)</string>
+	<key>RafPantrixURL</key>
+	<string>$(RAF_PANTRIX_URL)</string>
 </dict>
 </plist>

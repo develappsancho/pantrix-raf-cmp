@@ -112,6 +112,36 @@ fun BoughtShelf(products: List<Product>, modifier: Modifier = Modifier, isNamed:
 private const val BOUGHT = 3
 
 /**
+ * A place on a [ShownShelf].
+ *
+ * @property photo What stands in it, or null while it is not known: the bay is empty then.
+ * @property tone Its colour.
+ * @property height How high the product stands, as a share of the bay.
+ * @property width How wide it is beside the others.
+ */
+class ShownBay(val photo: ProductPhoto?, val tone: BayTone, val height: Float, val width: Float = 1f)
+
+/** A shelf that is only looked at: nothing on it is pressed, and nothing is said of it. */
+@Composable
+fun ShownShelf(bays: List<ShownBay>, modifier: Modifier = Modifier) {
+    Shelf(bays.map { it.width }, rowWeights = listOf(1f), modifier.clearAndSetSemantics {}) {
+        bays.forEachIndexed { place, bay ->
+            val ground = Modifier.background(PantrixTheme.raf[bay.tone], PantrixTheme.shapes.md)
+            Box(Modifier.shelfSpot(ShelfSpot(place, 0)).then(ground)) {
+                bay.photo?.let {
+                    StandingProduct(
+                        it,
+                        StandingSize.Height(bay.height),
+                        PantrixTheme.spacing.md,
+                        Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
  * A bay with nothing in it: what loads, and what is missing.
  *
  * @param tone Its colour, or null for one that has none yet.

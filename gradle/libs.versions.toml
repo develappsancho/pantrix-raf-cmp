@@ -27,6 +27,10 @@ mokkery = "3.7.0"
 navigation3 = "1.2.0"
 navigation3-browser = "1.1.0"
 navigationevent = "1.1.0"
+# Pantrix's SDK for shared code, and the plugin that goes with its Android part. Both are tried from this computer's own
+# Maven folder before they are published.
+pantrix-gradle = "1.0.2-local"
+pantrix-kmp = "1.0.0-local"
 # The skill in .claude/skills/pantrix-ui is this version's: the two move together.
 pantrix-ui = "1.1.0"
 roborazzi = "1.85.0"
@@ -69,6 +73,8 @@ ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-serialization-kotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 navigation3-browser = { module = "com.github.terrakok:navigation3-browser", version.ref = "navigation3-browser" }
+pantrix-kmp = { module = "com.pantrix.analytics:pantrix-kmp", version.ref = "pantrix-kmp" }
+pantrix-kmp-ktor = { module = "com.pantrix.analytics:pantrix-kmp-ktor", version.ref = "pantrix-kmp" }
 pantrix-ui-components = { module = "com.pantrixui:components", version.ref = "pantrix-ui" }
 pantrix-ui-detektRules = { module = "com.pantrixui:detekt-rules", version.ref = "pantrix-ui" }
 pantrix-ui-testing = { module = "com.pantrixui:testing", version.ref = "pantrix-ui" }
@@ -87,6 +93,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
+pantrix-gradle = { id = "com.pantrix.gradle", version.ref = "pantrix-gradle" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 # build-plugins' own.

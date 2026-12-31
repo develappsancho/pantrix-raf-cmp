@@ -1,12 +1,14 @@
 package com.pantrixapp.raf.shell
 
 import androidx.lifecycle.SavedStateHandle
+import com.pantrixapp.raf.core.analytics.Measuring
 import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.network.Connection
 import com.pantrixapp.raf.core.storage.DocumentStore
 import com.pantrixapp.raf.data.PlatformFaults
 import com.pantrixapp.raf.device.LanguageKeeper
 import com.pantrixapp.raf.device.PageMemories
+import com.pantrixapp.raf.device.Presses
 import com.pantrixapp.raf.device.WhatIsMeasured
 import com.pantrixapp.raf.di.Copies
 import com.pantrixapp.raf.di.Own
@@ -18,6 +20,7 @@ import com.pantrixapp.raf.domain.AppLanguage
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
 import com.pantrixapp.raf.feature.account.pages.cards.CardsViewModel
+import com.pantrixapp.raf.feature.account.pages.consent.ConsentViewModel
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
@@ -64,9 +67,12 @@ class ModulesTest {
             single { PageMemories { _, _ -> PageMemory.Short() } }
             factory { SavedStateHandle() }
         }
-        val koin = koinApplication { modules(device, shopModule, pagesModule, measuringModule) }.koin
+        val koin = koinApplication { modules(device, shopModule, pagesModule, measuringModule(target = null)) }.koin
         assertNotNull(koin.get<AppViewModel>())
         assertNotNull(koin.get<WhatIsMeasured>())
+        assertNotNull(koin.get<Measuring>())
+        assertNotNull(koin.get<Presses>())
+        assertNotNull(koin.get<ConsentViewModel>())
         assertNotNull(koin.get<DiscoverViewModel>())
         assertNotNull(koin.get<SearchViewModel>())
         assertNotNull(koin.get<CatalogViewModel> { parametersOf(null) })

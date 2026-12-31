@@ -1,0 +1,13 @@
+// Copy this to Local.xcconfig beside it, which git ignores. Everything in it may be left out.
+
+// The team an iPhone of your own asks for.
+DEVELOPMENT_TEAM =
+
+// The Pantrix server the app's events go to, and the project's SDK key (`px_…`), out of Pantrix Console. Without them the
+// app measures nothing and does not ask whether it may. Two slashes begin a comment here: `$()` stands between them.
+RAF_PANTRIX_URL = http:/$()/localhost:8099
+RAF_PANTRIX_KEY =
+
+// Where the SDK's pantrix-upload-dsym.sh is. A Release build runs it where PANTRIX_API_URL and PANTRIX_CI_KEY are in the
+// environment. The key of a CI is never written into a file of the project.
+RAF_PANTRIX_DSYM_SCRIPT =

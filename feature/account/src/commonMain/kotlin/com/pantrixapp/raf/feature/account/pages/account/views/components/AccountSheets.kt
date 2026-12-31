@@ -37,7 +37,7 @@ internal fun AccountSheets(state: State, onAction: (Action) -> Unit) {
         foot = done
     ) {
         rememberLast(state.sheet as? Sheet.Language)?.let { sheet ->
-            Languages(sheet.chosen) { onAction(Action.Draft(Sheet.Language(it))) }
+            LanguageChoices(sheet.chosen) { onAction(Action.Draft(Sheet.Language(it))) }
         }
     }
     ChoiceSheet(
@@ -62,7 +62,7 @@ internal fun AccountSheets(state: State, onAction: (Action) -> Unit) {
 
 /** The languages the app speaks, each by its own name. */
 @Composable
-private fun Languages(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
+internal fun LanguageChoices(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
     Column(Modifier.selectableGroup()) {
         AppLanguage.entries.forEach { language ->
             ChoiceLine(

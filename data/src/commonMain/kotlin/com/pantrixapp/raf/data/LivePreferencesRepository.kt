@@ -33,13 +33,18 @@ internal class LivePreferencesRepository(store: DocumentStore, scope: CoroutineS
     }
 }
 
-/** What is set, as the device keeps it. */
+/** What is set, as the device keeps it. What was kept before there was a question for consent has no answer to it. */
 @Serializable
-private data class KeptPreferences(val appearance: String, val allowsMeasuring: Boolean)
+private data class KeptPreferences(
+    val appearance: String,
+    val allowsMeasuring: Boolean,
+    val hasAnswered: Boolean = allowsMeasuring
+)
 
 private fun KeptPreferences.toPreferences() = Preferences(
     appearance = Appearance.entries.firstOrNull { it.name == appearance } ?: Appearance.System,
-    allowsMeasuring = allowsMeasuring
+    allowsMeasuring = allowsMeasuring,
+    hasAnswered = hasAnswered
 )
 
-private fun Preferences.toKept() = KeptPreferences(appearance.name, allowsMeasuring)
+private fun Preferences.toKept() = KeptPreferences(appearance.name, allowsMeasuring, hasAnswered)

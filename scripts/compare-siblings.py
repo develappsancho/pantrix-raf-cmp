@@ -28,6 +28,12 @@ OWN = (
     "feature/catalog: inCart",
     "feature/catalog: allInCart",
     "the tag add_•",
+    # The question for consent. The other two get it with their SDK, and then these lines go.
+    "feature/account: ask",
+    "feature/account: allow",
+    "feature/account: deny",
+    "the tag allow",
+    "the tag deny",
 )
 
 # What is known to differ, and why. It stays so by the owner's word of 2026-12-31: docs/OPEN_ITEMS.md has more of each.

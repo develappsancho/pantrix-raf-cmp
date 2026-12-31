@@ -54,42 +54,80 @@ interface CrashReporting {
 
 /** What the person allowed to be measured. Nothing is before they said yes. */
 interface ConsentKeeping {
-    fun start()
+    /** Begins to measure, and returns once it does. Begun already, it goes on. */
+    suspend fun start()
 
     fun stop()
 }
+
+/** Which page is shown. */
+interface ScreenTracking {
+    /** @param name The page's name in Pantrix Console, the same in Raf's three projects. */
+    fun shown(name: String)
+}
+
+/** What was pressed, and what took the keyboard. Pantrix UI tells of every press by itself. */
+interface PressTracking {
+    fun track(press: Press)
+}
+
+/**
+ * @property element The automation tag of what was pressed.
+ * @property values What else is known of it. Nothing a person wrote is among it.
+ */
+data class Press(val kind: Kind, val element: String, val values: Map<String, String> = emptyMap()) {
+    enum class Kind { Click, LongClick, Focus }
+}
+
+/** Everything that is measured of the app. */
+interface Measuring :
+    EventTracking,
+    FailureTracking,
+    CustomerTracking,
+    CrashReporting,
+    ConsentKeeping,
+    ScreenTracking,
+    PressTracking
 
 /**
  * A result worth counting. A press is not among them: Pantrix UI tells of every press by itself.
  *
  * @property name The event's name in Pantrix Console, the same in Raf's three projects.
+ * @property values What is told with it, by names that are the same there too. An amount is in cents.
  */
-sealed class AppEvent(val name: String) {
-    data class ProductViewed(val id: Int) : AppEvent("product_viewed")
+sealed class AppEvent(val name: String, val values: Map<String, Int>) {
+    data class ProductViewed(val id: Int) : AppEvent("product_viewed", mapOf("product_id" to id))
 
-    data class AddedToCart(val id: Int, val quantity: Int) : AppEvent("add_to_cart")
+    data class AddedToCart(val id: Int, val quantity: Int) :
+        AppEvent("add_to_cart", mapOf("product_id" to id, "quantity" to quantity))
 
-    data class CheckoutStarted(val products: Int, val cents: Int) : AppEvent("checkout_started")
+    data class CheckoutStarted(val products: Int, val cents: Int) :
+        AppEvent("checkout_started", mapOf("products" to products, "total_cents" to cents))
 
     /** The payment was sent. Of the card nothing is told. */
-    data class PaymentSubmitted(val cents: Int) : AppEvent("payment_submitted")
+    data class PaymentSubmitted(val cents: Int) : AppEvent("payment_submitted", mapOf("total_cents" to cents))
 
-    data class OrderCompleted(val products: Int, val cents: Int) : AppEvent("order_completed")
+    data class OrderCompleted(val products: Int, val cents: Int) :
+        AppEvent("order_completed", mapOf("products" to products, "total_cents" to cents))
 }
 
-/** Measures nothing. It stands in until Pantrix's SDK is added, and in tests and previews. */
-object NoMeasuring : EventTracking, FailureTracking, CustomerTracking, CrashReporting, ConsentKeeping {
+/** Measures nothing: where Pantrix's SDK does not measure yet, the desktop and the web, and in tests and previews. */
+object NoMeasuring : Measuring {
     override val didCrashLastTime: Boolean = false
 
     override fun track(event: AppEvent) = Unit
 
     override fun track(failure: HandledFailure) = Unit
 
+    override fun track(press: Press) = Unit
+
+    override fun shown(name: String) = Unit
+
     override fun signedIn(customer: KnownCustomer) = Unit
 
     override fun signedOut() = Unit
 
-    override fun start() = Unit
+    override suspend fun start() = Unit
 
     override fun stop() = Unit
 }

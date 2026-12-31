@@ -92,9 +92,12 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
 - [x] A guest pays without signing in. The board that asks who the order is for (SepetGiris) comes with the page one signs in
   on, and so do a cart and orders for each customer. Closed 2026-12-31 with that page: the cart asks a guest in a sheet, and
   beside the cart in the checkout's place.
-- [ ] The question for consent at the first opening is drawn (Onay) and not written, and no step names it yet. It is of use
+- [x] The question for consent at the first opening is drawn (Onay) and not written, and no step names it yet. It is of use
   once there is an SDK to be allowed. Until then the consent is off, and is given in the account. So it is in the three
-  projects.
+  projects. Closed 2026-12-31 here, with the SDK. Raf iOS and Raf Android have it with theirs.
+- [ ] The boards have the list of what is measured over the question (OnayNeler), and draw no way to it from there. The first
+  two rows of the question open it. The boards draw the question on a phone alone: in the other windows it goes the way of
+  the page to sign in on.
 - [ ] "Report a problem" is drawn in the account, and "Write about this order" on an order's page, and neither is there:
   they are the SDK's own feedback, which comes with it. So it is in the three projects.
 - [x] Whoever signs out while the bank is still asked has the order placed among a guest's, and not among theirs. What was
@@ -121,7 +124,9 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
 - [ ] The account's tests in a browser stop halfway now and then, in either build and with no test that fails: Karma says
   that Chrome crashed. On this computer something also closes every Google Chrome without a window 32 seconds after it was
   opened, by macOS's own way to quit an app; a Chrome made for tests stays open, and the account's tests stopped there as
-  well. `scripts/check.sh` runs what did not end once more. The cause was not found. Seen 2026-12-31.
+  well. `scripts/check.sh` runs what did not end once more. The cause was not found. Seen 2026-12-31. With the tests of the
+  question for consent the module takes longer than those 32 seconds in JS, so that `scripts/check.sh` takes a Chrome made
+  for tests where there is one (2027-01-01): all of them end there.
 - [ ] The Arabic of the app's and the products' words was not read by a native speaker. The words are Raf iOS's.
 - [ ] A photo's empty room is cut away as far as its shadow, which falls to one side of some products: they stand off the
   middle by half of it. The black mug touches the edge of its picture on a tablet's page. It is one rule in the three
@@ -139,8 +144,13 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
   2026-12-31 with it. In the column of an iPhone Duo and in the sidebar, where no board has it, it is there too.
 - [ ] The stockroom's button "Inspector" is drawn and not there: it opens the SDK's own, and comes with it. So it is in the
   three projects.
-- [ ] The server written in the stockroom is kept, encrypted, and read by nothing yet. `ShopData.server` is what the SDK is
-  to be started with. So it is in the three projects.
+- [x] The server written in the stockroom is kept, encrypted, and read by nothing yet. `ShopData.server` is what the SDK is
+  to be started with. So it is in the three projects. Closed 2026-12-31 here: it takes the place of the one the app was built
+  for (`MeasuringTargets`).
+- [ ] Pantrix's SDK is named by versions that end in `-local`. They are in this computer's `~/.m2` alone, so that the project
+  is built on no other one until they are published.
+- [ ] In a wide window the checkout stands beside the cart, and what is done in it is told as done on `Cart`. The card's
+  parts are masked there too.
 - [ ] Google's and Apple's marks in the stockroom's steps. The readme has what their owners ask to be said. Apple gives no
   licence for its logo without a written agreement: whether they stay is to be said before the app is handed out. They tell
   of Android and iOS alone, as drawn, on the desktop and on the web too.

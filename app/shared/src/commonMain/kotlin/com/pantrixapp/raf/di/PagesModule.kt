@@ -11,6 +11,7 @@ import com.pantrixapp.raf.domain.AppVersion
 import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.feature.account.pages.account.AccountViewModel
 import com.pantrixapp.raf.feature.account.pages.cards.CardsViewModel
+import com.pantrixapp.raf.feature.account.pages.consent.ConsentViewModel
 import com.pantrixapp.raf.feature.cart.pages.cart.CartViewModel
 import com.pantrixapp.raf.feature.catalog.pages.catalog.CatalogViewModel
 import com.pantrixapp.raf.feature.checkout.pages.checkout.CheckoutViewModel
@@ -45,6 +46,7 @@ internal val pagesModule = module {
     viewModel { CheckoutViewModel(get(), get(), get(), get(), get(), get(), get(), Clock.System) }
     viewModel { SignInViewModel(get(), get()) }
     viewModel { AccountViewModel(get(), get(), get(), get(), get(), get(), AppVersion(BUILT_VERSION)) }
+    viewModel { ConsentViewModel(get(), get(), get()) }
     viewModel { CardsViewModel(get(), Clock.System) }
     viewModel { StockroomViewModel(get(), get(), get(), get(), get()) }
     viewModel { (number: String) -> OrderedViewModel(number, get(), get()) }

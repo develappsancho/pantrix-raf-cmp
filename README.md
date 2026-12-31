@@ -19,9 +19,10 @@ Nothing is sold, and no real card, name or address is asked for.
 | Search, the list with its orders and its filter, a product beside the list | Written, on the four platforms |
 | Signing in as a sample customer, which the cart asks a guest for; the account, with consent, saved cards, language and appearance | Written, on the four platforms |
 | The orders, each with its way to the door and what was in it, one beside the others where there is room | Written, on the four platforms |
-| The stockroom, where a presenter sets what goes wrong: seven scenarios that happen in the shop, the name to look for in the console, one's own server | Written, on the four platforms. Its button to the SDK's inspector comes with the SDK |
-| The question for consent at the first opening, "report a problem" | Not yet: they come with the SDK. Until then the consent is off, and is given in the account |
-| Measuring | Nothing is measured. `core/analytics` holds what may be, with nothing behind it |
+| The stockroom, where a presenter sets what goes wrong: seven scenarios that happen in the shop, the name to look for in the console, one's own server | Written, on the four platforms. Its button to the SDK's inspector comes with the inspector |
+| The question for consent at the first opening | Written. It is asked where there is something to allow: on Android and iOS, in a build that has a key |
+| Measuring | On Android and iOS, with Pantrix's SDK for shared code, once the person allowed it. On the desktop and the web the SDK does nothing yet |
+| "Report a problem" | Not yet: it comes with the SDK's feedback |
 
 ## Before the first build: a token of GitHub's
 
@@ -35,6 +36,9 @@ GitHubPackagesPassword=<the token>
 ```
 
 The backend needs none: it is built without Pantrix.
+
+Pantrix's SDK for shared code is not published yet. The versions named in `gradle/libs.versions.toml` end in `-local` and
+come out of `~/.m2`, where `scripts/local-package.sh` of the SDK's own repository puts them.
 
 ## Running it
 
@@ -76,6 +80,37 @@ in for it by the address alone:
 
 A release build of Android speaks HTTPS alone, and so asks a server that does.
 
+## Measuring
+
+Nothing is measured before the person says yes, and Pantrix's SDK is not even begun. Asked at the first opening, the answer
+is changed in the account.
+
+Where the events go stands in two files git ignores, each beside an empty example. Without them the app measures nothing
+and does not ask:
+
+| App | File | Example |
+| :--- | :--- | :--- |
+| Android | `local.properties` | `local.example.properties` |
+| iOS | `app/iosApp/Configuration/Local.xcconfig` | `Local.example.xcconfig` beside it |
+
+A server that is written in the stockroom takes their place, from the next opening on. Only one on this computer may do
+without HTTPS.
+
+| What | How |
+| :--- | :--- |
+| Pages | `Discover`, `Search`, `Cart`, `Orders`, `Account`, `Catalog`, `Product`, `Reviews`, `Ordered`, `Order`, `SignIn`, `Cards`, `Stockroom`. `Checkout` is never told of |
+| Presses | Pantrix UI tells of each by its tag. No button is measured by hand |
+| Requests | Those to the shop's server, with passwords, keys and the card's parts masked. The photos' are not |
+| Results | `product_viewed`, `add_to_cart`, `checkout_started`, `payment_submitted`, `order_completed` |
+| Failures that were dealt with | A card that was turned down, a bank that did not answer, a search the server failed at |
+
+The names are the same in Raf's three projects. A release's crashes can be read once its names are at the console: with a
+CI's key in the environment, `PANTRIX_CI_KEY`, the Android build sends R8's mapping and the iOS build its dSYM. Without it
+nothing is sent and both are built all the same.
+
+An Android release speaks HTTPS alone. `./gradlew :app:androidApp:installRehearsal` puts the same app on an emulator, shrunk
+as it is handed out, that may speak to this computer.
+
 ## With what
 
 | About | |
@@ -101,7 +136,7 @@ that.
 | :--- | :--- | :--- |
 | `domain` | The products, the cart, the use cases, the repositories' interfaces. Kotlin alone | Nothing |
 | `core/network`, `core/storage` | Ktor; KSafe | Nothing |
-| `core/analytics` | What may be measured | Nothing |
+| `core/analytics` | What may be measured, and Pantrix's SDK behind it | Nothing |
 | `core/photo` | One function in C, for the scenario of a native crash | Nothing |
 | `data` | The repositories: the server, and the device's copy behind it; what the stockroom has happen | `domain`, network, storage |
 | `core/common` | The base of MVI | `domain` |

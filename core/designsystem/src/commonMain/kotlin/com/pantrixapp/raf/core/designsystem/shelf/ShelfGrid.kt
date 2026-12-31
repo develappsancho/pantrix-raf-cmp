@@ -24,15 +24,20 @@ data class ShelfSpot(val column: Int, val row: Int, val columns: Int = 1, val ro
 fun Modifier.shelfSpot(spot: ShelfSpot): Modifier = layoutId(spot)
 
 /**
- * The wood that holds the bays: columns of one width, and rows that share the height by their weight. Pantrix UI has no
- * such part, so Raf builds it.
+ * The wood that holds the bays: columns that share the width by their weight, and rows that share the height. Pantrix
+ * UI has no such part, so Raf builds it.
  *
- * @param columns How many columns of one width there are.
+ * @param columnWeights The columns, and how wide each is beside the others.
  * @param rowWeights The rows, and how high each is beside the others.
  * @param bays What stands on it, each at its [shelfSpot].
  */
 @Composable
-fun Shelf(columns: Int, rowWeights: List<Float>, modifier: Modifier = Modifier, bays: @Composable () -> Unit) {
+fun Shelf(
+    columnWeights: List<Float>,
+    rowWeights: List<Float>,
+    modifier: Modifier = Modifier,
+    bays: @Composable () -> Unit
+) {
     // The theme's green is as dark as the wood: round a bay the keyboard's mark is in the shop's yellow.
     val colors = PantrixTheme.colors.copy(focusRing = PantrixTheme.raf.mark)
     Layout(
@@ -48,20 +53,34 @@ fun Shelf(columns: Int, rowWeights: List<Float>, modifier: Modifier = Modifier, 
             height = if (constraints.hasBoundedHeight) constraints.maxHeight else natural
         )
         val placed = measurables.map { measurable ->
-            val frame = shelfFrame(measurable.layoutId as ShelfSpot, size, columns, rowWeights, gap)
+            val frame = shelfFrame(measurable.layoutId as ShelfSpot, size, columnWeights, rowWeights, gap)
             measurable.measure(Constraints.fixed(frame.width, frame.height)) to frame.topLeft
         }
         layout(size.width, size.height) { placed.forEach { (bay, place) -> bay.placeRelative(place) } }
     }
 }
 
+/** The same with [columns] columns of one width. */
+@Composable
+fun Shelf(columns: Int, rowWeights: List<Float>, modifier: Modifier = Modifier, bays: @Composable () -> Unit) =
+    Shelf(List(columns) { 1f }, rowWeights, modifier, bays)
+
 /** The room of a spot on a shelf of some size, counted from the start of a line. */
-internal fun shelfFrame(spot: ShelfSpot, size: IntSize, columns: Int, rowWeights: List<Float>, gap: Int): IntRect {
-    val column = (size.width - gap * (columns - 1)).toFloat() / columns
+internal fun shelfFrame(
+    spot: ShelfSpot,
+    size: IntSize,
+    columnWeights: List<Float>,
+    rowWeights: List<Float>,
+    gap: Int
+): IntRect {
+    val column = (size.width - gap * (columnWeights.size - 1)) / columnWeights.sum()
     val unit = (size.height - gap * (rowWeights.size - 1)) / rowWeights.sum()
 
     // An edge is rounded where it lies, so that two bays beside one another keep the wood between them even.
-    fun across(index: Int): Float = (column + gap) * index
+    fun across(index: Int): Float {
+        val widths = columnWeights.take(index).sum()
+        return (column + gap) * widths + gap * (index - widths)
+    }
 
     fun down(index: Int): Float = rowWeights.take(index).sum() * unit + gap * index
     return IntRect(

@@ -12,6 +12,9 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
+        // Pantrix's plugin, which tells the console what a shrunk app's names were. `-local` is of this computer alone.
+        mavenLocal { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
+        maven("https://maven.pantrixapp.com") { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -39,6 +42,9 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
+        // Pantrix's SDK. A version that ends in `-local` is of this computer alone, out of the SDK's own repository.
+        mavenLocal { mavenContent { includeGroup("com.pantrix.analytics") } }
+        maven("https://maven.pantrixapp.com") { mavenContent { includeGroup("com.pantrix.analytics") } }
         mavenCentral()
     }
 }

@@ -10,12 +10,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pantrixapp.raf.core.analytics.Measuring
 import com.pantrixapp.raf.core.designsystem.parts.LocalStockroomAlert
 import com.pantrixapp.raf.core.designsystem.theme.RafTheme
 import com.pantrixapp.raf.core.navigation.Place
 import com.pantrixapp.raf.core.navigation.Route
 import com.pantrixapp.raf.core.navigation.Router
 import com.pantrixapp.raf.core.navigation.rememberRouter
+import com.pantrixapp.raf.device.Presses
+import com.pantrixapp.raf.device.WhatIsMeasured
 import com.pantrixapp.raf.device.countsTo24Hours
 import com.pantrixapp.raf.device.isDark
 import com.pantrixapp.raf.domain.LanguageRepository
@@ -24,6 +27,9 @@ import com.pantrixapp.raf.domain.ProductCategory
 import com.pantrixapp.raf.feature.account.pages.account.AccountContract
 import com.pantrixapp.raf.feature.account.pages.account.AccountPage
 import com.pantrixapp.raf.feature.account.pages.cards.CardsPage
+import com.pantrixapp.raf.feature.account.pages.consent.ConsentEffects
+import com.pantrixapp.raf.feature.account.pages.consent.ConsentPage
+import com.pantrixapp.raf.feature.account.pages.consent.ConsentViewModel
 import com.pantrixapp.raf.feature.cart.pages.cart.CartContract
 import com.pantrixapp.raf.feature.cart.pages.cart.CartPage
 import com.pantrixapp.raf.feature.cart.pages.cart.views.CartArrangement
@@ -48,6 +54,7 @@ import com.pantrixapp.raf.feature.search.pages.search.SearchContract
 import com.pantrixapp.raf.feature.search.pages.search.SearchPage
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInContract
 import com.pantrixapp.raf.feature.signin.pages.signin.SignInPage
+import com.pantrixui.components.container.scaffold.PantrixScaffold
 import com.pantrixui.foundation.diagnostics.PantrixDiagnostics
 import com.pantrixui.foundation.l10n.PantrixLocale
 import com.pantrixui.foundation.theme.PantrixTheme
@@ -70,6 +77,8 @@ fun App(
     // Nothing is drawn until it is known how: a dark app does not open light.
     val set by koinInject<PreferencesRepository>().preferences.collectAsStateWithLifecycle()
     val appearance = set?.appearance ?: return
+    // Nor until it is known whether the first page is the question for consent.
+    val isAsked = koinInject<WhatIsMeasured>().isAsked.collectAsStateWithLifecycle(initialValue = null).value ?: return
     // The one language the words, the numbers and what the server is asked for are in.
     val languages = koinInject<LanguageRepository>()
     val language by languages.changes.collectAsStateWithLifecycle(languages.spoken)
@@ -77,6 +86,7 @@ fun App(
         darkTheme = appearance.isDark ?: isSystemInDarkTheme(),
         locale = remember(language) { PantrixLocale.forLanguageTag(language.tag) },
         countsTo24Hours = countsTo24Hours(),
+        analytics = koinInject<Presses>(),
         diagnostics = if (isDeveloped) PantrixDiagnostics.Log else PantrixDiagnostics.Off
     ) {
         val router = rememberRouter(addressBar.begin)
@@ -84,7 +94,15 @@ fun App(
         addressBar.Follow(router)
         // In another language it begins anew, as every page does, and for another customer: a card was written in it.
         val checkout: CheckoutViewModel = koinViewModel(key = "checkout ${language.tag} ${state.customer?.id}")
-        AppPages(router, state, checkout, closing = closing)
+        val consent: ConsentViewModel = koinViewModel()
+        // The first page after the question asks who comes in. Whoever is in already goes into the shop.
+        ConsentEffects(consent) { if (state.isGuest) router.open(Route.SignIn) }
+        if (isAsked) {
+            PantrixScaffold { ConsentPage(consent) }
+        } else {
+            TellScreens(router, koinInject<Measuring>())
+            AppPages(router, state, checkout, closing = closing)
+        }
     }
 }
 

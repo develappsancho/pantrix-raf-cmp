@@ -38,6 +38,7 @@ dependencies {
     implementation(marker(libs.plugins.kotlinter))
     implementation(marker(libs.plugins.kover))
     implementation(marker(libs.plugins.mokkery))
+    implementation(marker(libs.plugins.pantrix.gradle))
     implementation(marker(libs.plugins.roborazzi))
 }
 

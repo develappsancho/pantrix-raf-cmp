@@ -20,3 +20,7 @@ internal actual fun countsTo24Hours(): Boolean = remember {
         locale
     )
 }
+
+internal actual val isMeasuredHere: Boolean = false
+
+internal actual fun beforeTheFirstWindow(work: suspend () -> Unit) = Unit

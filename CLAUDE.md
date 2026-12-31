@@ -51,9 +51,9 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
     comment, and goes as the fix lands.
 - **A component the library does not have at all** is no finding. Raf builds it once, in `core/designsystem`, from
   Pantrix's parts, as the shelf is.
-- **In Pantrix's SDKs,** once they are added: the console's `docs/SDK_FINDINGS.md`
-  (`~/AndroidStudioProjects/pantrix-console-cmp`) and the report. Read their sources to learn what they send, never the
-  data in the console.
+- **In Pantrix's SDKs:** `docs/SDK_FINDINGS.md` of the Kotlin Multiplatform SDK
+  (`~/MyProjects/pantrix-all/projects/sdk/kmp/pantrix-sdk-kmp`) and the report, never `docs/OPEN_ITEMS.md`. Read their
+  sources to learn what they send, never the data in the console.
 
 ## Writing a screen
 

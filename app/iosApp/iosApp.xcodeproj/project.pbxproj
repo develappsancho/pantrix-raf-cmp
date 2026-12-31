@@ -83,6 +83,7 @@
 				2202C7B45656682560F0EB41 /* Sources */,
 				5885F6978245EE91517F883B /* Frameworks */,
 				4E0F0EE13BA4434541879B91 /* Resources */,
+				A51C2D7E90B34F6688D1E0F3 /* Tell Pantrix the names in this build */,
 			);
 			buildRules = (
 			);
@@ -163,6 +164,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/../..\"\n./gradlew :app:shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		A51C2D7E90B34F6688D1E0F3 /* Tell Pantrix the names in this build */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${EXECUTABLE_NAME}",
+			);
+			name = "Tell Pantrix the names in this build";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Tells Pantrix Console what the addresses in a crash of this build are called. The key is a CI's and is in its environment\n# alone (PANTRIX_CI_KEY). Without it nothing is sent, and the app is built all the same.\nif [ \"$CONFIGURATION\" != \"Release\" ] || [ -z \"$PANTRIX_CI_KEY\" ]; then\n  exit 0\nfi\nif [ ! -x \"$RAF_PANTRIX_DSYM_SCRIPT\" ]; then\n  echo \"warning: RAF_PANTRIX_DSYM_SCRIPT is no script: the crashes of this build cannot be read\"\n  exit 0\nfi\nPANTRIX_API_URL=\"${PANTRIX_API_URL:-$RAF_PANTRIX_URL}\" PANTRIX_UPLOAD_DSYM=1 \"$RAF_PANTRIX_DSYM_SCRIPT\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

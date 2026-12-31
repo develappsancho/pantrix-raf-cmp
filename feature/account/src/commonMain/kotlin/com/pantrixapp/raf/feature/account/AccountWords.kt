@@ -25,6 +25,28 @@ internal interface AccountWords {
 
     val consentOff: String
 
+    /** The question as the app is opened for the first time. */
+    val ask: String
+
+    val askWords: String
+
+    val askMeasured: String
+
+    val askMeasuredWords: String
+
+    val askUnmeasured: String
+
+    val askUnmeasuredWords: String
+
+    val askLater: String
+
+    /** Where the switch is. */
+    val askLaterWords: String
+
+    val allow: String
+
+    val deny: String
+
     val cards: String
 
     val language: String
@@ -119,6 +141,18 @@ private object EnAccountWords : AccountWords {
     override val consent = "Data consent"
     override val consentOn = "Pages, times and faults"
     override val consentOff = "Off, nothing is measured"
+    override val ask = "May we measure how Raf runs?"
+    override val askWords =
+        "We would like to measure how Raf runs, to make it faster and to find its faults. " +
+            "If you don’t allow it, no measuring begins."
+    override val askMeasured = "What we measure"
+    override val askMeasuredWords = "The pages you open, waiting times, faults"
+    override val askUnmeasured = "What we don’t"
+    override val askUnmeasuredWords = "Your card number, password and payment page"
+    override val askLater = "You can change your mind"
+    override val askLaterWords = "Account, Data consent"
+    override val allow = "Allow"
+    override val deny = "Don’t allow"
     override val cards = "Saved cards"
     override val language = "Language"
     override val appearance = "Appearance"
@@ -183,6 +217,18 @@ private object TrAccountWords : AccountWords {
     override val consent = "Veri izni"
     override val consentOn = "Ekranlar, süreler ve hatalar"
     override val consentOff = "Kapalı, hiçbir şey ölçülmüyor"
+    override val ask = "Ölçmemize izin verir misin?"
+    override val askWords =
+        "Raf’ı hızlandırmak ve hatalarını bulmak için nasıl çalıştığını ölçmek istiyoruz. " +
+            "İzin vermezsen ölçüm başlamaz."
+    override val askMeasured = "Ölçülen"
+    override val askMeasuredWords = "Gezdiğin ekranlar, bekleme süreleri, hatalar"
+    override val askUnmeasured = "Ölçülmeyen"
+    override val askUnmeasuredWords = "Kart numaran, parolan ve ödeme ekranın"
+    override val askLater = "Fikrini değiştirebilirsin"
+    override val askLaterWords = "Hesap, Veri izni"
+    override val allow = "İzin ver"
+    override val deny = "İzin verme"
     override val cards = "Kayıtlı kartlar"
     override val language = "Dil"
     override val appearance = "Görünüm"
@@ -253,6 +299,17 @@ private object ArAccountWords : AccountWords {
     override val consent = "إذن البيانات"
     override val consentOn = "الشاشات والأوقات والأخطاء"
     override val consentOff = "متوقف، لا شيء يُقاس"
+    override val ask = "هل تسمح لنا بالقياس؟"
+    override val askWords =
+        "نريد أن نقيس كيف يعمل رف لنجعله أسرع ونكتشف أخطاءه. إن لم تسمح فلن يبدأ القياس."
+    override val askMeasured = "ما نقيسه"
+    override val askMeasuredWords = "الشاشات التي تزورها وأوقات الانتظار والأخطاء"
+    override val askUnmeasured = "ما لا نقيسه"
+    override val askUnmeasuredWords = "رقم بطاقتك وكلمة مرورك وشاشة الدفع"
+    override val askLater = "يمكنك تغيير رأيك"
+    override val askLaterWords = "الحساب، إذن البيانات"
+    override val allow = "أسمح"
+    override val deny = "لا أسمح"
     override val cards = "البطاقات المحفوظة"
     override val language = "اللغة"
     override val appearance = "المظهر"

@@ -107,7 +107,7 @@ class AccountViewModel(
         }
     }
 
-    private fun allowMeasuring(isAllowed: Boolean) = change { it.copy(allowsMeasuring = isAllowed) }
+    private fun allowMeasuring(isAllowed: Boolean) = change { it.answered(isAllowed) }
 
     private fun change(change: (Preferences) -> Preferences) {
         launchLatest("change") { preferences.change(change) }

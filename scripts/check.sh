@@ -35,6 +35,9 @@ same_products() {
 # even so, with tests it has not come to. What did not end is run once more then, and has to end.
 browser_tests() {
     local run=(./gradlew -q --continue --max-workers=4 jsBrowserTest wasmJsBrowserTest) said
+    # A Chrome that is made for tests, where there is one: macOS closes the other after half a minute without a window.
+    local made=(~/.cache/puppeteer/chrome-headless-shell/*/*/chrome-headless-shell(N))
+    [[ -z ${CHROME_BIN:-} && ${#made} -gt 0 ]] && export CHROME_BIN=${made[-1]}
     said=$("${run[@]}" 2>&1) && return
     print -r -- "$said"
     [[ $said == *"ChromeHeadless crashed"* ]] && "${run[@]}"

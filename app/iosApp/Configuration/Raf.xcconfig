@@ -1,6 +1,5 @@
-// The app's version, its name and its signing. A developer's own team stands in Configuration/Local.xcconfig, which git
-// ignores:
-//     DEVELOPMENT_TEAM = ABCDE12345
+// The app's version, its name and its signing. What is a developer's own, the team, the Pantrix server and its key, stands
+// in Configuration/Local.xcconfig, which git ignores. Local.example.xcconfig is one to begin with.
 #include "../../version.xcconfig"
 MARKETING_VERSION = $(RAF_VERSION)
 CURRENT_PROJECT_VERSION = $(RAF_BUILD)

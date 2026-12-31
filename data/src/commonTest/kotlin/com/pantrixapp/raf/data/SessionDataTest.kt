@@ -240,7 +240,7 @@ class SessionDataTest {
         val preferences = shop().preferences
         assertEquals(Preferences(), preferences.preferences.filterNotNull().first())
         preferences.change { it.copy(appearance = Appearance.Dark) }
-        preferences.change { it.copy(allowsMeasuring = true) }
+        preferences.change { it.answered(allowsMeasuring = true) }
         val set = Preferences(Appearance.Dark, allowsMeasuring = true)
         assertEquals(set, preferences.preferences.first { it == set })
         assertEquals(set, shop().preferences.preferences.filterNotNull().first())
