@@ -71,7 +71,7 @@ class PantrixMeasuring internal constructor(
 
     override fun track(event: AppEvent) = Pantrix.trackEvent(event.name, event.values)
 
-    override fun track(failure: HandledFailure) = Pantrix.trackException(failure.error(), mapOf("step" to failure.step))
+    override fun track(failure: HandledFailure) = Pantrix.trackException(failure, mapOf("step" to failure.step))
 
     override fun track(press: Press) =
         Pantrix.trackInteraction(press.kind.type, press.values + (ELEMENT to press.element))
@@ -150,22 +150,3 @@ private val Press.Kind.type: InteractionType
         Press.Kind.LongClick -> InteractionType.LONG_CLICK
         Press.Kind.Focus -> InteractionType.FOCUS
     }
-
-private val HandledFailure.step: String
-    get() = when (this) {
-        HandledFailure.CardDeclined, HandledFailure.PaymentUnanswered -> "payment"
-        HandledFailure.SearchFailed -> "search"
-    }
-
-/** Each has a type of its own: Pantrix Console puts those of one type together. */
-private fun HandledFailure.error(): Exception = when (this) {
-    HandledFailure.CardDeclined -> CardDeclinedException()
-    HandledFailure.PaymentUnanswered -> PaymentUnansweredException()
-    HandledFailure.SearchFailed -> SearchFailedException()
-}
-
-private class CardDeclinedException : Exception("The bank turned the card down.")
-
-private class PaymentUnansweredException : Exception("The bank did not answer the payment.")
-
-private class SearchFailedException : Exception("The server failed at a search.")

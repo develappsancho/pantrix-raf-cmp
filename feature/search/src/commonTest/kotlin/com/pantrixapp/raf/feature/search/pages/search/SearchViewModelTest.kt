@@ -2,6 +2,7 @@ package com.pantrixapp.raf.feature.search.pages.search
 
 import com.pantrixapp.raf.core.analytics.FailureTracking
 import com.pantrixapp.raf.core.analytics.HandledFailure
+import com.pantrixapp.raf.core.analytics.SearchFailedException
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.PageMemory
 import com.pantrixapp.raf.core.common.mvi.valueOrNull
@@ -142,7 +143,7 @@ class SearchViewModelTest {
         assertTrue(failures.isEmpty())
         answer(Outcome.Failed(ShopFailure.Server))
         repeat(2) { viewModel.onAction(Action.Search) }
-        assertEquals(List(2) { HandledFailure.SearchFailed }, failures)
+        assertEquals(2, failures.filterIsInstance<SearchFailedException>().size)
         assertEquals("pan", viewModel.now().query, "its words are kept, to be tried again")
         answer(Outcome.Success(Fetched(emptyList())))
         viewModel.onAction(Action.Search)

@@ -1,9 +1,11 @@
 package com.pantrixapp.raf.feature.checkout.pages.checkout
 
 import com.pantrixapp.raf.core.analytics.AppEvent
+import com.pantrixapp.raf.core.analytics.CardDeclinedException
 import com.pantrixapp.raf.core.analytics.EventTracking
 import com.pantrixapp.raf.core.analytics.FailureTracking
 import com.pantrixapp.raf.core.analytics.HandledFailure
+import com.pantrixapp.raf.core.analytics.PaymentUnansweredException
 import com.pantrixapp.raf.core.testing.record
 import com.pantrixapp.raf.core.testing.runViewModelTest
 import com.pantrixapp.raf.domain.Address
@@ -59,6 +61,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -210,7 +213,7 @@ class CheckoutViewModelTest {
         viewModel.onAction(Action.Pay)
         assertEquals(Step.Declined, viewModel.now().step)
         assertEquals(TestCard.Ready, viewModel.now().turnedDown)
-        assertEquals(listOf(HandledFailure.CardDeclined), failures)
+        assertIs<CardDeclinedException>(failures.single())
         assertEquals(sampleCard, viewModel.now().offeredCard)
         assertEquals(sampleCart, cart.held.value)
         viewModel.onAction(Action.ChooseCard(sampleCard))
@@ -251,7 +254,7 @@ class CheckoutViewModelTest {
         val viewModel = atTheCard()
         viewModel.onAction(Action.Pay)
         assertEquals(Step.Unanswered, viewModel.now().step)
-        assertEquals(listOf(HandledFailure.PaymentUnanswered), failures)
+        assertIs<PaymentUnansweredException>(failures.single())
         viewModel.onAction(Action.Pay)
         assertTrue(viewModel.now().isOffline)
         assertEquals(Step.Card, viewModel.now().step, "nothing was sent: the card is still there to pay with")

@@ -1,9 +1,10 @@
 package com.pantrixapp.raf.feature.checkout.pages.checkout
 
 import com.pantrixapp.raf.core.analytics.AppEvent
+import com.pantrixapp.raf.core.analytics.CardDeclinedException
 import com.pantrixapp.raf.core.analytics.EventTracking
 import com.pantrixapp.raf.core.analytics.FailureTracking
-import com.pantrixapp.raf.core.analytics.HandledFailure
+import com.pantrixapp.raf.core.analytics.PaymentUnansweredException
 import com.pantrixapp.raf.core.common.mvi.MviViewModel
 import com.pantrixapp.raf.domain.AddressDraft
 import com.pantrixapp.raf.domain.Addresses
@@ -204,14 +205,14 @@ class CheckoutViewModel(
     private fun payingFailed(failure: PaymentFailure, method: PaymentMethod) {
         when (failure) {
             PaymentFailure.Declined -> {
-                failures.track(HandledFailure.CardDeclined)
+                failures.track(CardDeclinedException())
                 val card = (method as? PaymentMethod.Card)?.card
                 setState { copy(step = Step.Declined, savedCard = null, turnedDown = card) }
                 readCards()
             }
 
             PaymentFailure.Unanswered -> {
-                failures.track(HandledFailure.PaymentUnanswered)
+                failures.track(PaymentUnansweredException())
                 setState { copy(step = Step.Unanswered) }
             }
 

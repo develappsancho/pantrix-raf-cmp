@@ -1,7 +1,7 @@
 package com.pantrixapp.raf.feature.search.pages.search
 
 import com.pantrixapp.raf.core.analytics.FailureTracking
-import com.pantrixapp.raf.core.analytics.HandledFailure
+import com.pantrixapp.raf.core.analytics.SearchFailedException
 import com.pantrixapp.raf.core.common.mvi.LoadState
 import com.pantrixapp.raf.core.common.mvi.MviViewModel
 import com.pantrixapp.raf.core.common.mvi.PageMemory
@@ -101,7 +101,7 @@ class SearchViewModel(
             showsLoading = !isQuiet
         ) {
             searchProducts(words).also {
-                if (it == Outcome.Failed(ShopFailure.Server)) failures.track(HandledFailure.SearchFailed)
+                if (it == Outcome.Failed(ShopFailure.Server)) failures.track(SearchFailedException())
             }
         }
     }

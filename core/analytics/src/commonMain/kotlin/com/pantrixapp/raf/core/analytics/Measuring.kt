@@ -10,16 +10,22 @@ interface FailureTracking {
     fun track(failure: HandledFailure)
 }
 
-enum class HandledFailure {
-    /** The bank turned a card down. */
-    CardDeclined,
+/**
+ * It is made where it happens, and told of at once: Pantrix Console shows the line it was made on. Each has a type of
+ * its own, and those of one type stand together there.
+ *
+ * @property step What the person was doing.
+ */
+sealed class HandledFailure(message: String, val step: String) : Exception(message)
 
-    /** The bank did not answer a payment. */
-    PaymentUnanswered,
+/** The bank turned a card down. */
+class CardDeclinedException : HandledFailure("The bank turned the card down.", step = "payment")
 
-    /** The server answered a search with a failure of its own. */
-    SearchFailed
-}
+/** The bank did not answer a payment. */
+class PaymentUnansweredException : HandledFailure("The bank did not answer the payment.", step = "payment")
+
+/** The server answered a search with a failure of its own. */
+class SearchFailedException : HandledFailure("The server failed at a search.", step = "search")
 
 /** Who what is measured belongs to. */
 interface CustomerTracking {
