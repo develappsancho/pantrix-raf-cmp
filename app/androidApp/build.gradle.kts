@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.raf.app.android)
+    alias(libs.plugins.pantrix.gradle)
 }
 
 /** What is this computer's alone: `local.properties`, which git ignores. */

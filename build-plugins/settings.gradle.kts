@@ -17,9 +17,6 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        // Pantrix's plugin, as in the project's own settings.
-        mavenLocal { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
-        maven("https://maven.pantrixapp.com") { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
         mavenCentral()
         gradlePluginPortal()
     }

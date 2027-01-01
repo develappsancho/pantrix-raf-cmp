@@ -13,7 +13,6 @@ class AndroidAppPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         applyFromCatalogue("android-application")
         applyFromCatalogue("compose-compiler")
-        applyFromCatalogue("pantrix-gradle")
         pluginManager.apply(QualityPlugin::class.java)
 
         val libs = catalogue
