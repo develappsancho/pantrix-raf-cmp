@@ -22,6 +22,7 @@ class SharedAppPlugin : Plugin<Project> {
         val facts = tasks.register<WriteBuildFactsTask>("writeBuildFacts") {
             server.set(providers.gradleProperty("raf.server").orElse(""))
             version.set(rafVersion)
+            build.set(rafBuild)
             folder.set(layout.buildDirectory.dir("generated/buildFacts/commonMain/kotlin"))
         }
         extensions.configure<KotlinMultiplatformExtension> {
@@ -38,7 +39,7 @@ class SharedAppPlugin : Plugin<Project> {
 }
 
 /**
- * Writes what the app knows of its build: its version, and the address of the shop's server, `-Praf.server=https://…`
+ * Writes what the app knows of its build: its version and its number, and the address of the shop's server, `-Praf.server=https://…`
  * or in `gradle.properties`. Left out, the app asks the backend of the computer it is built on.
  */
 @CacheableTask
@@ -48,6 +49,9 @@ abstract class WriteBuildFactsTask : DefaultTask() {
 
     @get:Input
     abstract val version: Property<String>
+
+    @get:Input
+    abstract val build: Property<Int>
 
     @get:OutputDirectory
     abstract val folder: DirectoryProperty
@@ -64,6 +68,7 @@ abstract class WriteBuildFactsTask : DefaultTask() {
             |
             |internal const val BUILT_FOR_SERVER: String = "$address"
             |internal const val BUILT_VERSION: String = "${version.get()}"
+            |internal const val BUILT_NUMBER: String = "${build.get()}"
             |
             """.trimMargin()
         )

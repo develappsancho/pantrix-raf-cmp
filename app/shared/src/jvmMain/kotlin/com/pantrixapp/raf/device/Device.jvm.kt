@@ -2,6 +2,7 @@ package com.pantrixapp.raf.device
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.runBlocking
 import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
@@ -21,6 +22,6 @@ internal actual fun countsTo24Hours(): Boolean = remember {
     )
 }
 
-internal actual val isMeasuredHere: Boolean = false
+internal actual val isMeasuredHere: Boolean = true
 
-internal actual fun beforeTheFirstWindow(work: suspend () -> Unit) = Unit
+internal actual fun beforeTheFirstWindow(work: suspend () -> Unit) = runBlocking { work() }

@@ -117,7 +117,7 @@ sealed class AppEvent(val name: String, val values: Map<String, Int>) {
         AppEvent("order_completed", mapOf("products" to products, "total_cents" to cents))
 }
 
-/** Measures nothing: where Pantrix's SDK does not measure yet, the desktop and the web, and in tests and previews. */
+/** Measures nothing: where Pantrix's SDK does not measure yet, the web, and in tests and previews. */
 object NoMeasuring : Measuring {
     override val didCrashLastTime: Boolean = false
 

@@ -20,8 +20,8 @@ Nothing is sold, and no real card, name or address is asked for.
 | Signing in as a sample customer, which the cart asks a guest for; the account, with consent, saved cards, language and appearance | Written, on the four platforms |
 | The orders, each with its way to the door and what was in it, one beside the others where there is room | Written, on the four platforms |
 | The stockroom, where a presenter sets what goes wrong: seven scenarios that happen in the shop, the name to look for in the console, one's own server | Written, on the four platforms. Its button to the SDK's inspector comes with the inspector |
-| The question for consent at the first opening | Written. It is asked where there is something to allow: on Android and iOS, in a build that has a key |
-| Measuring | On Android and iOS, with Pantrix's SDK for shared code, once the person allowed it. On the desktop and the web the SDK does nothing yet |
+| The question for consent at the first opening | Written. It is asked where there is something to allow: on Android, iOS and the desktop, in a build that has a key |
+| Measuring | On Android, iOS and the desktop, with Pantrix's SDK for shared code, once the person allowed it. In a browser the SDK does nothing yet |
 | "Report a problem" | Not yet: it comes with the SDK's feedback |
 
 ## Before the first build: a token of GitHub's
@@ -90,7 +90,7 @@ and does not ask:
 
 | App | File | Example |
 | :--- | :--- | :--- |
-| Android | `local.properties` | `local.example.properties` |
+| Android and the desktop | `local.properties` | `local.example.properties` |
 | iOS | `app/iosApp/Configuration/Local.xcconfig` | `Local.example.xcconfig` beside it |
 
 A server that is written in the stockroom takes their place, from the next opening on. Only one on this computer may do
@@ -103,6 +103,9 @@ without HTTPS.
 | Requests | Those to the shop's server, with passwords, keys and the card's parts masked. The photos' are not |
 | Results | `product_viewed`, `add_to_cart`, `checkout_started`, `payment_submitted`, `order_completed` |
 | Failures that were dealt with | A card that was turned down, a bank that did not answer, a search the server failed at |
+
+On the desktop the SDK tells of pages, presses and results so far. Requests, failures, crashes and the time the app takes to
+open come with a later version of it.
 
 The names are the same in Raf's three projects. A release's crashes can be read once its names are at the console: with a
 CI's key in the environment, `PANTRIX_CI_KEY`, the Android build sends R8's mapping and the iOS build its dSYM. Without it

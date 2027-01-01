@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.pantrixapp.raf.core.analytics.MeasuringTarget
 import com.pantrixapp.raf.di.startRaf
 import com.pantrixapp.raf.shell.App
 import com.pantrixapp.raf.shell.Closing
@@ -13,7 +14,7 @@ import java.awt.Dimension
 fun main() {
     // Ktor writes its log to SLF4J, which would say in the terminal that nobody reads it here.
     System.setProperty("slf4j.internal.verbosity", "ERROR")
-    startRaf()
+    startRaf(builtFor())
     application {
         Window(
             onCloseRequest = ::exitApplication,
@@ -26,6 +27,15 @@ fun main() {
         }
     }
 }
+
+/** The Pantrix server and the key Gradle gives the app, or null for a build that has none. */
+private fun builtFor(): MeasuringTarget? {
+    val address = told("raf.pantrix.url") ?: return null
+    val key = told("raf.pantrix.key") ?: return null
+    return MeasuringTarget(address, key)
+}
+
+private fun told(name: String): String? = System.getProperty(name)?.ifBlank { null }
 
 private const val LEAST_WIDTH = 390
 private const val LEAST_HEIGHT = 420

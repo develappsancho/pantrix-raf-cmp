@@ -1,18 +1,7 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.raf.app.android)
     alias(libs.plugins.pantrix.gradle)
 }
-
-/** What is this computer's alone: `local.properties`, which git ignores. */
-val local = Properties().apply {
-    providers.fileContents(isolated.rootProject.projectDirectory.file("local.properties")).asText.orNull
-        ?.let { load(it.reader()) }
-}
-
-/** The Pantrix server the app is built for, as the device sees it, or nothing. */
-val pantrixUrl: String = local.getProperty("raf.pantrix.url").orEmpty().trim()
 
 android {
     ndkVersion = libs.versions.android.ndk.get()
@@ -21,8 +10,8 @@ android {
         applicationId = "com.pantrixapp.raf.cmp"
         versionCode = rafBuild.get()
         versionName = rafVersion.get()
-        buildConfigField("String", "PANTRIX_URL", "\"$pantrixUrl\"")
-        buildConfigField("String", "PANTRIX_KEY", "\"${local.getProperty("raf.pantrix.key").orEmpty().trim()}\"")
+        buildConfigField("String", "PANTRIX_URL", "\"${pantrixUrl.get()}\"")
+        buildConfigField("String", "PANTRIX_KEY", "\"${pantrixKey.get()}\"")
     }
     buildFeatures { buildConfig = true }
 
@@ -57,7 +46,6 @@ android {
 // Tells Pantrix Console what the names in a shrunk app were, so that its crashes can be read. The key is a CI's and is in
 // its environment alone. Without it nothing is sent and the app is built all the same.
 pantrix {
-    // The computer that builds is not where an emulator sees it.
-    apiUrl = providers.environmentVariable("PANTRIX_API_URL").orElse(pantrixUrl.replace("10.0.2.2", "localhost"))
+    apiUrl = providers.environmentVariable("PANTRIX_API_URL").orElse(pantrixUrlHere)
     apiKey = providers.environmentVariable("PANTRIX_CI_KEY")
 }

@@ -100,7 +100,7 @@ fun App(
         if (isAsked) {
             PantrixScaffold { ConsentPage(consent) }
         } else {
-            TellScreens(router, koinInject<Measuring>())
+            TellScreens(router, checkout, koinInject<Measuring>())
             AppPages(router, state, checkout, closing = closing)
         }
     }

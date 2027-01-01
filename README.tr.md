@@ -20,8 +20,8 @@ Hiçbir şey satılmaz; gerçek kart, ad ya da adres istenmez.
 | Örnek müşteri olarak giriş (sepet misafirden ister); izni, kayıtlı kartları, dili ve görünümüyle hesap | Dört platformda yazıldı |
 | Siparişler; her birinin kapıya kadar yolu ve içindekiler, yer olan pencerede öbürlerinin yanında | Dört platformda yazıldı |
 | Depo: sunumu yapanın neyin ters gideceğini kurduğu yer; mağazada olan yedi senaryo, konsolda aranacak ad, kendi sunucun | Dört platformda yazıldı. SDK'nın denetleyicisine giden düğmesi denetleyiciyle gelecek |
-| İlk açılışta izin sorusu | Yazıldı. İzin verilecek bir şey olan yerde sorulur: Android ve iOS'ta, anahtarı olan bir derlemede |
-| Ölçüm | Android ve iOS'ta, kişi izin verince, Pantrix'in ortak kod SDK'sıyla. SDK masaüstünde ve web'de henüz bir şey yapmıyor |
+| İlk açılışta izin sorusu | Yazıldı. İzin verilecek bir şey olan yerde sorulur: Android'de, iOS'ta ve masaüstünde, anahtarı olan bir derlemede |
+| Ölçüm | Android'de, iOS'ta ve masaüstünde, kişi izin verince, Pantrix'in ortak kod SDK'sıyla. SDK tarayıcıda henüz bir şey yapmıyor |
 | "Sorun bildir" | Henüz değil: SDK'nın geri bildirimiyle gelecek |
 
 ## İlk derlemeden önce: bir GitHub anahtarı
@@ -88,7 +88,7 @@ Olayların nereye gideceği, git'in saymadığı iki dosyada durur. İkisinin de
 
 | Uygulama | Dosya | Örneği |
 | :--- | :--- | :--- |
-| Android | `local.properties` | `local.example.properties` |
+| Android ve masaüstü | `local.properties` | `local.example.properties` |
 | iOS | `app/iosApp/Configuration/Local.xcconfig` | Yanındaki `Local.example.xcconfig` |
 
 Depo'da yazılan bir sunucu, bir sonraki açılıştan başlayarak bunların yerine geçer. Yalnız bu bilgisayardaki bir sunucu
@@ -101,6 +101,9 @@ HTTPS'siz olabilir.
 | İstekler | Mağazanın sunucusuna gidenler; parolalar, anahtarlar ve kartın bilgileri maskeli. Fotoğraflarınki ölçülmez |
 | Sonuçlar | `product_viewed`, `add_to_cart`, `checkout_started`, `payment_submitted`, `order_completed` |
 | Üstesinden gelinen hatalar | Reddedilen kart, yanıt vermeyen banka, sunucunun yapamadığı arama |
+
+SDK masaüstünde şimdilik ekranları, basışları ve sonuçları bildiriyor. İstekler, hatalar, çökmeler ve açılış süresi sonraki bir
+sürümüyle gelecek.
 
 Adlar Raf'ın üç projesinde aynıdır. Bir yayının çökmeleri, içindeki adlar konsola ulaşınca okunur: ortamda bir CI anahtarı,
 `PANTRIX_CI_KEY`, varsa Android derlemesi R8'in eşlemesini, iOS derlemesi de dSYM'ini gönderir. Yoksa hiçbir şey gitmez ve ikisi de

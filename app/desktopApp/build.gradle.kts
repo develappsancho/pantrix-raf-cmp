@@ -7,6 +7,8 @@ plugins {
 compose.desktop {
     application {
         mainClass = "com.pantrixapp.raf.MainKt"
+        // The Pantrix server and the key of `local.properties`. `Main.kt` reads them.
+        jvmArgs("-Draf.pantrix.url=${pantrixUrlHere.get()}", "-Draf.pantrix.key=${pantrixKey.get()}")
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Raf CMP"

@@ -22,4 +22,7 @@ internal const val OWN_FILE = "raf"
 internal const val SECRETS_FILE = "raf_secrets"
 
 /** Whose the files and their keys are, where a computer's vault is one for all of its apps. */
-internal val RafsOwn = KSafeConfig(appNamespace = "com.pantrixapp.raf.cmp")
+internal val RafsOwn = KSafeConfig(appNamespace = APP_ID)
+
+/** What the app is called among the others of a device, the same on every platform. */
+internal const val APP_ID = "com.pantrixapp.raf.cmp"

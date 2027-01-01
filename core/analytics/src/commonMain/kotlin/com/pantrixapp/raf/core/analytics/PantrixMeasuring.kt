@@ -18,6 +18,14 @@ import kotlinx.coroutines.sync.withLock
 class MeasuringTarget(val address: String, val key: String)
 
 /**
+ * What the app is. The desktop has no id of its own to ask for; a phone knows its, and does not read this.
+ *
+ * @property version What a person is told: `0.1.0`.
+ * @property build What tells two builds of one version apart.
+ */
+class MeasuredApp(val id: String, val version: String, val build: String)
+
+/**
  * Measures with Pantrix's SDK. Before the first [start] the SDK is not even begun: it reads nothing, writes nothing and
  * asks no one for anything.
  *
@@ -27,7 +35,7 @@ class PantrixMeasuring internal constructor(
     private val sdk: Sdk,
     private val target: suspend () -> MeasuringTarget?
 ) : Measuring {
-    constructor(target: suspend () -> MeasuringTarget?) : this(PantrixSdk, target)
+    constructor(app: MeasuredApp, target: suspend () -> MeasuringTarget?) : this(PantrixSdk(app), target)
 
     private val lock = Mutex()
     private var isBegun = false
@@ -110,8 +118,8 @@ internal interface Sdk {
     fun screen(name: String)
 }
 
-private object PantrixSdk : Sdk {
-    override fun begin(server: MeasuringTarget) = Pantrix.init(settingsFor(server))
+private class PantrixSdk(private val app: MeasuredApp) : Sdk {
+    override fun begin(server: MeasuringTarget) = Pantrix.init(settingsFor(app, server))
 
     override fun start() = Pantrix.start()
 
@@ -124,7 +132,8 @@ private object PantrixSdk : Sdk {
     override fun screen(name: String) = Pantrix.trackComposeScreen(name)
 }
 
-private fun settingsFor(server: MeasuringTarget) = PantrixConfig(token = server.key, url = server.address) {
+private fun settingsFor(app: MeasuredApp, server: MeasuringTarget) = PantrixConfig(server.key, server.address) {
+    app(app.id, app.version, app.build)
     // It is begun once the person said yes, and waits for `start` all the same.
     autoStart(false)
     trackHttpBody(true)

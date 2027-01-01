@@ -112,7 +112,7 @@ class WhatIsMeasuredTest {
             assertFalse(awaitItem())
         }
         assertNull(targets(builtFor = null).current(), "a build without a key")
-        assertNull(targets(isMeasured = false).current(), "the desktop and the web")
+        assertNull(targets(isMeasured = false).current(), "the web")
     }
 
     @Test

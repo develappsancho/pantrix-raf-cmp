@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 @Composable
 internal expect fun countsTo24Hours(): Boolean
 
-/** Whether Pantrix's SDK measures here. On the desktop and in a browser it does nothing yet. */
+/** Whether Pantrix's SDK measures here. In a browser it does nothing yet. */
 internal expect val isMeasuredHere: Boolean
 
 /** Does something the app's first window waits for, where there is something to do. */

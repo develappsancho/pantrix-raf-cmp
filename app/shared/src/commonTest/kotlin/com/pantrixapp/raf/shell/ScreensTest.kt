@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class ScreensTest {
     @Test
     fun `each place and each page has a name of its own`() {
-        val places = Place.entries.map { Router(it).screenName }
+        val places = Place.entries.map { Router(it).screenName() }
         assertEquals(listOf("Discover", "Search", "Cart", "Orders", "Account"), places)
         val pages = listOf(
             Route.Catalog(category = null),
@@ -23,7 +23,7 @@ class ScreensTest {
         )
         assertEquals(
             listOf("Catalog", "Product", "Reviews", "Checkout", "Ordered", "Order", "SignIn", "Cards"),
-            pages.map { Router(pages = mapOf(Place.Discover to listOf(it))).screenName }
+            pages.map { Router(pages = mapOf(Place.Discover to listOf(it))).screenName() }
         )
     }
 
@@ -31,8 +31,15 @@ class ScreensTest {
     fun `the stockroom is named while it stands over a page and the page again after it`() {
         val router = Router()
         router.open(Route.Stockroom)
-        assertEquals("Stockroom", router.screenName)
+        assertEquals("Stockroom", router.screenName())
         router.closeStockroom()
-        assertEquals("Discover", router.screenName)
+        assertEquals("Discover", router.screenName())
+    }
+
+    @Test
+    fun `whoever pays beside the cart is in the checkout and at every other page in that page`() {
+        assertEquals("Checkout", Router(Place.Cart).screenName(paysBesideCart = true))
+        assertEquals("Cart", Router(Place.Cart).screenName(paysBesideCart = false))
+        assertEquals("Orders", Router(Place.Orders).screenName(paysBesideCart = true))
     }
 }

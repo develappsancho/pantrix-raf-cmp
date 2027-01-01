@@ -149,8 +149,9 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
   for (`MeasuringTargets`).
 - [ ] Pantrix's SDK is named by versions that end in `-local`. They are in this computer's `~/.m2` alone, so that the project
   is built on no other one until they are published.
-- [ ] In a wide window the checkout stands beside the cart, and what is done in it is told as done on `Cart`. The card's
-  parts are masked there too.
+- [x] In a wide window the checkout stands beside the cart, and what is done in it is told as done on `Cart`. The card's
+  parts are masked there too. Closed 2027-01-01: once the card's step is come to it is the checkout there as well, and
+  nothing is told of it. It is so on a phone that is opened; on the desktop the checkout is a page of its own.
 - [ ] Google's and Apple's marks in the stockroom's steps. The readme has what their owners ask to be said. Apple gives no
   licence for its logo without a written agreement: whether they stay is to be said before the app is handed out. They tell
   of Android and iOS alone, as drawn, on the desktop and on the web too.
@@ -163,5 +164,7 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
   2026-12-31, and closed with it the same day for this project.
 - [x] On the desktop a library prints that it found no SLF4J logger. It is harmless. Closed 2026-12-31: SLF4J is told to
   say nothing below an error.
-- [ ] The desktop's own window was opened and asked the server, and was not looked at: macOS does not let the tool that
-  wrote it see the screen. Its pages are drawn by the tests, in the same Skia. Seen 2026-12-30.
+- [x] The desktop's own window was opened and asked the server, and was not looked at: macOS does not let the tool that
+  wrote it see the screen. Its pages are drawn by the tests, in the same Skia. Seen 2026-12-30. Closed 2027-01-01: the app was
+  walked from within its own process, from the question for consent to an order and the account, and its window was drawn to
+  a picture there. It is as the boards have it.
