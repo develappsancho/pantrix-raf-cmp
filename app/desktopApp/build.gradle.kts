@@ -2,6 +2,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
     alias(libs.plugins.raf.app.desktop)
+    alias(libs.plugins.desktop.e2e)
 }
 
 compose.desktop {
@@ -18,4 +19,10 @@ compose.desktop {
             macOS { bundleID = "com.pantrixapp.raf.cmp" }
         }
     }
+}
+
+// ./gradlew :app:desktopApp:desktopE2e takes the app through the flows in app/maestro, which Maestro runs on the phones.
+desktopE2e {
+    env.put("APP_ID", "com.pantrixapp.raf.cmp")
+    parallel = 3
 }

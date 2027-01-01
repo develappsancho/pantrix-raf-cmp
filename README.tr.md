@@ -37,7 +37,8 @@ GitHubPackagesPassword=<anahtar>
 Sunucu anahtar istemez: Pantrix olmadan derlenir.
 
 Pantrix'in ortak kod SDK'sı henüz yayımlanmadı. `gradle/libs.versions.toml` içindeki `-local` ile biten sürümler, SDK'nın kendi
-deposundaki `scripts/local-package.sh`'in koyduğu `~/.m2`'den gelir.
+deposundaki `scripts/local-package.sh`'in koyduğu `~/.m2`'den gelir. Masaüstü uygulamasını akışlarla gezdiren eklenti de
+oradadır: onu `compose-desktop-e2e`'nin `./gradlew :plugin:publishToMavenLocal` komutu koyar.
 
 ## Çalıştırma
 
@@ -123,7 +124,7 @@ hâliyle, bu bilgisayarla konuşabilir olarak bir emülatöre koyar.
 | Ağ ve fotoğraflar | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
 | Saklama | KSafe 3.3.2: dosyalar, tarayıcıda yerel depo; giriş anahtarları platformun kendi kasasıyla şifreli; veritabanı yok |
 | Sunucu | Spring Boot 4.2.1; veritabanı yok, katalog bir dosya |
-| Testler | kotlin.test, Turbine, Mokkery, Ktor'un `MockEngine`'i, Pantrix UI'ın `testing`'i, Roborazzi |
+| Testler | kotlin.test, Turbine, Mokkery, Ktor'un `MockEngine`'i, Pantrix UI'ın `testing`'i, Roborazzi; uygulamanın bütünü için Maestro ve `desktop-e2e` |
 | Denetimler | kotlinter ile ktlint, Pantrix UI'ın uygulama kurallarıyla detekt, Android lint, Kover |
 
 Sürümler `gradle/libs.versions.toml`'da, sunucununkiler kendi dosyasında.
@@ -229,6 +230,20 @@ scripts/check.sh
 Pantrix UI'ın kurallarına bakar; sunucuyu sınar; uygulamanın testlerini masaüstünde, iOS simülatöründe ve Chrome'da
 çalıştırır; her ekranı saklanan resmiyle karşılaştırır ve uygulamaları derler. `scripts/check.sh --read-only` biçimden sonra
 durur. Değişmesi istenen bir resim `./gradlew recordRoborazziJvm` ile yeniden saklanır.
+
+Uygulamanın bütünü `app/maestro` içindeki akışlarla gezilir: bir lamba alınır, bir kart reddedilir, arama yapılır, uygulama
+kapanıp açılınca sepetin ve dilin yerinde olduğuna bakılır. Sunucunun açık olması gerekir. Telefonda Maestro çalıştırır;
+masaüstünde aynı dosyaları `compose-desktop-e2e` çalıştırır, her birini kendi penceresinde ve kendi ev klasöründe:
+
+```bash
+./gradlew :app:desktopApp:desktopE2e
+```
+
+```bash
+maestro test -e APP_ID=com.pantrixapp.raf.cmp app/maestro
+```
+
+`--flow=buy` masaüstünde yalnız birini, `--window=412x915` hepsini telefon düzeninde çalıştırır.
 
 `products.json` ile `shop.json` burada değiştirilir; Raf iOS'taki, Raf Android'deki ve sunucudaki yerlerine
 `scripts/copy-to-siblings.py --write` ile kopyalanır. Uygulamanın sürümü hem Gradle hem Xcode için `app/version.xcconfig`'de.

@@ -38,7 +38,8 @@ GitHubPackagesPassword=<the token>
 The backend needs none: it is built without Pantrix.
 
 Pantrix's SDK for shared code is not published yet. The versions named in `gradle/libs.versions.toml` end in `-local` and
-come out of `~/.m2`, where `scripts/local-package.sh` of the SDK's own repository puts them.
+come out of `~/.m2`, where `scripts/local-package.sh` of the SDK's own repository puts them. The plugin that takes the
+desktop app through its flows is there as well: `./gradlew :plugin:publishToMavenLocal` of `compose-desktop-e2e` puts it.
 
 ## Running it
 
@@ -125,7 +126,7 @@ as it is handed out, that may speak to this computer.
 | Network and photos | Ktor 3.6.3, kotlinx.serialization 1.13.0, coroutines 1.11.0, Coil 3.7.0 |
 | Storage | KSafe 3.3.2: files, and a browser's local storage; the keys of a sign-in encrypted by the platform's own vault; no database |
 | Backend | Spring Boot 4.2.1, with no database: the catalogue is a file |
-| Tests | kotlin.test, Turbine, Mokkery, Ktor's `MockEngine`, Pantrix UI's `testing`, Roborazzi |
+| Tests | kotlin.test, Turbine, Mokkery, Ktor's `MockEngine`, Pantrix UI's `testing`, Roborazzi; Maestro and `desktop-e2e` for the whole app |
 | Checks | ktlint by kotlinter, detekt with Pantrix UI's rules for an app, Android lint, Kover |
 
 The versions are in `gradle/libs.versions.toml`, and the backend's in its own.
@@ -234,6 +235,20 @@ It reads the words in three languages, lays what is shared beside Raf iOS and Ra
 folder, reads the format and Pantrix UI's rules, tests the backend, runs the app's tests on the desktop, in an iOS simulator
 and in Chrome, lays every screen beside the picture that is kept of it, and builds the apps. `scripts/check.sh --read-only`
 stops after the format. A picture that was meant to change is kept anew with `./gradlew recordRoborazziJvm`.
+
+The whole app is taken through the flows in `app/maestro`: a lamp is bought, a card is turned down, something is searched
+for, the cart and the language are there again after the app was closed. They need the backend. Maestro runs them on a phone,
+and `compose-desktop-e2e` runs the same files on the desktop, each in a window and a home folder of its own:
+
+```bash
+./gradlew :app:desktopApp:desktopE2e
+```
+
+```bash
+maestro test -e APP_ID=com.pantrixapp.raf.cmp app/maestro
+```
+
+`--flow=buy` runs one of them on the desktop, and `--window=412x915` all of them in a phone's layout.
 
 `products.json` and `shop.json` are changed here, and copied to where Raf iOS, Raf Android and the backend have them with
 `scripts/copy-to-siblings.py --write`. The app's version is in `app/version.xcconfig`, for Gradle and for Xcode.

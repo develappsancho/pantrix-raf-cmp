@@ -1,0 +1,25 @@
+# A customer buys a lamp: from the shelf into the cart, paid with the card they have kept, and among their orders after.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/enter_shop.yaml
+- tapOn:
+    id: "discover.Card_product_47"
+- tapOn:
+    id: "product.Button_add_to_cart"
+- tapOn:
+    id: "product.Button_go_to_cart"
+- tapOn:
+    id: "cart.Button_checkout"
+- tapOn:
+    id: "checkout.Button_to_card"
+- tapOn:
+    id: "checkout.Button_pay"
+- assertVisible:
+    id: "ordered.Button_shop"
+- takeScreenshot: ordered
+- tapOn:
+    id: "ordered.Button_shop"
+- tapOn:
+    id: ".*Item_orders"
+- assertVisible:
+    id: "orders.*order_.*"

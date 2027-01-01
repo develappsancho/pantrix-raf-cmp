@@ -13,7 +13,13 @@ pluginManagement {
             }
         }
         // Pantrix's plugin, which tells the console what a shrunk app's names were. `-local` is of this computer alone.
-        mavenLocal { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
+        // So is the one that takes the desktop app through the flows of app/maestro.
+        mavenLocal {
+            mavenContent {
+                includeGroupAndSubgroups("com.pantrix")
+                includeGroupAndSubgroups("com.developersancho")
+            }
+        }
         maven("https://maven.pantrixapp.com") { mavenContent { includeGroupAndSubgroups("com.pantrix") } }
         mavenCentral()
         gradlePluginPortal()

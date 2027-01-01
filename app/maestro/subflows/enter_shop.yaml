@@ -1,0 +1,41 @@
+# Opens the app as it is on a device that has never had it, and signs in with the first of the sample customers.
+#
+# The question for consent is there only where the build has a Pantrix server to tell: it is answered with a no, so that
+# no test is counted as a customer. Without it the app opens at its shelves.
+#
+# A second after Android's data of an app is cleared, Android ends what still runs of it, the app that was opened anew by
+# then as well, and the screen stays blank. So it is cleared once before, and that second is waited for.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - clearState
+      - evalScript: ${(() => { const over = Date.now() + 1500; while (Date.now() < over) {} })()}
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "consent.Button_deny|discover.Button_sign_in"
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: "consent.Button_deny"
+    commands:
+      - tapOn:
+          id: "consent.Button_deny"
+- runFlow:
+    when:
+      visible:
+        id: "discover.Button_sign_in"
+    commands:
+      - tapOn:
+          id: "discover.Button_sign_in"
+- tapOn:
+    id: "sign_in.Card_customer_1"
+- tapOn:
+    id: "sign_in.Button_enter"
+- assertVisible:
+    id: "discover.Card_product_47"

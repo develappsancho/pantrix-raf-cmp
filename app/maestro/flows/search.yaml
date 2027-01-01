@@ -1,0 +1,15 @@
+# What is written in the search is looked for, and what is not there is said to be so.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/enter_shop.yaml
+- tapOn:
+    id: "discover.Card_search"
+- tapOn:
+    id: "search.TextField_query"
+- inputText: "lamp"
+- assertVisible:
+    id: "search.ListItem_product_47"
+- eraseText: 4
+- inputText: "piano"
+- assertNotVisible:
+    id: "search.ListItem_product_.*"

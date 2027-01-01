@@ -1,0 +1,15 @@
+# The cart is there again after the app was closed and opened anew.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/enter_shop.yaml
+- tapOn:
+    id: "discover.Card_product_49"
+- tapOn:
+    id: "product.Button_add_to_cart"
+- assertVisible:
+    id: "product.Button_go_to_cart"
+- launchApp
+- tapOn:
+    id: ".*Item_cart"
+- assertVisible:
+    id: "cart.line_49.*"

@@ -1,0 +1,15 @@
+# The app speaks Turkish once it is asked to, and still does after it was closed.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/enter_shop.yaml
+- tapOn:
+    id: ".*Item_account"
+- tapOn:
+    id: "account.ListItem_language"
+- tapOn:
+    id: "account.*language_tr"
+- tapOn:
+    id: "account.Button_done"
+- assertVisible: "Hesap"
+- launchApp
+- assertVisible: "Bu haftanın rafı"

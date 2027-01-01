@@ -1,0 +1,21 @@
+# The bank refuses the card: the page says so, and nothing is ordered. The stockroom has the scenario.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/enter_shop.yaml
+- tapOn:
+    id: "discover.Card_product_49"
+- tapOn:
+    id: "product.Button_add_to_cart"
+- tapOn:
+    id: "product.Button_keep_shopping"
+- tapOn:
+    id: ".*Item_stockroom|discover.IconButton_stockroom"
+- tapOn:
+    id: "stockroom.ListItem_scenario_declined_card"
+- tapOn:
+    id: "stockroom.Button_play"
+- tapOn:
+    id: "checkout.Button_to_card"
+- tapOn:
+    id: "checkout.Button_pay"
+- assertVisible: "The card was not accepted"

@@ -13,6 +13,8 @@ androidx-activity = "1.13.1"
 androidx-lifecycle = "2.11.0"
 coil = "3.7.0"
 composeMultiplatform = "1.13.0"
+# Takes the desktop app through the flows in app/maestro: ~/AndroidStudioProjects/compose-desktop-e2e.
+desktop-e2e = "0.1.0"
 detekt = "1.23.8"
 koin = "4.2.2"
 kotlin = "2.5.0"
@@ -86,6 +88,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+desktop-e2e = { id = "com.developersancho.desktop-e2e", version.ref = "desktop-e2e" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

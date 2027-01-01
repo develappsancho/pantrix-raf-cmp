@@ -149,6 +149,8 @@ Closed here on 2026-12-31, and as it was in Raf iOS and in Raf Android. Each is 
   for (`MeasuringTargets`).
 - [ ] Pantrix's SDK is named by versions that end in `-local`. They are in this computer's `~/.m2` alone, so that the project
   is built on no other one until they are published.
+- [ ] So is the plugin that takes the desktop app through the flows of `app/maestro`, `com.developersancho.desktop-e2e`: it
+  is in `~/.m2` alone. It was run on macOS, and on Windows and Linux not yet.
 - [x] In a wide window the checkout stands beside the cart, and what is done in it is told as done on `Cart`. The card's
   parts are masked there too. Closed 2027-01-01: once the card's step is come to it is the checkout there as well, and
   nothing is told of it. It is so on a phone that is opened; on the desktop the checkout is a page of its own.
